@@ -7,6 +7,7 @@ import '../../titanium/snackbar/snackbar-stack';
 
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+import { ref } from 'lit/directives/ref.js';
 import { EmailTemplateLog } from '@leavittsoftware/lg-core-typescript';
 import { promiseTracking } from '../../titanium/helpers/promise-tracking';
 import { MdDialog } from '@material/web/dialog/dialog';
@@ -28,6 +29,13 @@ export type CloseReason = 'done';
  * - links open in a new tab instead of inside the preview
  */
 const emailDocumentPrefix = '<!DOCTYPE html><meta charset="utf-8"><meta name="color-scheme" content="light only"><base target="_blank">';
+
+/**
+ * Lets the email's links open new tabs; no allow-scripts, so scripts in the email never run. allow-same-origin
+ * lets this element read the frame's height. Set from a ref callback because lit-analyzer rejects more than one
+ * token in a sandbox attribute; Lit runs the callback before the new iframe is inserted, so it loads sandboxed.
+ */
+const emailFrameSandbox = 'allow-same-origin allow-popups allow-popups-to-escape-sandbox';
 
 @customElement('leavitt-view-sent-email-dialog')
 export class LeavittViewSentEmailDialog extends LitElement {
@@ -170,7 +178,7 @@ export class LeavittViewSentEmailDialog extends LitElement {
               : html`<main slot="content" email-body>
                   <iframe
                     title="Email body"
-                    sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                    ${ref((frame) => frame?.setAttribute('sandbox', emailFrameSandbox))}
                     referrerpolicy="no-referrer"
                     .srcdoc=${emailDocumentPrefix + (this.emailTemplateLog?.EmailBody ?? '')}
                     @load=${(e: DOMEvent<HTMLIFrameElement>) => {
