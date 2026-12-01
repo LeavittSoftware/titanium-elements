@@ -1374,7 +1374,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Usage notes / gotchas:**
 
-- The Sent email dialog (`leavitt-view-sent-email-dialog`) renders `EmailBody` in a sandboxed iframe (`allow-same-origin allow-popups`, no `allow-scripts`) sized to its content, so site styles and dark mode don't affect the preview. Site CSS can't style the email.
+- The Sent email dialog (`leavitt-view-sent-email-dialog`) renders `EmailBody` in a sandboxed iframe (`allow-same-origin allow-popups allow-popups-to-escape-sandbox`, no `allow-scripts`) sized to its content, so site styles and dark mode don't affect the preview. Site CSS can't style the email.
 - `hide-template-filter` hides the template filter UI and the Email template table column. The `template` FilterController entry stays registered (`EmailTemplateId eq {id}`), so a host can pin a template with `?template=<id>` without exposing a removable chip, dialog control, or redundant column. Date-range Apply does not clear a pinned template when the UI is hidden.
 
 ---

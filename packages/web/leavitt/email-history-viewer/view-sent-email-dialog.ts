@@ -5,7 +5,7 @@ import '@material/web/progress/circular-progress';
 
 import '../../titanium/snackbar/snackbar-stack';
 
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing, PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { ref } from 'lit/directives/ref.js';
 import { EmailTemplateLog } from '@leavittsoftware/lg-core-typescript';
@@ -23,12 +23,24 @@ import { HttpError } from '@leavittsoftware/web/leavitt/api-service/HttpError';
 export type CloseReason = 'done';
 
 /**
- * Prepended to the sent email's HTML inside the preview iframe. The HTML parser moves these into the
+ * Added to the start of the sent email's head inside the preview iframe. The HTML parser moves these into the
  * email's own <head> even when the email is a full document, and the email's styles still win over them.
  * - light color scheme, as most email clients render messages
  * - links open in a new tab instead of inside the preview
  */
-const emailDocumentPrefix = '<!DOCTYPE html><meta charset="utf-8"><meta name="color-scheme" content="light only"><base target="_blank">';
+const emailHeadPrefix = '<meta charset="utf-8"><meta name="color-scheme" content="light only"><base target="_blank">';
+
+/** The email's own doctype, after any leading whitespace, XML prolog, or comments. */
+const leadingDoctype = /^(?:\s|<\?[^>]*>|<!--[\s\S]*?-->)*<!doctype[^>]*>/i;
+
+/**
+ * Builds the preview document. Keeps the email's own doctype so it renders in the mode it was written for
+ * (our XHTML 1.0 Transitional templates use almost-standards mode); emails without one get the HTML5 doctype.
+ */
+function emailDocument(emailBody: string) {
+  const doctype = emailBody.match(leadingDoctype)?.[0];
+  return doctype ? doctype + emailHeadPrefix + emailBody.slice(doctype.length) : '<!DOCTYPE html>' + emailHeadPrefix + emailBody;
+}
 
 /**
  * Lets the email's links open new tabs; no allow-scripts, so scripts in the email never run. allow-same-origin
@@ -55,9 +67,40 @@ export class LeavittViewSentEmailDialog extends LitElement {
 
   #frameResizeObserver = new ResizeObserver(() => this.#sizeEmailFrame());
 
+  #parsedCheck = 0;
+
   disconnectedCallback() {
     super.disconnectedCallback();
     this.#frameResizeObserver.disconnect();
+    cancelAnimationFrame(this.#parsedCheck);
+  }
+
+  updated(changedProperties: PropertyValues) {
+    if (changedProperties.has('emailTemplateLog') || changedProperties.has('isLoading')) {
+      this.#sizeEmailFrameWhenParsed();
+    }
+  }
+
+  /**
+   * The frame's load event waits for every image, so the email is first sized once its document has been
+   * parsed. The srcdoc document doesn't exist until the frame navigates, so there is nothing to attach a
+   * DOMContentLoaded listener to ahead of time; check each animation frame until it is ready. The load handler sizes it again once images arrive.
+   */
+  #sizeEmailFrameWhenParsed() {
+    cancelAnimationFrame(this.#parsedCheck);
+    const check = () => {
+      const frame = this.emailFrame;
+      if (!frame) {
+        return;
+      }
+      const doc = frame.contentDocument;
+      if (doc?.URL === 'about:srcdoc' && doc.readyState !== 'loading') {
+        this.#sizeEmailFrame();
+        return;
+      }
+      this.#parsedCheck = requestAnimationFrame(check);
+    };
+    this.#parsedCheck = requestAnimationFrame(check);
   }
 
   /** Grows the iframe to its document's height so the dialog, not the iframe, scrolls vertically. */
@@ -180,8 +223,9 @@ export class LeavittViewSentEmailDialog extends LitElement {
                     title="Email body"
                     ${ref((frame) => frame?.setAttribute('sandbox', emailFrameSandbox))}
                     referrerpolicy="no-referrer"
-                    .srcdoc=${emailDocumentPrefix + (this.emailTemplateLog?.EmailBody ?? '')}
+                    .srcdoc=${emailDocument(this.emailTemplateLog?.EmailBody ?? '')}
                     @load=${(e: DOMEvent<HTMLIFrameElement>) => {
+                      cancelAnimationFrame(this.#parsedCheck);
                       this.#frameResizeObserver.disconnect();
                       this.#frameResizeObserver.observe(e.target);
                       this.#sizeEmailFrame();
