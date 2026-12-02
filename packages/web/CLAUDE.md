@@ -35,6 +35,7 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
   - `leavitt-app-navigation-header`: the longest earlier crumb truncates first and the current page stays whole.
   - `leavitt-person-select`: same-name people show "Company · Job title" when the query selects `JobTitle`. **Opt in** by adding `JobTitle` to `select=` in `odataParts`, only for endpoints that have it; the default query leaves it out. `renderMenuItemContentTemplate` receives an optional second `{ hasDuplicateName }` argument; `getPersonSupportingText()` builds the line.
     - 11.9.1 alone selected `JobTitle` by default, and an endpoint without it (a DTO or OData function returning a person summary) refused that with 400, leaving the picker without suggestions. Later versions make it opt-in, so upgrade past 11.9.1 rather than overriding `odataParts` to work around it.
+- `leavitt-view-sent-email-dialog` (opened from `leavitt-email-history-viewer-filled`): the email preview renders in a sandboxed `<iframe srcdoc>` instead of in the dialog's shadow root, so the site's light/dark theme, fonts, and colors no longer bleed into the email and the email's own `<style>` no longer leaks into the dialog. The preview always uses a light color scheme on a white canvas, like most email clients; scripts in the email never run; links open in a new tab. No code changes.
 - `leavitt-email-history-viewer-filled`: the Sent column shows a four-digit year without a padded day ("Nov 6, 2026", was "Nov 06, 26"). No code changes.
 - `leavitt-app-logo`: the app name uses normal word spacing, so a name with several words keeps its spaces; the "Leavitt Group" mark keeps the tight spacing. No code changes; multi-word app names render slightly wider.
 - `leavitt-person-group-select`: new `groupODataParts` and `groupFilterParts` properties choose the group query, so a site can point the picker at an endpoint that returns a DTO instead of `PeopleGroup` entities with `$expand`. No required code changes: the default request is the same as before. Group results are normalized into the new exported `PersonGroupSelectGroup` interface (`Id`, `Name`, `Description`, `Discriminator`, `EffectiveMembersCount`), and the templates read only those fields.
@@ -1373,6 +1374,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Usage notes / gotchas:**
 
+- The Sent email dialog (`leavitt-view-sent-email-dialog`) renders `EmailBody` in a sandboxed iframe (`allow-same-origin allow-popups allow-popups-to-escape-sandbox`, no `allow-scripts`) sized to its content, so site styles and dark mode don't affect the preview. Site CSS can't style the email.
 - `hide-template-filter` hides the template filter UI and the Email template table column. The `template` FilterController entry stays registered (`EmailTemplateId eq {id}`), so a host can pin a template with `?template=<id>` without exposing a removable chip, dialog control, or redundant column. Date-range Apply does not clear a pinned template when the UI is hidden.
 
 ---

@@ -32,12 +32,12 @@ export class LeavittEmailHistoryViewerDemo extends ThemePreference(LitElement) {
 
   connectedCallback() {
     super.connectedCallback();
-    api3UserService.addHeader('X-LGAppName', 'EducationAdminV2');
+    api3UserService.addHeader('X-LGAppName', 'LeavittLegendsAdmin');
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (api3UserService.headers['X-LGAppName'] === 'EducationAdminV2') {
+    if (api3UserService.headers['X-LGAppName'] === 'LeavittLegendsAdmin') {
       api3UserService.addHeader('X-LGAppName', 'Testing');
     }
   }
