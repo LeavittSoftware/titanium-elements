@@ -22,6 +22,7 @@ import { TitaniumMultiSelectBase } from '@leavittsoftware/web/titanium/multi-sel
 import { LiveValidationController } from '@leavittsoftware/web/titanium/helpers/live-validation-controller';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '@leavittsoftware/web/titanium/hacks/dialog-title-hack';
 import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
 
 import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog';
@@ -267,7 +268,12 @@ export class TitaniumMultiSelectBaseDemo extends LitElement {
         </main>
       </leavitt-app-main-content-container>
 
-      <md-dialog @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
+      <md-dialog
+        @open=${(e: DOMEvent<MdDialog>) => {
+          dialogZIndexHack(e.target);
+          dialogTitleHack(e.target);
+        }}
+      >
         <div slot="headline">
           <div>
             <span>New team</span>
@@ -276,7 +282,7 @@ export class TitaniumMultiSelectBaseDemo extends LitElement {
           <md-outlined-icon-button close aria-label="Close" @click=${() => this.dialog.close()}><md-icon>close</md-icon></md-outlined-icon-button>
         </div>
         <form slot="content" id="dialog-form" method="dialog" dialog-form>
-          <md-filled-text-field validate label="Team name" required></md-filled-text-field>
+          <md-filled-text-field autofocus validate label="Team name" required></md-filled-text-field>
           <md-filled-text-field validate label="Description" type="textarea" rows="3"></md-filled-text-field>
           <titanium-multi-select-base validate required label="Animals" placeholder="Pick team animals" .items=${animals}></titanium-multi-select-base>
           <titanium-icon-picker validate required label="Team icon"></titanium-icon-picker>

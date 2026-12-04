@@ -9,8 +9,13 @@ import { css } from 'lit';
  * Add `dialogStyles` to the `static styles` of the component that renders the `md-dialog` (the rules style the dialog's
  * slotted children, so they must live in the same shadow root). Every `md-dialog` in that component opts in.
  *
+ * On `open`, call `dialogTitleHack` (`titanium/hacks/dialog-title-hack`) so the dialog's accessible name is the title alone
+ * (md-dialog would name it "Title Subtitle Close"; the subtitle becomes its description), and `dialogZIndexHack`. Put
+ * `autofocus` on the control the dialog should start on (its first field, or Cancel / Done when it has none): a native
+ * modal dialog otherwise focuses its first focusable element, which is the header's close button.
+ *
  * ```html
- * <md-dialog>
+ * <md-dialog @open=${(e) => { dialogZIndexHack(e.target); dialogTitleHack(e.target); }}>
  *   <div slot="headline">
  *     <div>
  *       <span>Customize your news</span>
@@ -21,6 +26,7 @@ import { css } from 'lit';
  *     </md-outlined-icon-button>
  *   </div>
  *   <section slot="content">
+ *     <md-filled-text-field autofocus label="Search topics"></md-filled-text-field>
  *     <h3 section-label>Lines of business</h3>
  *     <dialog-rows>
  *       <div>…</div>

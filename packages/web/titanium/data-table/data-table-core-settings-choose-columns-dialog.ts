@@ -10,6 +10,8 @@ import { customElement, property, query, state } from 'lit/decorators.js';
 import { TitaniumDataTableCoreMetaData } from './data-table-core';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/dialog-navigation-hack';
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '../hacks/dialog-title-hack';
+import { focusFirstControl } from '../helpers/focus-first-control';
 import { DOMEvent } from '../types/dom-event';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { dialogStyles } from '../styles/dialog';
@@ -120,6 +122,10 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
       @open=${(e: DOMEvent<MdDialog>) => {
         dialogOpenNavigationHack(e.target);
         dialogZIndexHack(e.target);
+        dialogTitleHack(e.target);
+        // Start on the first column's switch, or on Done ([autofocus]).
+        const content = e.target.querySelector('[slot="content"]');
+        queueMicrotask(() => focusFirstControl(content ? [content] : []));
       }}
       @close=${(e: DOMEvent<MdDialog>) => {
         if (e.target.returnValue === 'done' || e.target.returnValue === 'navigation-close') {
@@ -176,7 +182,7 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
         )}
       </form>
       <div slot="actions">
-        <md-filled-tonal-button @click=${() => this.dialog?.close('done')}>Done</md-filled-tonal-button>
+        <md-filled-tonal-button autofocus @click=${() => this.dialog?.close('done')}>Done</md-filled-tonal-button>
       </div>
     </md-dialog>`;
   }

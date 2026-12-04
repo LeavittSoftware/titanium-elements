@@ -13,6 +13,8 @@ import { customElement, property, query, state } from 'lit/decorators.js';
 import { TitaniumDataTableCoreMetaData, TitaniumDataTableCoreSortItem } from './data-table-core';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/dialog-navigation-hack';
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '../hacks/dialog-title-hack';
+import { focusFirstControl } from '../helpers/focus-first-control';
 import { DOMEvent } from '../types/dom-event';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { ItemDropEvent } from './draggable-item-base';
@@ -94,6 +96,10 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
       @open=${(e: DOMEvent<MdDialog>) => {
         dialogOpenNavigationHack(e.target);
         dialogZIndexHack(e.target);
+        dialogTitleHack(e.target);
+        // Start on the first sort column's direction, or on Cancel ([autofocus]) when there are none.
+        const content = e.target.querySelector('[slot="content"]');
+        queueMicrotask(() => focusFirstControl(content ? [content] : []));
       }}
       @close=${(e: DOMEvent<MdDialog>) => {
         if (e.target.returnValue === 'apply' || e.target.returnValue === 'cancel' || e.target.returnValue === 'navigation-close') {
@@ -200,7 +206,7 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
             )}
           </md-menu>
         </add-container>
-        <md-text-button @click=${() => this.dialog?.close('cancel')}>Cancel</md-text-button>
+        <md-text-button autofocus @click=${() => this.dialog?.close('cancel')}>Cancel</md-text-button>
         <md-filled-tonal-button
           ?disabled=${!this.hasChanges(this.sort, this.#originalSort)}
           @click=${() => {

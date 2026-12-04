@@ -11,6 +11,8 @@ import { DOMEvent } from '../types/dom-event';
 import { p } from '../styles/p';
 import { dialogStyles } from '../styles/dialog';
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '../hacks/dialog-title-hack';
+import { focusFirstControl } from '../helpers/focus-first-control';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/dialog-navigation-hack';
 
 @customElement('titanium-confirmation-dialog')
@@ -23,6 +25,7 @@ export default class TitaniumConfirmationDialog extends LitElement {
   @property({ type: Boolean, attribute: 'disable-cancel-action' }) accessor disableCancelAction: boolean = false;
 
   @query('md-dialog') protected accessor dialog!: MdDialog;
+  @query('main slot') private accessor contentSlot!: HTMLSlotElement;
 
   #resolve!: (value: 'confirmed' | 'cancel') => void;
 
@@ -69,7 +72,11 @@ export default class TitaniumConfirmationDialog extends LitElement {
       <md-dialog
         @open=${(e: DOMEvent<MdDialog>) => {
           dialogZIndexHack(e.target);
+          dialogTitleHack(e.target);
           dialogOpenNavigationHack(e.target);
+          // Start on the first control a page slotted in (a text field, a select); md-dialog has already focused the
+          // [autofocus] action by the time this runs.
+          queueMicrotask(() => focusFirstControl(this.contentSlot?.assignedElements({ flatten: true }) ?? []));
         }}
         @close=${(e: DOMEvent<MdDialog>) => {
           dialogCloseNavigationHack(e.target);
@@ -90,8 +97,13 @@ export default class TitaniumConfirmationDialog extends LitElement {
           <slot></slot>
         </main>
         <div slot="actions">
-          <md-text-button ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}>${this.cancelActionText}</md-text-button>
-          <md-filled-tonal-button ?disabled=${this.disableConfirmationAction} @click=${() => this.dialog.close('confirmed')}
+          <md-text-button ?autofocus=${!this.disableCancelAction} ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}
+            >${this.cancelActionText}</md-text-button
+          >
+          <md-filled-tonal-button
+            ?autofocus=${this.disableCancelAction}
+            ?disabled=${this.disableConfirmationAction}
+            @click=${() => this.dialog.close('confirmed')}
             >${this.confirmActionText}</md-filled-tonal-button
           >
         </div>

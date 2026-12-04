@@ -28,6 +28,7 @@ import { niceBadgeStyles } from '@leavittsoftware/web/titanium/styles/nice-badge
 import { delay } from '@leavittsoftware/web/titanium/helpers/delay';
 import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog';
 import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '@leavittsoftware/web/titanium/hacks/dialog-title-hack';
 import { ShowSnackbarEvent } from '@leavittsoftware/web/titanium/snackbar/show-snackbar-event';
 import { TitaniumPageControl } from '@leavittsoftware/web/titanium/data-table/page-control';
 import { MdDialog } from '@material/web/dialog/dialog';
@@ -546,7 +547,13 @@ export class TitaniumDataTableCoreDemo extends LitElement {
         </main>
       </leavitt-app-main-content-container>
 
-      <md-dialog filter-dialog @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
+      <md-dialog
+        filter-dialog
+        @open=${(e: DOMEvent<MdDialog>) => {
+          dialogZIndexHack(e.target);
+          dialogTitleHack(e.target);
+        }}
+      >
         <div slot="headline">
           <div>
             <span>Filter</span>
@@ -555,7 +562,7 @@ export class TitaniumDataTableCoreDemo extends LitElement {
           <md-outlined-icon-button close aria-label="Close" @click=${() => this.filterDialog.close('cancel')}><md-icon>close</md-icon></md-outlined-icon-button>
         </div>
         <form slot="content" method="dialog" filter-form>
-          <md-filled-select appearance label="Appearance">
+          <md-filled-select autofocus appearance label="Appearance">
             <md-select-option value=""><div slot="headline">Any</div></md-select-option>
             ${(['Plaid', 'Slick', 'Ugly'] as const).map((o) => html`<md-select-option value=${o}><div slot="headline">${o}</div></md-select-option>`)}
           </md-filled-select>

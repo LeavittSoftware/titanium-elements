@@ -10,6 +10,8 @@ import '@material/web/chips/input-chip';
 import '@material/web/select/filled-select';
 
 import { dialogZIndexHack } from '../../titanium/hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '../../titanium/hacks/dialog-title-hack';
+import { focusFirstControl } from '../../titanium/helpers/focus-first-control';
 import { dialogStyles } from '../../titanium/styles/dialog';
 import { LitElement, PropertyValues, css, html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
@@ -191,7 +193,11 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
       <md-dialog
         @open=${(e: DOMEvent<MdDialog>) => {
           dialogZIndexHack(e.target);
+          dialogTitleHack(e.target);
           dialogOpenNavigationHack(e.target);
+          // Start on the Sent date range (the first control), or on Cancel ([autofocus]).
+          const content = e.target.querySelector('[slot="content"]');
+          queueMicrotask(() => focusFirstControl(content ? [content] : []));
         }}
         @close=${(e: DOMEvent<MdDialog>) => {
           dialogCloseNavigationHack(e.target);
@@ -234,7 +240,7 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
           </md-filled-select>
         </form>
         <div slot="actions">
-          <md-text-button @click=${() => this.dialog.close('cancel')}>Cancel</md-text-button>
+          <md-text-button autofocus @click=${() => this.dialog.close('cancel')}>Cancel</md-text-button>
           <md-filled-tonal-button
             @click=${() => {
               if (!this.hideTemplateFilter) {

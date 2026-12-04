@@ -31,6 +31,7 @@ import { MdMenu } from '@material/web/menu/menu';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog';
 import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '@leavittsoftware/web/titanium/hacks/dialog-title-hack';
 import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
 
 import { niceBadgeStyles } from '@leavittsoftware/web/titanium/styles/nice-badge';
@@ -769,7 +770,13 @@ export class TitaniumStylesDemo extends LitElement {
         </main>
       </leavitt-app-main-content-container>
 
-      <md-dialog sample @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
+      <md-dialog
+        sample
+        @open=${(e: DOMEvent<MdDialog>) => {
+          dialogZIndexHack(e.target);
+          dialogTitleHack(e.target);
+        }}
+      >
         <div slot="headline">
           <div>
             <span>Customize your news</span>
@@ -814,7 +821,7 @@ export class TitaniumStylesDemo extends LitElement {
           <md-outlined-button start @click=${() => (this.followedTopics = new Set(sampleTopics.filter((o) => o.following).map((o) => o.name)))}
             >Reset to defaults</md-outlined-button
           >
-          <md-filled-tonal-button @click=${() => this.sampleDialog.close('done')}>Done</md-filled-tonal-button>
+          <md-filled-tonal-button autofocus @click=${() => this.sampleDialog.close('done')}>Done</md-filled-tonal-button>
         </div>
       </md-dialog>
     `;

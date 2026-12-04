@@ -21,6 +21,7 @@ import { MdDialog } from '@material/web/dialog/dialog';
 import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '@leavittsoftware/web/titanium/hacks/dialog-navigation-hack';
 import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '@leavittsoftware/web/titanium/hacks/dialog-title-hack';
 import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog';
 import { SmartAttachment } from '@leavittsoftware/web/titanium/smart-attachment-input/type/smart-attachment';
 import { ShowSnackbarEvent } from '@leavittsoftware/web/titanium/snackbar/show-snackbar-event';
@@ -269,6 +270,7 @@ export class TitaniumSmartAttachmentInputDemo extends LitElement {
         @open=${(e: DOMEvent<MdDialog>) => {
           dialogOpenNavigationHack(e.target);
           dialogZIndexHack(e.target);
+          dialogTitleHack(e.target);
         }}
         @close=${(e: DOMEvent<MdDialog>) => {
           if (e.target.returnValue === 'cancel' || e.target.returnValue === 'save' || e.target.returnValue === 'navigation-close') {
@@ -307,7 +309,7 @@ export class TitaniumSmartAttachmentInputDemo extends LitElement {
         <div slot="actions">
           <md-outlined-button @click=${() => (this.selectedCroppableFormats = [...this.allImageFormats])}>Select all</md-outlined-button>
           <md-outlined-button start @click=${() => (this.selectedCroppableFormats = [])}>Clear all</md-outlined-button>
-          <md-filled-tonal-button @click=${() => this.dialog?.close('save')}>Done</md-filled-tonal-button>
+          <md-filled-tonal-button autofocus @click=${() => this.dialog?.close('save')}>Done</md-filled-tonal-button>
         </div>
       </md-dialog>
     `;
