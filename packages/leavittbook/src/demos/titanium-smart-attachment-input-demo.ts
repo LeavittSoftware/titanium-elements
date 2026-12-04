@@ -6,7 +6,9 @@ import '@leavittsoftware/web/leavitt/app/app-width-limiter';
 import '@material/web/divider/divider';
 import '@leavittsoftware/web/titanium/chip/chip';
 import '@material/web/button/filled-tonal-button';
-import '@material/web/button/text-button';
+import '@material/web/button/outlined-button';
+import '@material/web/iconbutton/outlined-icon-button';
+import '@material/web/icon/icon';
 import '@material/web/dialog/dialog';
 import '@api-viewer/docs';
 
@@ -19,6 +21,7 @@ import { MdDialog } from '@material/web/dialog/dialog';
 import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '@leavittsoftware/web/titanium/hacks/dialog-navigation-hack';
 import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog';
 import { SmartAttachment } from '@leavittsoftware/web/titanium/smart-attachment-input/type/smart-attachment';
 import { ShowSnackbarEvent } from '@leavittsoftware/web/titanium/snackbar/show-snackbar-event';
 
@@ -75,16 +78,13 @@ export class TitaniumSmartAttachmentInputDemo extends LitElement {
 
   static styles = [
     StoryStyles,
+    dialogStyles,
     css`
-      md-dialog {
-        --md-dialog-container-shape: 28px;
-      }
-
       chip-container {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin: 16px 0;
+        padding-top: 16px;
       }
 
       input-grid {
@@ -276,9 +276,15 @@ export class TitaniumSmartAttachmentInputDemo extends LitElement {
           }
         }}
       >
-        <div slot="headline">Configure Croppable Image Formats</div>
+        <div slot="headline">
+          <div>
+            <span>Croppable image formats</span>
+            <span subtitle>Selected formats show crop options when uploading images</span>
+          </div>
+          <md-outlined-icon-button close aria-label="Close" @click=${() => this.dialog?.close('cancel')}><md-icon>close</md-icon></md-outlined-icon-button>
+        </div>
         <form slot="content" id="format-form" method="dialog">
-          <p>Select which image formats should be croppable. Selected formats will show crop options when uploading images.</p>
+          <h3 section-label>Image formats (${this.selectedCroppableFormats.length} of ${this.allImageFormats.length} selected)</h3>
           <chip-container>
             ${this.allImageFormats.map(
               (format) => html`
@@ -299,9 +305,9 @@ export class TitaniumSmartAttachmentInputDemo extends LitElement {
           </chip-container>
         </form>
         <div slot="actions">
-          <md-text-button @click=${() => (this.selectedCroppableFormats = [...this.allImageFormats])}>Select All</md-text-button>
-          <md-text-button @click=${() => (this.selectedCroppableFormats = [])}>Clear All</md-text-button>
-          <md-filled-tonal-button @click=${() => this.dialog?.close()}>Close</md-filled-tonal-button>
+          <md-outlined-button @click=${() => (this.selectedCroppableFormats = [...this.allImageFormats])}>Select all</md-outlined-button>
+          <md-outlined-button start @click=${() => (this.selectedCroppableFormats = [])}>Clear all</md-outlined-button>
+          <md-filled-tonal-button @click=${() => this.dialog?.close('save')}>Done</md-filled-tonal-button>
         </div>
       </md-dialog>
     `;

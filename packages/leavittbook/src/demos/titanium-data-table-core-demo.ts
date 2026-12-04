@@ -395,7 +395,7 @@ export class TitaniumDataTableCoreDemo extends LitElement {
                 sticky-header
                 .supplementalItemStyles=${css`
                   img {
-                    border-radius: 50%;
+                    border-radius: var(--leavitt-control-shape);
                   }
                 `}
                 @selected-changed=${(e: DOMEvent<TitaniumDataTableCore<ItemType>>) => (this.selected = [...e.target.selected])}

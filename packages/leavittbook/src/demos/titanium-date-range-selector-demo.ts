@@ -12,9 +12,38 @@ import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { TitaniumDateRangeSelector } from '@leavittsoftware/web/titanium/date-range-selector/date-range-selector';
 import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
+import { DateRangeOption } from '@leavittsoftware/web/titanium/date-range-selector/types/date-range-option';
 
 import dayjs from 'dayjs/esm';
 import StoryStyles from '../styles/story-styles';
+
+/** The preset list for the "With preset ranges" demo, in place of the built-in DateRanges. */
+const presetRanges = new Map<string, DateRangeOption>([
+  ['allTime', { name: 'All time', startDate: () => '', endDate: () => '', icon: 'watch_later' }],
+  ['today', { name: 'Today', startDate: () => dayjs().format('YYYY-MM-DD'), endDate: () => dayjs().format('YYYY-MM-DD'), icon: 'today' }],
+  [
+    'yesterday',
+    {
+      name: 'Yesterday',
+      startDate: () => dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
+      endDate: () => dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
+      icon: 'history',
+    },
+  ],
+  [
+    'last7Days',
+    { name: 'Last 7 days', startDate: () => dayjs().subtract(6, 'days').format('YYYY-MM-DD'), endDate: () => dayjs().format('YYYY-MM-DD'), icon: 'date_range' },
+  ],
+  [
+    'last30Days',
+    {
+      name: 'Last 30 days',
+      startDate: () => dayjs().subtract(29, 'days').format('YYYY-MM-DD'),
+      endDate: () => dayjs().format('YYYY-MM-DD'),
+      icon: 'calendar_month',
+    },
+  ],
+]);
 
 @customElement('titanium-date-range-selector-demo')
 export class TitaniumDateRangeSelectorDemo extends LitElement {
@@ -55,7 +84,8 @@ export class TitaniumDateRangeSelectorDemo extends LitElement {
 
               <titanium-date-range-selector
                 events
-                .value=${{ startDate: this.startDate, endDate: this.endDate }}
+                .startDate=${this.startDate}
+                .endDate=${this.endDate}
                 @change=${(e: DOMEvent<TitaniumDateRangeSelector>) => {
                   console.log('change', e.target);
                   this.startDate = e.target.startDate;
@@ -89,14 +119,7 @@ export class TitaniumDateRangeSelectorDemo extends LitElement {
 
             <div>
               <h1>With preset ranges</h1>
-              <titanium-date-range-selector
-                .presetRanges=${[
-                  { name: 'Today', startDate: dayjs().format('YYYY-MM-DD'), endDate: dayjs().format('YYYY-MM-DD') },
-                  { name: 'Yesterday', startDate: dayjs().subtract(1, 'day').format('YYYY-MM-DD'), endDate: dayjs().subtract(1, 'day').format('YYYY-MM-DD') },
-                  { name: 'Last 7 days', startDate: dayjs().subtract(6, 'days').format('YYYY-MM-DD'), endDate: dayjs().format('YYYY-MM-DD') },
-                  { name: 'Last 30 days', startDate: dayjs().subtract(29, 'days').format('YYYY-MM-DD'), endDate: dayjs().format('YYYY-MM-DD') },
-                ]}
-              ></titanium-date-range-selector>
+              <titanium-date-range-selector .customDateRanges=${presetRanges}></titanium-date-range-selector>
             </div>
 
             <div>

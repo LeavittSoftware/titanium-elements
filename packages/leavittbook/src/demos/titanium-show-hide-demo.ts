@@ -67,7 +67,6 @@ export class TitaniumShowHideDemo extends LitElement {
         max-height: 150px;
         overflow: hidden;
         width: 250px;
-        z-index: 2;
         transform: rotateY(0deg);
         box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 

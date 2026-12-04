@@ -8,7 +8,7 @@ import '@api-viewer/docs';
 import '@material/web/button/filled-tonal-button';
 import '@material/web/textfield/filled-text-field';
 
-import { css, html, LitElement } from 'lit';
+import { html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import '@leavittsoftware/web/titanium/confirmation-dialog/confirmation-dialog';
 import TitaniumConfirmationDialog from '@leavittsoftware/web/titanium/confirmation-dialog/confirmation-dialog';
@@ -28,20 +28,7 @@ export class TitaniumConfirmationDialogDemo extends LitElement {
   @query('titanium-confirmation-dialog[demo3]') private accessor confirmationDialog3!: TitaniumConfirmationDialog | null;
   @query('titanium-confirmation-dialog[demo4]') private accessor confirmationDialog4!: TitaniumConfirmationDialog | null;
 
-  static styles = [
-    StoryStyles,
-    css`
-      md-filled-text-field {
-        --md-filled-text-field-container-shape: 16px;
-
-        --md-filled-text-field-active-indicator-height: 0;
-        --md-filled-text-field-error-active-indicator-height: 0;
-        --md-filled-text-field-hover-active-indicator-height: 0;
-        --md-filled-text-field-focus-active-indicator-height: 0;
-        --md-filled-text-field-disabled-active-indicator-height: 0;
-      }
-    `,
-  ];
+  static styles = [StoryStyles];
 
   render() {
     return html`

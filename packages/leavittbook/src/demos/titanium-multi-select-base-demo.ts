@@ -6,7 +6,8 @@ import '@leavittsoftware/web/leavitt/app/app-width-limiter';
 import '@api-viewer/docs';
 
 import '@material/web/button/filled-tonal-button';
-import '@material/web/button/filled-button';
+import '@material/web/button/outlined-button';
+import '@material/web/iconbutton/outlined-icon-button';
 import '@material/web/button/text-button';
 import '@material/web/dialog/dialog';
 import '@material/web/icon/icon';
@@ -21,7 +22,10 @@ import { ShowSnackbarEvent } from '@leavittsoftware/web/titanium/snackbar/show-s
 import { TitaniumMultiSelectBase } from '@leavittsoftware/web/titanium/multi-select-base/multi-select-base';
 import { LiveValidationController } from '@leavittsoftware/web/titanium/helpers/live-validation-controller';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
 
+import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog';
 import StoryStyles from '../styles/story-styles';
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -144,6 +148,7 @@ export class TitaniumMultiSelectBaseDemo extends LitElement {
 
   static styles = [
     StoryStyles,
+    dialogStyles,
     css`
       titanium-multi-select-base,
       activity-multi-select {
@@ -152,7 +157,7 @@ export class TitaniumMultiSelectBaseDemo extends LitElement {
 
       form[dialog-form] {
         display: grid;
-        gap: 16px;
+        gap: 20px;
         min-width: min(420px, 80vw);
       }
 
@@ -263,8 +268,14 @@ export class TitaniumMultiSelectBaseDemo extends LitElement {
         </main>
       </leavitt-app-main-content-container>
 
-      <md-dialog>
-        <div slot="headline">New team</div>
+      <md-dialog @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
+        <div slot="headline">
+          <div>
+            <span>New team</span>
+            <span subtitle>Name the team and pick its animals and icon</span>
+          </div>
+          <md-outlined-icon-button close aria-label="Close" @click=${() => this.dialog.close()}><md-icon>close</md-icon></md-outlined-icon-button>
+        </div>
         <form slot="content" id="dialog-form" method="dialog" dialog-form>
           <md-filled-text-field validate label="Team name" required></md-filled-text-field>
           <md-filled-text-field validate label="Description" type="textarea" rows="3"></md-filled-text-field>
@@ -272,8 +283,8 @@ export class TitaniumMultiSelectBaseDemo extends LitElement {
           <titanium-icon-picker validate required label="Team icon"></titanium-icon-picker>
         </form>
         <div slot="actions">
-          <md-text-button @click=${() => this.dialog.close()}>Cancel</md-text-button>
-          <md-filled-button @click=${() => this.#saveDialog()}>Save</md-filled-button>
+          <md-outlined-button start @click=${() => this.dialog.close()}>Cancel</md-outlined-button>
+          <md-filled-tonal-button @click=${() => this.#saveDialog()}>Save</md-filled-tonal-button>
         </div>
       </md-dialog>
     `;

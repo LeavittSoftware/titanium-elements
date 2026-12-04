@@ -21,7 +21,7 @@ dayjs.extend(duration);
 
 @customElement('titanium-duration-input-demo')
 export class TitaniumDurationInputDemo extends LitElement {
-  @state() private accessor filledDuration: duration.Duration | null = dayjs.duration(14400);
+  @state() private accessor filledDuration: duration.Duration | null = dayjs.duration(4, 'hours');
 
   @query('titanium-filled-duration-input[required]') private accessor filledInput!: TitaniumFilledDurationInput;
 
@@ -81,9 +81,9 @@ export class TitaniumDurationInputDemo extends LitElement {
 
             <div>
               <h1>With different durations</h1>
-              <titanium-filled-duration-input label="1 hour" .duration=${dayjs.duration(3600)}></titanium-filled-duration-input>
-              <titanium-filled-duration-input label="30 minutes" .duration=${dayjs.duration(1800)}></titanium-filled-duration-input>
-              <titanium-filled-duration-input label="2 hours 30 min" .duration=${dayjs.duration(9000)}></titanium-filled-duration-input>
+              <titanium-filled-duration-input label="1 hour" .duration=${dayjs.duration(1, 'hour')}></titanium-filled-duration-input>
+              <titanium-filled-duration-input label="30 minutes" .duration=${dayjs.duration(30, 'minutes')}></titanium-filled-duration-input>
+              <titanium-filled-duration-input label="2 hours 30 min" .duration=${dayjs.duration({ hours: 2, minutes: 30 })}></titanium-filled-duration-input>
             </div>
 
             <api-docs src="./custom-elements.json" selected="titanium-filled-duration-input"></api-docs>

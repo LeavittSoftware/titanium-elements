@@ -63,7 +63,9 @@ export class LeavittEmailHistoryViewerDemo extends ThemePreference(LitElement) {
                           .path=${'/leavitt-email-history-viewer'}
                         ></leavitt-email-history-viewer-filled>
                       </div>
+                    </div>
 
+                    <div>
                       <h1>Hide template filter</h1>
                       <p>The template chip, dialog select, and Email template column are hidden. <code>?template=</code> still filters the list.</p>
                       <div row>

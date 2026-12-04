@@ -25,15 +25,6 @@ export class TitaniumDateInputDemo extends LitElement {
   static styles = [
     StoryStyles,
     css`
-      md-filled-text-field {
-        --md-filled-text-field-container-shape: 16px;
-        --md-filled-text-field-active-indicator-height: 0;
-        --md-filled-text-field-error-active-indicator-height: 0;
-        --md-filled-text-field-hover-active-indicator-height: 0;
-        --md-filled-text-field-focus-active-indicator-height: 0;
-        --md-filled-text-field-disabled-active-indicator-height: 0;
-      }
-
       titanium-date-input,
       h1 {
         margin-bottom: 12px;

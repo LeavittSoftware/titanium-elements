@@ -16,6 +16,7 @@ import '@material/web/list/list-item';
 import '@material/web/progress/circular-progress';
 
 import './shared/npm-stats';
+import './shared/api-docs-tabs-fix';
 
 import { SiteErrorEvent } from './events';
 import { LitElement, css, html, nothing } from 'lit';
@@ -54,7 +55,7 @@ export class MyApp extends PendingStateCatcher(LitElement) {
   private mainMenuPosition: MainMenuPosition = 'full';
 
   /** The first crumb in every page's leavitt-app-navigation-header. */
-  @provide({ context: siteNameContext }) siteName = 'Titanium Elements';
+  @provide({ context: siteNameContext }) siteName = 'LeavittBook';
 
   @query('titanium-drawer[main-menu]') private accessor drawer!: TitaniumDrawer;
 

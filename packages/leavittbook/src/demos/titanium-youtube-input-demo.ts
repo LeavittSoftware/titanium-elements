@@ -45,7 +45,7 @@ export class TitaniumYoutubeInputDemo extends LitElement {
               <titanium-filled-youtube-input
                 required
                 label="Video"
-                value="SYmmXDTHx6Q"
+                value="aqz-KE-bpKQ"
                 @input=${(e: DOMEvent<TitaniumFilledYouTubeInput>) => console.log(e.target.value)}
               ></titanium-filled-youtube-input>
               <br />
@@ -75,7 +75,7 @@ export class TitaniumYoutubeInputDemo extends LitElement {
             <div>
               <h1>Disabled</h1>
               <p>Disabled YouTube input</p>
-              <titanium-filled-youtube-input disabled label="Video" value="SYmmXDTHx6Q"></titanium-filled-youtube-input>
+              <titanium-filled-youtube-input disabled label="Video" value="aqz-KE-bpKQ"></titanium-filled-youtube-input>
             </div>
 
             <api-docs src="./custom-elements.json" selected="titanium-filled-youtube-input"></api-docs>

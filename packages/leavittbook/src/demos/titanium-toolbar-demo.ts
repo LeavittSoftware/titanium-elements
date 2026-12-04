@@ -14,6 +14,7 @@ import '@api-viewer/docs';
 
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
+import { ThemePreference } from '@leavittsoftware/web/leavitt/theme/theme-preference';
 
 import StoryStyles from '../styles/story-styles';
 
@@ -35,7 +36,7 @@ static styles = [appShellStyles, myAppStyles];
 </titanium-toolbar>`;
 
 @customElement('titanium-toolbar-demo')
-export class TitaniumToolbarDemo extends LitElement {
+export class TitaniumToolbarDemo extends ThemePreference(LitElement) {
   static styles = [
     StoryStyles,
     css`
@@ -52,14 +53,18 @@ export class TitaniumToolbarDemo extends LitElement {
         border-radius: 12px;
         background-color: var(--leavitt-background-color);
 
+        /* Like LeavittBook's own home link (my-app-styles): the logo color, blue in light and white in dark. */
         a[home-link] {
           grid-area: logo;
           margin-right: 24px;
           font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
           font-weight: 700;
-          font-size: 18px;
-          color: var(--leavitt-brand-navy);
+          font-size: 22px;
+          line-height: 28px;
+          letter-spacing: -0.04em;
+          color: var(--leavitt-brand-logo);
           text-decoration: none;
+          white-space: nowrap;
         }
 
         titanium-filled-search-input {
@@ -119,7 +124,9 @@ export class TitaniumToolbarDemo extends LitElement {
                 <a home-link href="/titanium-toolbar" title="Back to home">Site name</a>
                 <titanium-filled-search-input placeholder="Search"></titanium-filled-search-input>
                 <page-actions>
-                  <md-outlined-icon-button title="Switch to dark theme"><md-icon>dark_mode</md-icon></md-outlined-icon-button>
+                  <md-outlined-icon-button title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme">
+                    <md-icon>${this.themePreference === 'light' ? 'dark_mode' : 'light_mode'}</md-icon>
+                  </md-outlined-icon-button>
                   <profile-picture size="40"></profile-picture>
                 </page-actions>
               </titanium-toolbar>

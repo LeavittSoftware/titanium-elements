@@ -49,7 +49,11 @@ export class ProfilePictureDemo extends LitElement {
               <item-row>
                 <profile-picture show-ring></profile-picture>
                 <profile-picture shape="circle" show-ring></profile-picture>
-                <profile-picture profile-picture-link-person-id="11056" show-ring style="--profile-picture-ring-color: purple"></profile-picture>
+                <profile-picture
+                  profile-picture-link-person-id="11056"
+                  show-ring
+                  style="--profile-picture-ring-color: var(--leavitt-accent-color-violet)"
+                ></profile-picture>
               </item-row>
             </div>
 

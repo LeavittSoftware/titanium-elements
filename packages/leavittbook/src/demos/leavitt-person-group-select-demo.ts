@@ -7,7 +7,7 @@ import '@api-viewer/docs';
 import '@material/web/button/filled-tonal-button';
 import '@leavittsoftware/web/leavitt/person-group-select/person-group-select';
 
-import { html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, query } from 'lit/decorators.js';
 import { LeavittPersonGroupSelect } from '@leavittsoftware/web/leavitt/person-group-select/person-group-select';
 
@@ -24,7 +24,17 @@ export class LeavittPersonGroupSelectDemo extends LitElement {
 
   #auth = new AuthIdentityController(this);
 
-  static styles = [StoryStyles];
+  static styles = [
+    StoryStyles,
+    css`
+      /* Equal columns, so a field with a picture or suffix text is as wide as the rest. */
+      leavitt-app-width-limiter div:not([slot]) item-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+        align-items: start;
+      }
+    `,
+  ];
 
   render() {
     return html`

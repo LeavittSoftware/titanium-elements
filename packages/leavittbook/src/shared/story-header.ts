@@ -99,7 +99,7 @@ export default class StoryHeader extends LitElement {
     return html`
       <h1>${this.name}</h1>
       <info-container>
-        <p code>${this.className}</p>
+        ${this.className ? html`<p code>${this.className}</p>` : nothing}
         ${this.customElementDeclaration?.tagName ? html`<p code>${'<'}${this.customElementDeclaration?.tagName}${'>'}</p>` : ''}
       </info-container>
       <chip-container>

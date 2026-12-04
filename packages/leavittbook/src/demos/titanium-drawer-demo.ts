@@ -45,7 +45,8 @@ export class TitaniumDrawerDemo extends LitElement {
         align-items: center;
         gap: 16px;
 
-        span {
+        /* Only the state text: the buttons' own labels are spans too. */
+        > span {
           font-size: 14px;
           color: var(--md-sys-color-on-surface-variant, #49454f);
         }
@@ -61,13 +62,13 @@ export class TitaniumDrawerDemo extends LitElement {
           margin: 0;
           flex: 1;
           font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
-          font-weight: 400;
+          font-weight: 700;
           padding: 12px 0 4px 16px;
         }
-      }
 
-      md-icon {
-        --md-icon-size: 16px;
+        md-icon {
+          --md-icon-size: 16px;
+        }
       }
 
       /* A page area with a content card and a card drawer beside it. The drawer's column follows its open property, so the
@@ -109,11 +110,73 @@ export class TitaniumDrawerDemo extends LitElement {
         }
       }
 
-      md-list-item {
-        height: 26px;
-        --md-list-item-one-line-container-height: 26px;
-        --md-list-item-label-text-size: 14px;
-        --md-list-item-label-text-weight: 400;
+      /* The drawers' menus match the app shell's main menu (appShellStyles): 40px rows with 8px corners inset from the
+         drawer's edges, a mint selected item, muted category headings and smaller nested items under their parent's label. */
+      titanium-drawer {
+        md-list-item {
+          border-radius: var(--leavitt-control-shape);
+          --md-list-item-label-text-font: var(--leavitt-brand-font-family);
+          --md-list-item-label-text-size: 15px;
+          --md-list-item-label-text-weight: 600;
+          --md-icon-size: 20px;
+          --md-list-item-leading-space: 18px;
+          --md-list-item-one-line-container-height: 40px;
+          --md-list-item-top-space: 8px;
+          --md-list-item-bottom-space: 8px;
+          --md-focus-ring-shape: var(--leavitt-control-shape);
+          margin: 1px 8px 1px 11px;
+
+          > md-icon[slot='start'] {
+            margin-inline-end: -8px;
+          }
+        }
+
+        /* Nested items: their labels line up under the parent's label (x = 57px). */
+        md-list-item[sub] {
+          --md-list-item-leading-space: 10px;
+          --md-list-item-label-text-size: 13px;
+          --md-list-item-label-text-line-height: 20px;
+          --md-list-item-one-line-container-height: 20px;
+          --md-list-item-top-space: 3px;
+          --md-list-item-bottom-space: 3px;
+          margin-inline-start: 47px;
+        }
+
+        md-list-item[selected] {
+          background-color: var(--md-sys-color-secondary-container);
+          --md-list-item-label-text-color: var(--md-sys-color-on-secondary-container);
+          --md-list-item-leading-icon-color: var(--md-sys-color-on-secondary-container);
+          --md-list-item-trailing-icon-color: var(--md-sys-color-on-secondary-container);
+          --md-list-item-hover-state-layer-color: var(--md-sys-color-on-secondary-container);
+          --md-list-item-pressed-state-layer-color: var(--md-sys-color-on-secondary-container);
+          --md-list-item-label-text-weight: 700;
+        }
+
+        h4 {
+          font-family: var(--leavitt-brand-font-family);
+          font-size: 13px;
+          line-height: 20px;
+          font-weight: 500;
+          color: color-mix(in srgb, var(--leavitt-brand-navy) 65%, transparent);
+          margin: 6px 16px 0 24px;
+          padding: 0;
+          min-height: 0;
+        }
+
+        h4[sub] {
+          margin-inline-start: 57px;
+        }
+
+        menu-divider {
+          display: block;
+          border-top: 1px solid var(--md-sys-color-outline-variant);
+          margin: 12px 8px 0 8px;
+          padding-bottom: 12px;
+        }
+
+        menu-divider + h4 {
+          padding-top: 8px;
+        }
       }
     `,
   ];

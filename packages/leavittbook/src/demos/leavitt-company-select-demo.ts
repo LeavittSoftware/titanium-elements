@@ -7,7 +7,7 @@ import '@api-viewer/docs';
 import '@material/web/button/filled-tonal-button';
 import '@leavittsoftware/web/leavitt/company-select/company-select';
 
-import { html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { LeavittCompanySelect } from '@leavittsoftware/web/leavitt/company-select/company-select';
 import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
@@ -26,7 +26,17 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
 
   #auth = new AuthIdentityController(this);
 
-  static styles = [StoryStyles];
+  static styles = [
+    StoryStyles,
+    css`
+      /* Equal columns, so a field with a picture or suffix text is as wide as the rest. */
+      leavitt-app-width-limiter div:not([slot]) item-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+        align-items: start;
+      }
+    `,
+  ];
 
   render() {
     return html`
@@ -135,7 +145,7 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
                     <span slot="supporting-text">${company.ShortName || '-'}</span>
                     <img
                       loading="lazy"
-                      style="max-width: 100px;width:100%;background:white;border-radius:8px"
+                      style="max-width: 100px;width:100%;border-radius:8px"
                       slot="start"
                       src=${getCompanyMarkUrl(company, this.themePreference)}
                     />

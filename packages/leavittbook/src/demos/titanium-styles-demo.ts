@@ -19,14 +19,19 @@ import '@material/web/list/list-item';
 import '@material/web/menu/menu';
 import '@material/web/menu/menu-item';
 import '@material/web/divider/divider';
+import '@material/web/dialog/dialog';
 import '@api-viewer/docs';
 
 import { css, html, LitElement, nothing } from 'lit';
-import { customElement, query } from 'lit/decorators.js';
+import { customElement, query, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { dataRow, a, ellipsis, h2, h3, h4, h5 } from '@leavittsoftware/web/titanium/styles/styles';
 import { MdMenu } from '@material/web/menu/menu';
+import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog';
+import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
 
 import { niceBadgeStyles } from '@leavittsoftware/web/titanium/styles/nice-badge';
 import StoryStyles from '../styles/story-styles';
@@ -42,6 +47,15 @@ const sampleApps = [
   { name: 'Cross-selling', initials: 'CR', color: 'leavitt-brand-blue', onColor: 'leavitt-brand-on-blue' },
 ];
 
+const sampleTopics = [
+  { group: 'Lines of business', name: 'Commercial lines', description: 'Markets, carriers and coverage for commercial accounts', following: true },
+  { group: 'Lines of business', name: 'Personal lines', description: 'Home, auto and umbrella news and talking points', following: false },
+  { group: 'Lines of business', name: 'Employee benefits', description: 'Renewals, compliance and benefits strategy', following: false },
+  { group: 'Categories', name: 'Company news', description: 'Leadership updates, conferences and announcements', following: true },
+  { group: 'Categories', name: 'Wins and recognition', description: 'Success stories, awards, promotions and new affiliates', following: true },
+  { group: 'Categories', name: 'Agency culture', description: 'Culture and community stories from around the company', following: true },
+];
+
 const sampleListItems = [
   { kind: 'document', name: 'Employee handbook - all states', supportingText: 'Updated Sep 23', type: 'PDF', color: 'leavitt-accent-color-terracotta' },
   { kind: 'person', name: 'Tiffany Nelson', supportingText: 'HR Manager, Cedar City' },
@@ -53,12 +67,14 @@ const sampleListItems = [
 
 /**
  * The shared text styles and badges from `titanium/styles`, and site-level patterns built from the package theme's tokens
- * (callout, app tiles, lists, buttons, overflow menu, notes and the empty state). The site-level CSS lives here, not in
+ * (callout, app tiles, lists, buttons, overflow menu, dialog, notes and the empty state). The site-level CSS lives here, not in
  * the package: copy it into a site's own styles.
  */
 @customElement('titanium-styles-demo')
 export class TitaniumStylesDemo extends LitElement {
   @query('md-menu') private accessor sampleMenu!: MdMenu;
+  @query('md-dialog[sample]') private accessor sampleDialog!: MdDialog;
+  @state() private accessor followedTopics = new Set(sampleTopics.filter((o) => o.following).map((o) => o.name));
 
   static styles = [
     StoryStyles,
@@ -70,7 +86,57 @@ export class TitaniumStylesDemo extends LitElement {
     h4,
     h5,
     niceBadgeStyles,
+    dialogStyles,
     css`
+      /* Dialog sample: rows with a bold title, a gray line and a pill toggle. */
+      md-dialog[sample] {
+        max-width: min(640px, calc(100% - 48px));
+      }
+
+      topic-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        > div {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          flex: 1;
+          min-width: 0;
+        }
+
+        strong {
+          font-size: 17px;
+          line-height: 24px;
+          font-weight: 700;
+          color: var(--md-sys-color-on-surface);
+        }
+
+        span {
+          font-size: 15px;
+          line-height: 22px;
+          color: var(--md-sys-color-on-surface-variant);
+        }
+
+        md-filled-tonal-button {
+          flex: none;
+          --md-filled-tonal-button-container-shape: 999px;
+        }
+
+        md-filled-tonal-button[following] {
+          --md-filled-tonal-button-container-color: var(--md-sys-color-secondary-container);
+          --md-filled-tonal-button-label-text-color: var(--md-sys-color-on-secondary-container);
+          --md-filled-tonal-button-hover-label-text-color: var(--md-sys-color-on-secondary-container);
+          --md-filled-tonal-button-focus-label-text-color: var(--md-sys-color-on-secondary-container);
+          --md-filled-tonal-button-pressed-label-text-color: var(--md-sys-color-on-secondary-container);
+          --md-filled-tonal-button-icon-color: var(--md-sys-color-on-secondary-container);
+          --md-filled-tonal-button-hover-icon-color: var(--md-sys-color-on-secondary-container);
+          --md-filled-tonal-button-focus-icon-color: var(--md-sys-color-on-secondary-container);
+          --md-filled-tonal-button-pressed-icon-color: var(--md-sys-color-on-secondary-container);
+        }
+      }
+
       badge-row {
         display: flex;
         flex-wrap: wrap;
@@ -667,6 +733,19 @@ export class TitaniumStylesDemo extends LitElement {
             </div>
 
             <div>
+              <h1>Dialog</h1>
+              <p>
+                <code>dialogStyles</code> from <code>titanium/styles/dialog</code> styles every <code>md-dialog</code> in the component: a bold title with a
+                gray <code>[subtitle]</code> and an outlined <code>[close]</code> button, dividers under the header and over the footer,
+                <code>[section-label]</code> headings, <code>&lt;dialog-rows&gt;</code> divided rows, and a footer whose <code>[start]</code> action sits on the
+                left.
+              </p>
+              <control-set>
+                <md-filled-tonal-button @click=${() => this.sampleDialog.show()}>Open dialog</md-filled-tonal-button>
+              </control-set>
+            </div>
+
+            <div>
               <h1>Notes and warnings</h1>
               <p>Site CSS: <code>p[note]</code> is a soft navy-tinted card with a navy icon, and <code>p[warning]</code> a line of error-colored text.</p>
               <note-set>
@@ -690,6 +769,55 @@ export class TitaniumStylesDemo extends LitElement {
           </leavitt-app-width-limiter>
         </main>
       </leavitt-app-main-content-container>
+
+      <md-dialog sample @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
+        <div slot="headline">
+          <div>
+            <span>Customize your news</span>
+            <span subtitle>Following ${this.followedTopics.size} of ${sampleTopics.length} news topics</span>
+          </div>
+          <md-outlined-icon-button close aria-label="Close" @click=${() => this.sampleDialog.close('cancel')}><md-icon>close</md-icon></md-outlined-icon-button>
+        </div>
+        <section slot="content">
+          ${[...new Set(sampleTopics.map((o) => o.group))].map(
+            (group) => html`
+              <h3 section-label>${group}</h3>
+              <dialog-rows>
+                ${sampleTopics
+                  .filter((o) => o.group === group)
+                  .map((topic) => {
+                    const following = this.followedTopics.has(topic.name);
+                    return html`<topic-row>
+                      <div>
+                        <strong>${topic.name}</strong>
+                        <span>${topic.description}</span>
+                      </div>
+                      <md-filled-tonal-button
+                        ?following=${following}
+                        @click=${() => {
+                          const next = new Set(this.followedTopics);
+                          if (following) {
+                            next.delete(topic.name);
+                          } else {
+                            next.add(topic.name);
+                          }
+                          this.followedTopics = next;
+                        }}
+                        ><md-icon slot="icon">${following ? 'check' : 'add'}</md-icon>${following ? 'Following' : 'Follow'}</md-filled-tonal-button
+                      >
+                    </topic-row>`;
+                  })}
+              </dialog-rows>
+            `
+          )}
+        </section>
+        <div slot="actions">
+          <md-outlined-button start @click=${() => (this.followedTopics = new Set(sampleTopics.filter((o) => o.following).map((o) => o.name)))}
+            >Reset to defaults</md-outlined-button
+          >
+          <md-filled-tonal-button @click=${() => this.sampleDialog.close('done')}>Done</md-filled-tonal-button>
+        </div>
+      </md-dialog>
     `;
   }
 }
