@@ -40,8 +40,8 @@ export const niceBadgeStyles = css`
   }
 
   nice-badge[green] {
-    background-color: var(--app-accent-color-green-light);
-    color: var(--app-accent-color-on-green-light);
+    background-color: var(--leavitt-accent-color-green);
+    color: var(--leavitt-accent-color-on-green);
   }
 
   nice-badge[compact] {

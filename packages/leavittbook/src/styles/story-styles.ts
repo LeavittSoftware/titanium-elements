@@ -125,7 +125,7 @@ const StoryStyles = [
       md-icon {
         --md-icon-size: 16px;
         margin-right: 6px;
-        color: var(--app-accent-color-orange);
+        color: var(--leavitt-accent-color-ochre);
       }
 
       kbd {

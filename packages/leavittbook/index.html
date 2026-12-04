@@ -10,8 +10,8 @@
 
     <base href="/" />
 
-    <link rel="stylesheet" href="./theme.css" />
-    <link rel="stylesheet" href="./theme-custom.css" />
+    <!-- The package theme: web-dev-server serves it from packages/web/leavitt/theme/theme.css and the build copies it. -->
+    <link rel="stylesheet" href="./leavitt-theme.css" />
 
     <link rel="icon" href="manifest/favicon.ico" />
 
@@ -41,7 +41,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500&display=swap" defer async rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0..1" rel="stylesheet" />
 
     <!-- Start Single Page Apps for GitHub Pages -->
@@ -108,13 +108,11 @@
 
       body {
         margin: 0;
-        /* This is a font-stack that tries to use the system-default sans-serifs first */
-        font-family: Roboto, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+        font-family: var(--leavitt-brand-font-family);
         line-height: 1.5;
         min-height: calc(100vh - 48px);
         -webkit-font-smoothing: antialiased;
-        --app-background-color: var(--md-sys-color-surface-container-low);
-        background-color: var(--app-background-color);
+        background-color: var(--leavitt-background-color);
         color: var(--md-sys-color-on-background);
       }
     </style>

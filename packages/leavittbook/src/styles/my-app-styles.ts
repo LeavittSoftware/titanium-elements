@@ -114,7 +114,7 @@ export const myAppStyles = css`
   titanium-drawer[main-menu] {
     grid-area: menu;
 
-    --titanium-drawer-background-color: var(--app-background-color);
+    --titanium-drawer-background-color: var(--leavitt-background-color);
     --titanium-drawer-full-height-padding: 64px;
 
     header {
@@ -206,7 +206,7 @@ export const myAppStyles = css`
 
   titanium-toolbar {
     grid-area: toolbar;
-    background-color: var(--app-background-color);
+    background-color: var(--leavitt-background-color);
     display: grid;
     grid: 'main-menu-button logo search-input page-actions' / auto 250px 1fr auto;
     align-items: center;

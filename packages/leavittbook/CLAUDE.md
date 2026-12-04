@@ -92,13 +92,16 @@ After each route change, `my-app` sets `showSearch` from the active page’s `se
 - `@property()` / `@state()` use `accessor` (Lit 3)
 - `promiseTracking` + `PendingStateEvent` for async work; `ShowSnackbarEvent` for errors
 
+## Theme
+
+LeavittBook uses the package theme, `packages/web/leavitt/theme/theme.css`, linked as `./leavitt-theme.css` (the name sites copy it to). `web-dev-server.config.mjs` serves that path from the source file and the rollup build copies it into `dist`. It has no theme file of its own; put a LeavittBook-only token in the `<style>` block of `index.html`.
+
 ## Scaffolding sync (manual)
 
 When drift-checking against [skeleton.leavitt.com](https://github.com/LeavittSoftware/skeleton.leavitt.com) `develop`:
 
 | Skeleton                                                                                                                        | Leavittbook                                                 |
 | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `theme.css`, `theme-custom.css`                                                                                                 | `packages/leavittbook/`                                     |
 | `src/styles/my-app-styles.ts`, `form-styles.ts`, `hero-styles.ts`, `input-styles.ts`, `label-styles.ts`, `nice-badge-styles.ts` | `packages/leavittbook/src/styles/` (keep `story-styles.ts`) |
 | `.editorconfig`, `.vscode/settings.json`                                                                                        | monorepo root                                               |
 

@@ -12,17 +12,17 @@ function copyStaticAssets(targets) {
   return {
     name: 'copy-static-assets',
     // writeBundle is a parallel hook, so without order/sequential the copy can race
-    // generateSW and theme.css would be missing from the precache manifest.
+    // generateSW and leavitt-theme.css would be missing from the precache manifest.
     writeBundle: {
       order: 'pre',
       sequential: true,
       handler() {
-        for (const { src, dest } of targets) {
+        for (const { src, dest, name } of targets) {
           if (!existsSync(src)) {
             continue;
           }
           mkdirSync(dest, { recursive: true });
-          cpSync(src, join(dest, basename(src)), { recursive: true });
+          cpSync(src, join(dest, name ?? basename(src)), { recursive: true });
         }
       },
     },
@@ -85,8 +85,7 @@ export default {
     }),
     copyStaticAssets([
       { src: 'custom-elements.json', dest: 'dist' },
-      { src: 'theme.css', dest: 'dist' },
-      { src: 'theme-custom.css', dest: 'dist' },
+      { src: '../web/leavitt/theme/theme.css', dest: 'dist', name: 'leavitt-theme.css' },
       { src: 'manifest.json', dest: 'dist' },
       { src: 'manifest', dest: 'dist' },
       { src: 'fonts', dest: 'dist' },
