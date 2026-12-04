@@ -80,7 +80,7 @@ export class TitaniumFilledYouTubeInput extends MdFilledTextField {
     ...(Array.isArray(MdFilledTextField.styles) ? MdFilledTextField.styles : [MdFilledTextField.styles]),
     css`
       :host {
-        --md-filled-text-field-container-shape: 16px;
+        --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
         --md-filled-text-field-active-indicator-height: 0;
         --md-filled-text-field-error-active-indicator-height: 0;
         --md-filled-text-field-hover-active-indicator-height: 0;

@@ -101,9 +101,9 @@ LeavittBook uses the package theme, `packages/web/leavitt/theme/theme.css`, link
 
 When drift-checking against [skeleton.leavitt.com](https://github.com/LeavittSoftware/skeleton.leavitt.com) `develop`:
 
-| Skeleton                                                                                                                        | Leavittbook                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `src/styles/my-app-styles.ts`, `form-styles.ts`, `hero-styles.ts`, `input-styles.ts`, `label-styles.ts`, `nice-badge-styles.ts` | `packages/leavittbook/src/styles/` (keep `story-styles.ts`) |
-| `.editorconfig`, `.vscode/settings.json`                                                                                        | monorepo root                                               |
+| Skeleton                                                                                                                                                                           | Leavittbook                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `src/styles/my-app-styles.ts`, `form-styles.ts`, `hero-styles.ts`, `input-styles.ts`, `label-styles.ts` (skeleton’s `nice-badge-styles.ts` is the package’s `niceBadgeStyles` now) | `packages/leavittbook/src/styles/` (keep `story-styles.ts`) |
+| `.editorconfig`, `.vscode/settings.json`                                                                                                                                           | monorepo root                                               |
 
 Do **not** copy skeleton’s `my-app.ts` routing model wholesale — see routing section above.

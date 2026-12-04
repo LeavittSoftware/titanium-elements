@@ -1,5 +1,11 @@
 import { css } from 'lit';
 
+/**
+ * Count badges: bold pills. Red by default (needs attention), `primary` brand navy, `secondary` a neutral gray, and `green`;
+ * every color follows the light and dark themes. `compact` is smaller, and an empty compact badge is an 8px dot.
+ *
+ * Position the badge where it's used (e.g. `position: absolute` over an icon button); these styles don't.
+ */
 export const niceBadgeStyles = css`
   nice-badge {
     box-sizing: border-box;
@@ -9,34 +15,28 @@ export const niceBadgeStyles = css`
 
     display: grid;
     place-content: center;
-    border-radius: 16px;
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 14px;
-
+    border-radius: 999px;
     font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
 
-    padding: 1px 4px;
-    border: 1px solid transparent;
-    min-width: 8px;
-    min-height: 8px;
-
-    position: absolute;
-    top: -1px;
-    right: -1px;
+    padding: 2px 6px;
+    min-width: 20px;
+    min-height: 20px;
 
     height: initial;
     width: initial;
   }
 
   nice-badge[primary] {
-    background-color: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
+    background-color: var(--leavitt-brand-navy, var(--md-sys-color-primary));
+    color: var(--leavitt-brand-on-navy, var(--md-sys-color-on-primary));
   }
 
   nice-badge[secondary] {
-    background-color: var(--md-sys-color-secondary);
-    color: var(--md-sys-color-on-secondary);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
   }
 
   nice-badge[green] {
@@ -45,9 +45,15 @@ export const niceBadgeStyles = css`
   }
 
   nice-badge[compact] {
-    padding: 1px 2px;
+    padding: 0 4px;
+    min-width: 16px;
+    min-height: 16px;
+    line-height: 14px;
+  }
 
-    font-size: 12px;
-    line-height: 12px;
+  nice-badge[compact]:empty {
+    padding: 0;
+    min-width: 8px;
+    min-height: 8px;
   }
 `;

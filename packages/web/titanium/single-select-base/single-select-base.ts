@@ -376,8 +376,8 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         display: block;
         position: relative;
 
-        --md-filled-text-field-container-shape: 16px;
-        --md-filled-field-container-shape: 16px;
+        --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
+        --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
         --md-menu-container-shape: 16px;
 
         --md-filled-text-field-active-indicator-height: 0;

@@ -165,8 +165,17 @@ export class TitaniumChip extends LitElement {
         padding-right: var(--titanium-chip-with-leading-icon-leading-space, 8px);
       }
 
+      /* An avatar runs edge to edge down the chip's left side: as tall as the chip, pulled over its 8px left padding, with
+         the chip's corners on the left and square where it meets the label. The space before the label is a margin, so it
+         sits outside the clipped picture. The size overrides profile-picture's own inline width and height. */
       [name='icon']::slotted(profile-picture) {
-        padding-right: var(--titanium-chip-with-leading-icon-leading-space, 8px);
+        width: 32px !important;
+        height: 32px !important;
+        margin-left: -8px;
+        margin-right: var(--titanium-chip-with-leading-icon-leading-space, 8px);
+        --profile-picture-shape: 8px 0 0 8px;
+        border-radius: 8px 0 0 8px;
+        overflow: hidden;
       }
 
       md-icon-button {

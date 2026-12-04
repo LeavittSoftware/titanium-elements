@@ -133,7 +133,7 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
         md-filled-select {
           width: 100%;
           margin-top: 24px;
-          --md-filled-select-text-field-container-shape: 16px;
+          --md-filled-select-text-field-container-shape: var(--leavitt-control-shape, 8px);
           --md-filled-select-text-field-active-indicator-height: 0;
           --md-filled-select-text-field-error-active-indicator-height: 0;
           --md-filled-select-text-field-hover-active-indicator-height: 0;

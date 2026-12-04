@@ -148,6 +148,11 @@
   --md-filled-tonal-button-container-shape: var(--leavitt-control-shape);
   --md-outlined-button-container-shape: var(--leavitt-control-shape);
 
+  /* Filled fields have the same corners as buttons, all four (Material rounds only the top). */
+  --md-filled-text-field-container-shape: var(--leavitt-control-shape);
+  --md-filled-select-text-field-container-shape: var(--leavitt-control-shape);
+  --md-filled-field-container-shape: var(--leavitt-control-shape);
+
   /* Button labels are Manrope Bold at 15px (Material's default is 14px Medium). */
   --leavitt-button-label-size: 15px;
   --leavitt-button-label-weight: 700;

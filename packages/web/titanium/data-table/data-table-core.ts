@@ -254,6 +254,9 @@ export class TitaniumDataTableCore<T extends object> extends LitElement {
 
             content-container {
               nice-badge {
+                position: absolute;
+                top: -1px;
+                right: -1px;
                 transition: opacity 250ms ease;
               }
               md-icon-button {

@@ -10,6 +10,7 @@ import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { dataRow, a, ellipsis, h2, h3, h4, h5 } from '@leavittsoftware/web/titanium/styles/styles';
 
+import { niceBadgeStyles } from '@leavittsoftware/web/titanium/styles/nice-badge';
 import StoryStyles from '../styles/story-styles';
 
 @customElement('titanium-styles-demo')
@@ -23,7 +24,15 @@ export class TitaniumStylesDemo extends LitElement {
     h3,
     h4,
     h5,
+    niceBadgeStyles,
     css`
+      badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
       leavitt-app-width-limiter > div[no-padding-right] {
         padding-right: 0;
       }
@@ -87,6 +96,20 @@ export class TitaniumStylesDemo extends LitElement {
                   </p>
                 </data-row>
               </div>
+            </div>
+
+            <div>
+              <h1>Nice badge</h1>
+              <p><code>niceBadgeStyles</code> from <code>titanium/styles/nice-badge</code>; positioning is up to the page.</p>
+              <badge-row>
+                <nice-badge>3</nice-badge>
+                <nice-badge primary>12</nice-badge>
+                <nice-badge secondary>7</nice-badge>
+                <nice-badge green>99+</nice-badge>
+                <nice-badge compact>4</nice-badge>
+                <nice-badge compact primary>4</nice-badge>
+                <nice-badge compact></nice-badge>
+              </badge-row>
             </div>
 
             <api-docs src="./custom-elements.json" selected="titanium-styles"></api-docs>

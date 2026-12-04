@@ -97,7 +97,7 @@ export class ManualAddressDialog extends LitElement {
       }
 
       md-filled-select {
-        --md-filled-select-text-field-container-shape: 16px;
+        --md-filled-select-text-field-container-shape: var(--leavitt-control-shape, 8px);
         --md-menu-container-shape: 16px;
         --md-filled-select-text-field-active-indicator-height: 0;
         --md-filled-select-text-field-error-active-indicator-height: 0;
@@ -107,7 +107,7 @@ export class ManualAddressDialog extends LitElement {
       }
 
       md-filled-text-field {
-        --md-filled-text-field-container-shape: 16px;
+        --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
         --md-filled-text-field-active-indicator-height: 0;
         --md-filled-text-field-error-active-indicator-height: 0;
         --md-filled-text-field-hover-active-indicator-height: 0;

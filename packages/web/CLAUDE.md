@@ -42,6 +42,11 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - `ResizeObserver`, `prefersCollapsedMenu`, `menuAnimating` / `menu-animating` and `#onMenuTransitionDone` in the shell's `my-app.ts`: the menu-position and animation logic, now `MainMenuController`
 - Shell rules for `titanium-toolbar`, `titanium-drawer[main-menu]`, `md-list-item` in the drawer, `sub-menu-group`, `h4[menu-category]`, `menu-divider`, `page-actions` and `a[home-link]` in `my-app-styles.ts`: now `appShellStyles`
 - `closing` state, `app-drawer-slide-in` / `app-drawer-slide-out` keyframes and `::part(dialog)` corner/height rules around an inline `titanium-drawer`: now the drawer's `card` attribute and built-in close animation
+- `<profile-picture` with no `shape`: now square with 8px corners; add `shape="circle"` where a round picture is wanted. `shape="square"` is now the default and can go
+- `nice-badge-styles.ts` and other local copies of the badge styles: use `niceBadgeStyles` from `titanium/styles/nice-badge`. Its badge is no longer `position: absolute` (top/right −1px); position it where it's used
+- Site rules that set `--md-filled-text-field-container-shape`, `--md-filled-field-container-shape` or `--md-filled-select-text-field-container-shape`, including an `:is(titanium-date-input, …, leavitt-person-group-select)` rule: the theme and the components now set 8px corners
+- `leavitt-person-group-select` rules that set `--md-filled-text-field-top-space` / `-input-text-size` / `-leading-icon-size` to make it compact: now its default
+- `profile-picture` inside `titanium-chip` with `margin-left: -8px` / `border-radius: 8px 0 0 8px`: the chip now does this
 
 **Adopt when upgrading to this version:**
 
@@ -76,6 +81,7 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 | `--app-accent-color-green`, `--app-accent-color-teal` | `--leavitt-accent-color-green`, `--leavitt-accent-color-teal` (new teal values)                                    |
 | `--app-toolbar-height`                                | `--leavitt-toolbar-height`, now read by `leavitt-app-main-content-container`                                       |
 | `leavitt-app-logo` (`leavitt/app/app-logo`)           | Removed; a site link to `/` with its own logo image                                                                |
+| `profile-picture` `shape` default `'circle'`          | `'square'`, with `--profile-picture-shape` corners (default `--leavitt-control-shape`, 8px)                        |
 
 Components that read the renamed tokens: `titanium-data-table-core` (`[indicator][green]` pills), `niceBadgeStyles` (green badge), `profile-picture` (ring), `leavitt-service-worker-notifier` (background).
 
@@ -89,6 +95,11 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-app-main-content-container`: 8px corners (`--leavitt-control-shape`, was 28px), height `100dvh - --leavitt-toolbar-height - 12px`, and flush (`100dvh - --leavitt-toolbar-height`, square corners) in drawer mode.
 - `profile-picture-menu`: the toolbar avatar is a square with control-shape corners, and so are its state layer and focus ring. The avatar inside the open menu stays round.
 - `titanium-drawer`: open and close animations run 250ms on `--leavitt-menu-easing` (Material's emphasized decelerate, was `0.25s ease`). The dialog's content column is `minmax(0, 1fr)`, so a long label ellipsizes instead of widening the drawer. An inline `close()` now slides out: the new read-only `closing` attribute is set for 250ms while `open` is already false. New `card` attribute (inline only): control-shape corners, `100vh - --leavitt-toolbar-height - 12px` tall, `top: 0`, a rounded header with 16px top padding. The `rtl` close animation in flyover mode now plays (its selector never matched).
+- Field corners: `titanium-date-input`, `titanium-date-range-selector`, `titanium-chip-multi-select`, `titanium-multi-select-base`, `titanium-single-select-base` and everything built on it (`titanium-icon-picker`, `titanium-address-input`, `google-address-input`, `leavitt-company-select`, `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`), `titanium-filled-duration-input`, `titanium-filled-youtube-input`, and the fields in the manual address and email-history filter dialogs use `--leavitt-control-shape` (8px, was 16px). Menus keep 16px. The theme sets the same 8px on every `md-filled-text-field`, `md-filled-select` and filled field (all four corners).
+- `niceBadgeStyles`: a Manrope 700 pill (12px/16px, 20px minimum, `2px 6px` padding). `primary` is brand navy (was the primary color), `secondary` a neutral gray (`surface-container-highest`), red and `green` unchanged. `compact` is 16px; an empty `compact` badge is an 8px dot. Not positioned any more; `titanium-data-table-core` positions its own.
+- `leavitt-person-group-select` is compact by default: 44px tall (10px above and below a 24px line), 15px text and label, 24px leading icon, 12px side spacing. Set the single-select-base tokens on it to get the 56px field back.
+- `titanium-chip`: a slotted `profile-picture` in the `icon` slot runs edge to edge down the chip's left side (32px, square where it meets the label, the chip's 8px corners on the left).
+- `profile-picture` defaults to `shape="square"` (8px corners via `--profile-picture-shape`). The package's selects keep round pictures (explicit `shape="circle"`), as does the 64px picture in the open profile menu. `titanium-profile-picture-stack` shows square pictures with 10px outer corners and a matching `+n` tile.
 
 ### Unreleased
 
@@ -442,7 +453,7 @@ import { h2, h5, p } from '@leavittsoftware/web/titanium/styles/styles.js';
 static styles = [h2, h5, p, css`...`];
 ```
 
-Exports: `h1`–`h5` (aliases `heading1`–`heading5`), `p`/`paragraph`, `a`/`link`, `dataRow`, `ellipsis`, `niceBadgeStyles` (from `titanium/styles/nice-badge`).
+Exports: `h1`–`h5` (aliases `heading1`–`heading5`), `p`/`paragraph`, `a`/`link`, `dataRow`, `ellipsis`, `niceBadgeStyles` (from `titanium/styles/nice-badge`: `<nice-badge>` count pills, red by default, `primary` navy, `secondary` gray, `green`, `compact`; not positioned).
 
 Headings use `--titanium-styles-h<n>-font-family`, falling back to `--leavitt-brand-heading-font-family` (Manrope), at weight 700. `p` and `a` use `--titanium-styles-p-` / `-a-font-family`, falling back to `--leavitt-brand-font-family`.
 
@@ -1056,7 +1067,10 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **CSS parts:** `button`, `ripple`, `focus-ring`
 
-**Usage notes / gotchas:** Use `filled` attribute in consuming apps for design consistency
+**Usage notes / gotchas:**
+
+- Use `filled` attribute in consuming apps for design consistency
+- A `profile-picture` in the `icon` slot runs edge to edge down the chip's left side: it's sized to the 32px chip (overriding its `size` styles; pass `size="32"` so the right image loads) with square right corners. A selected chip shows its check instead of the icon slot
 
 ---
 
@@ -1432,6 +1446,8 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Usage notes / gotchas:** Searches people and people groups.
 
+- Compact by default: a 44px field with 15px text and a 24px leading icon (the other single selects are 56px with 18px text). Override the `--md-filled-text-field-*` tokens on the host for the larger size
+
 - Every group result is normalized into the exported `PersonGroupSelectGroup` interface (`Id`, `Name`, `Description?`, `Discriminator?`, `EffectiveMembersCount?`) with `type: 'PeopleGroup'`; the templates read only those fields. `Discriminator` falls back to the type name at the end of `@odata.type`, and `EffectiveMembersCount` to `EffectiveMembers@odata.count`, so entity endpoints work unchanged. Other returned fields stay on the item. `toPersonGroupSelectGroup()` does the same for a group the site sets as `selected`.
 - The icon comes from `Discriminator` (e.g. `JobRolePeopleGroup` → `light_mode`); `PeopleGroup` or no discriminator shows `task_alt`. The `n users` overline shows only when `EffectiveMembersCount` is present.
 - **DTO endpoints:** an endpoint that projects the count into a DTO can't take `$expand`. Pass `.groupODataParts=${['top=100', 'count=true', 'select=Id,Name,Description,Discriminator,EffectiveMembersCount']}`, and `.groupFilterParts=${[]}` when the DTO has no `IsExpired` (filter expired groups on the server). Pass the arrays as stable references (a `static readonly` or module constant) so each render doesn't create a new one.
@@ -1501,15 +1517,19 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Import:** `import '@leavittsoftware/web/leavitt/profile-picture/profile-picture.js'`
 
-| Kind     | Name                                                             | Type / values        | Notes          |
-| -------- | ---------------------------------------------------------------- | -------------------- | -------------- |
-| Property | `fileName`                                                       | `string`             | CDN filename   |
-| Property | `shape`                                                          | `circle` \| `square` |                |
-| Property | `size`                                                           | `number`             | Pixels         |
-| Property | `show-ring`, `show-test-user-indicator`, `useIntrinsicImageSize` | `boolean`            |                |
-| Property | `profile-picture-link-person-id`                                 | `number`             | Directory link |
+| Kind     | Name                                                             | Type / values        | Notes            |
+| -------- | ---------------------------------------------------------------- | -------------------- | ---------------- |
+| Property | `fileName`                                                       | `string`             | CDN filename     |
+| Property | `shape`                                                          | `circle` \| `square` | Default `square` |
+| Property | `size`                                                           | `number`             | Pixels           |
+| Property | `show-ring`, `show-test-user-indicator`, `useIntrinsicImageSize` | `boolean`            |                  |
+| Property | `profile-picture-link-person-id`                                 | `number`             | Directory link   |
 
 **CSS parts:** `test-user-indicator`
+
+**CSS custom properties:** `--profile-picture-shape` (square corners, default `--leavitt-control-shape` 8px), `--profile-picture-ring-color`
+
+**Usage notes / gotchas:** Square by default; set `shape="circle"` for a round picture
 
 ---
 
@@ -1553,7 +1573,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **CSS parts:** `additional-users`, `additional-users-paragraph`, `name`, `profile-picture`
 
-**Uses:** `profile-picture` internally
+**Uses:** `profile-picture` internally (square, control-shape corners inside a 2px border)
 
 ---
 

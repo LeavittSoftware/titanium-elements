@@ -97,7 +97,7 @@ export class TitaniumChipMultiSelect extends LitElement {
         display: block;
         width: 100%;
 
-        --md-filled-field-container-shape: 16px;
+        --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
 
         --md-filled-field-active-indicator-height: 0;
         --md-filled-field-error-active-indicator-height: 0;

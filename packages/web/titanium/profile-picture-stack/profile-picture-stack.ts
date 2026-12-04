@@ -108,7 +108,9 @@ export class TitaniumProfilePictureStack extends LitElement {
         transition: all 0.25s ease-in-out;
         transform-origin: bottom;
         background-color: var(--titanium-profile-picture-stack-bg-color, var(--md-sys-color-surface));
-        border-radius: 50%;
+        /* Square pictures: the control shape inside a 2px border, so the outer corners are 2px rounder. */
+        --profile-picture-shape: var(--leavitt-control-shape, 8px);
+        border-radius: calc(var(--leavitt-control-shape, 8px) + 2px);
         border: 2px solid transparent;
       }
 
@@ -126,7 +128,7 @@ export class TitaniumProfilePictureStack extends LitElement {
         display: grid;
         box-sizing: border-box;
         transition: all 0.25s ease-in-out;
-        border-radius: 50%;
+        border-radius: calc(var(--leavitt-control-shape, 8px) + 2px);
         background: var(--md-sys-color-surface-container);
         place-items: center;
         border: 2px solid transparent;
