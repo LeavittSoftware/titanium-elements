@@ -13,7 +13,7 @@ import { customElement, query } from 'lit/decorators.js';
 import { LeavittPersonCompanySelect } from '@leavittsoftware/web/leavitt/person-company-select/person-company-select';
 
 import StoryStyles from '../styles/story-styles';
-import api3UserService from '../services/api3-user-service';
+import api4UserService from '../services/api4-user-service';
 import { AuthIdentityController } from '../services/auth-identity-controller';
 
 @customElement('leavitt-person-company-select-demo')
@@ -40,7 +40,7 @@ export class LeavittPersonCompanySelectDemo extends LitElement {
             <div>
               <h1>Methods</h1>
               <item-row>
-                <leavitt-person-company-select required methods-demo .apiService=${api3UserService}></leavitt-person-company-select>
+                <leavitt-person-company-select required methods-demo peopleApiControllerName="People/GetTestingPeople()" companyApiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}></leavitt-person-company-select>
               </item-row>
               <section buttons>
                 <md-filled-tonal-button @click=${() => this.methodsSelect.reset()}>reset()</md-filled-tonal-button>
@@ -52,8 +52,8 @@ export class LeavittPersonCompanySelectDemo extends LitElement {
             <div>
               <h1>Attributes</h1>
               <item-row>
-                <leavitt-person-company-select label="default" .apiService=${api3UserService}></leavitt-person-company-select>
-                <leavitt-person-company-select label="shaped" shaped .apiService=${api3UserService}></leavitt-person-company-select>
+                <leavitt-person-company-select label="default" peopleApiControllerName="People/GetTestingPeople()" companyApiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}></leavitt-person-company-select>
+                <leavitt-person-company-select label="shaped" shaped peopleApiControllerName="People/GetTestingPeople()" companyApiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}></leavitt-person-company-select>
                 <leavitt-person-company-select
                   label="pre-selected"
                   .selected=${
@@ -62,7 +62,7 @@ export class LeavittPersonCompanySelectDemo extends LitElement {
                       type: 'Company',
                     } as never
                   }
-                  .apiService=${api3UserService}
+                  peopleApiControllerName="People/GetTestingPeople()" companyApiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-person-company-select>
                 <leavitt-person-company-select
                   label="disabled pre-selected"
@@ -75,18 +75,18 @@ export class LeavittPersonCompanySelectDemo extends LitElement {
                     } as never
                   }
                   disabled
-                  .apiService=${api3UserService}
+                  peopleApiControllerName="People/GetTestingPeople()" companyApiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-person-company-select>
                 <leavitt-person-company-select
                   label="placeholder"
                   placeholder="placeholder text"
-                  .apiService=${api3UserService}
+                  peopleApiControllerName="People/GetTestingPeople()" companyApiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-person-company-select>
                 <leavitt-person-company-select
                   label="required"
                   required
                   validationMessage="required"
-                  .apiService=${api3UserService}
+                  peopleApiControllerName="People/GetTestingPeople()" companyApiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-person-company-select>
               </item-row>
             </div>

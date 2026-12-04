@@ -12,8 +12,11 @@ import { customElement, query } from 'lit/decorators.js';
 import { LeavittPersonGroupSelect } from '@leavittsoftware/web/leavitt/person-group-select/person-group-select';
 
 import StoryStyles from '../styles/story-styles';
-import api3UserService from '../services/api3-user-service';
+import api4UserService from '../services/api4-user-service';
 import { AuthIdentityController } from '../services/auth-identity-controller';
+
+/** `GetTestingPeopleGroups()` returns a DTO with `EffectiveMembersCount` and only groups that aren't expired, so no `$expand` or `not IsExpired`. */
+const testingGroupODataParts = ['top=100', 'count=true', 'select=Id,Name,Description,Discriminator,EffectiveMembersCount'];
 
 @customElement('leavitt-person-group-select-demo')
 export class LeavittPersonGroupSelectDemo extends LitElement {
@@ -39,8 +42,8 @@ export class LeavittPersonGroupSelectDemo extends LitElement {
             <div>
               <h1>Default</h1>
               <item-row>
-                <leavitt-person-group-select label="default" .apiService=${api3UserService}></leavitt-person-group-select>
-                <leavitt-person-group-select label="shaped" shaped .apiService=${api3UserService}></leavitt-person-group-select>
+                <leavitt-person-group-select label="default" peopleApiControllerName="People/GetTestingPeople()" groupApiControllerName="PeopleGroups/GetTestingPeopleGroups()" .groupODataParts=${testingGroupODataParts} .groupFilterParts=${[]} .apiService=${api4UserService}></leavitt-person-group-select>
+                <leavitt-person-group-select label="shaped" shaped peopleApiControllerName="People/GetTestingPeople()" groupApiControllerName="PeopleGroups/GetTestingPeopleGroups()" .groupODataParts=${testingGroupODataParts} .groupFilterParts=${[]} .apiService=${api4UserService}></leavitt-person-group-select>
                 <leavitt-person-group-select
                   label="pre-selected"
                   .selected=${
@@ -50,7 +53,7 @@ export class LeavittPersonGroupSelectDemo extends LitElement {
                       type: 'PeopleGroup',
                     } as never
                   }
-                  .apiService=${api3UserService}
+                  peopleApiControllerName="People/GetTestingPeople()" groupApiControllerName="PeopleGroups/GetTestingPeopleGroups()" .groupODataParts=${testingGroupODataParts} .groupFilterParts=${[]} .apiService=${api4UserService}
                 ></leavitt-person-group-select>
                 <leavitt-person-group-select
                   label="disabled pre-selected"
@@ -63,14 +66,14 @@ export class LeavittPersonGroupSelectDemo extends LitElement {
                     } as never
                   }
                   disabled
-                  .apiService=${api3UserService}
+                  peopleApiControllerName="People/GetTestingPeople()" groupApiControllerName="PeopleGroups/GetTestingPeopleGroups()" .groupODataParts=${testingGroupODataParts} .groupFilterParts=${[]} .apiService=${api4UserService}
                 ></leavitt-person-group-select>
-                <leavitt-person-group-select label="placeholder" placeholder="placeholder text" .apiService=${api3UserService}></leavitt-person-group-select>
+                <leavitt-person-group-select label="placeholder" placeholder="placeholder text" peopleApiControllerName="People/GetTestingPeople()" groupApiControllerName="PeopleGroups/GetTestingPeopleGroups()" .groupODataParts=${testingGroupODataParts} .groupFilterParts=${[]} .apiService=${api4UserService}></leavitt-person-group-select>
                 <leavitt-person-group-select
                   label="required"
                   required
                   validationMessage="required"
-                  .apiService=${api3UserService}
+                  peopleApiControllerName="People/GetTestingPeople()" groupApiControllerName="PeopleGroups/GetTestingPeopleGroups()" .groupODataParts=${testingGroupODataParts} .groupFilterParts=${[]} .apiService=${api4UserService}
                 ></leavitt-person-group-select>
               </item-row>
             </div>
@@ -78,7 +81,7 @@ export class LeavittPersonGroupSelectDemo extends LitElement {
             <div>
               <h1>Methods</h1>
               <item-row>
-                <leavitt-person-group-select methods-demo required .apiService=${api3UserService}></leavitt-person-group-select>
+                <leavitt-person-group-select methods-demo required peopleApiControllerName="People/GetTestingPeople()" groupApiControllerName="PeopleGroups/GetTestingPeopleGroups()" .groupODataParts=${testingGroupODataParts} .groupFilterParts=${[]} .apiService=${api4UserService}></leavitt-person-group-select>
               </item-row>
               <section buttons>
                 <md-filled-tonal-button @click=${() => this.methodsSelect.reset()}>reset()</md-filled-tonal-button>

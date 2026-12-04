@@ -14,7 +14,7 @@ import LeavittEmailHistoryViewerFilled from '@leavittsoftware/web/leavitt/email-
 
 import StoryStyles from '../styles/story-styles';
 import { siteSearchTextFieldContext } from '../contexts/site-search-text-field-context';
-import api3UserService from '../services/api3-user-service';
+import api4UserService from '../services/api4-user-service';
 import { AuthIdentityController } from '../services/auth-identity-controller';
 
 @customElement('leavitt-email-history-viewer-demo')
@@ -30,17 +30,6 @@ export class LeavittEmailHistoryViewerDemo extends ThemePreference(LitElement) {
     return this.viewer?.searchController ?? null;
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-    api3UserService.addHeader('X-LGAppName', 'LeavittLegendsAdmin');
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    if (api3UserService.headers['X-LGAppName'] === 'LeavittLegendsAdmin') {
-      api3UserService.addHeader('X-LGAppName', 'Testing');
-    }
-  }
   static styles = [
     StoryStyles,
     css`
@@ -70,7 +59,7 @@ export class LeavittEmailHistoryViewerDemo extends ThemePreference(LitElement) {
                         <leavitt-email-history-viewer-filled
                           isActive
                           .siteSearchTextFieldContext=${siteSearchTextFieldContext}
-                          .apiService=${api3UserService}
+                          .apiService=${api4UserService}
                           .path=${'/leavitt-email-history-viewer'}
                         ></leavitt-email-history-viewer-filled>
                       </div>
@@ -82,7 +71,7 @@ export class LeavittEmailHistoryViewerDemo extends ThemePreference(LitElement) {
                           isActive
                           hide-template-filter
                           .siteSearchTextFieldContext=${siteSearchTextFieldContext}
-                          .apiService=${api3UserService}
+                          .apiService=${api4UserService}
                           .path=${'/leavitt-email-history-viewer'}
                         ></leavitt-email-history-viewer-filled>
                       </div>
