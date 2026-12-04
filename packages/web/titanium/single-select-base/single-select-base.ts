@@ -486,7 +486,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
       [summary] {
         padding: 0px 16px 4px 16px;
-        font-family: Roboto, Arial, sans-serif;
+        font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
         line-height: 18px;
         font-size: 13px;
         color: var(--md-sys-color-on-surface);

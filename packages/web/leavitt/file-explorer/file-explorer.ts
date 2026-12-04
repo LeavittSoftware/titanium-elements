@@ -48,7 +48,7 @@ import { HttpError } from '@leavittsoftware/web/leavitt/api-service/HttpError';
  *
  * @element leavitt-file-explorer
  *
- * @cssprop {Color} [--leavitt-file-explorer-font-family='Roboto', 'Noto', sans-serif] - Font family
+ * @cssprop {Color} [--leavitt-file-explorer-font-family=var(--leavitt-brand-font-family)] - Font family
  *
  * @fires folder-added - Fired when a new folder is added.
  * @fires folder-deleted - Fired when a folder is deleted.
@@ -483,7 +483,7 @@ export class LeavittFileExplorer extends LitElement {
         color: var(--md-sys-color-on-surface);
         border-radius: 8px;
 
-        font-family: var(--leavitt-file-explorer-font-family, 'Roboto', 'Noto', sans-serif);
+        font-family: var(--leavitt-file-explorer-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
         -webkit-font-smoothing: antialiased;
         width: 100%;
       }
@@ -504,7 +504,7 @@ export class LeavittFileExplorer extends LitElement {
       }
 
       header nav {
-        font-family: Metropolis;
+        font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
         font-size: 18px;
         letter-spacing: -0.264px;
         font-weight: 400;

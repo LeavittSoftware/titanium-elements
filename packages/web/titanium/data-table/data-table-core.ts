@@ -326,7 +326,7 @@ export class TitaniumDataTableCore<T extends object> extends LitElement {
               --md-focus-ring-shape: 0;
               border-radius: 0;
 
-              font-family: var(--titanium-data-table-font-family, Roboto, Noto, sans-serif);
+              font-family: var(--titanium-data-table-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
               font-size: 14px;
 
               line-height: 28px;

@@ -181,7 +181,7 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
     }
 
     h1 {
-      font-family: var(Metropolis, Roboto, Noto, sans-serif);
+      font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
       -webkit-font-smoothing: antialiased;
       font-size: 48px;
       line-height: 52px;
@@ -197,7 +197,7 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
     }
 
     h2 {
-      font-family: Roboto;
+      font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       -webkit-font-smoothing: antialiased;
       font-size: 20px;
       line-height: 22px;

@@ -7,7 +7,7 @@ export const a = css`
     font-size: 14px;
     color: var(--md-sys-color-primary);
 
-    font-family: var(--titanium-styles-a-font-family, Metropolis, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-a-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
     font-weight: 400;
   }
 

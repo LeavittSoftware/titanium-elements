@@ -3,11 +3,11 @@ import { css } from 'lit';
 export const h2 = css`
   [heading2],
   h2 {
-    font-family: var(--titanium-styles-h2-font-family, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-h2-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
     letter-spacing: -0.264px;
-    font-weight: 400;
+    font-weight: 700;
     font-size: 20px;
     line-height: 24px;
     text-wrap: balance;

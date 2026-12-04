@@ -73,7 +73,7 @@ export class SimpleSnackbar extends LitElement {
 
         min-width: 240px;
         flex-direction: column;
-        font-family: Roboto, Noto, sans-serif;
+        font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
         -webkit-font-smoothing: antialiased;
         margin: 16px;
         padding: 8px;

@@ -102,7 +102,7 @@ export class LeavittServiceWorkerNotifier extends ThemePreference(LitElement) {
       }
 
       h1 {
-        font-family: var(--titanium-styles-h1-font-family, Metropolis, Roboto, Noto, sans-serif);
+        font-family: var(--titanium-styles-h1-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
         -webkit-font-smoothing: antialiased;
         font-size: 32px;
         line-height: 34px;
@@ -121,7 +121,7 @@ export class LeavittServiceWorkerNotifier extends ThemePreference(LitElement) {
       }
 
       h3 {
-        font-family: var(--titanium-styles-h2-font-family, Metropolis, Roboto, Noto, sans-serif);
+        font-family: var(--titanium-styles-h2-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
         -webkit-font-smoothing: antialiased;
         font-size: 16px;
         line-height: 18px;

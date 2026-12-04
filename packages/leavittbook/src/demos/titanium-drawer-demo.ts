@@ -58,7 +58,7 @@ export class TitaniumDrawerDemo extends LitElement {
         h3 {
           margin: 0;
           flex: 1;
-          font-family: Metropolis, Roboto, Noto, sans-serif;
+          font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
           font-weight: 400;
           padding: 12px 0 4px 16px;
         }

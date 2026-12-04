@@ -143,7 +143,7 @@ export class ProfilePictureMenu extends LitElement {
       }
 
       md-menu h1 {
-        font-family: Metropolis, 'Roboto', 'Noto', sans-serif;
+        font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
         font-size: 18px;
         font-weight: 500;
         line-height: 22px;
@@ -151,7 +151,7 @@ export class ProfilePictureMenu extends LitElement {
       }
 
       md-menu h2 {
-        font-family: Roboto, 'Noto', sans-serif;
+        font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
         font-size: 14px;
         font-weight: 400;
         line-height: 20px;

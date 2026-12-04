@@ -35,7 +35,7 @@ export class LeavittAppLogo extends ThemePreference(LitElement) {
         grid: 'logo text' / auto 1fr;
         align-items: center;
 
-        font-family: zurchlc, Metropolis;
+        font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
         font-size: 26px;
         line-height: 28px;
         word-spacing: -4px;

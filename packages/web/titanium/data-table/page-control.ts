@@ -14,7 +14,7 @@ import '@material/web/select/select-option.js';
  *
  * @fires action - Fired when take or page is changed by click or keyboard action. Replaces `take-changed` and `page-changed`.
  *
- * @cssprop [--titanium-page-control-font-family=Roboto, Noto, sans-serif] - page control font family
+ * @cssprop [--titanium-page-control-font-family=var(--leavitt-brand-font-family)] - page control font family
  */
 @customElement('titanium-page-control')
 export class TitaniumPageControl extends LitElement {
@@ -109,7 +109,7 @@ export class TitaniumPageControl extends LitElement {
   static styles = css`
     :host {
       display: inline-block;
-      font-family: var(--titanium-page-control-font-family, Roboto, Noto, sans-serif);
+      font-family: var(--titanium-page-control-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
       -webkit-font-smoothing: antialiased;
     }
 

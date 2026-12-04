@@ -14,7 +14,7 @@ export const niceBadgeStyles = css`
     font-size: 14px;
     line-height: 14px;
 
-    font-family: Metropolis;
+    font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
 
     padding: 1px 4px;
     border: 1px solid transparent;
