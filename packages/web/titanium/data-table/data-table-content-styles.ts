@@ -12,7 +12,7 @@ export const dataTableContentStyles = css`
     place-content: center;
     width: fit-content;
     max-width: 88px;
-    border-radius: 16px;
+    border-radius: 6px;
     padding: 2px 10px;
     font-size: 13px;
     background-color: var(--md-sys-color-surface-variant);
