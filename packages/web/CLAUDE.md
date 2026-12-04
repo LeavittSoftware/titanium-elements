@@ -30,6 +30,7 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - `theme.css` and `theme-custom.css`: the `<link>` tags in `index.html`, and their entries in the build's static-asset copy list (rollup / vite config)
 - `--app-` anywhere in CSS, `css` template literals, and `index.html`
 - `Metropolis`, `zurchlc` and `Roboto`: `@font-face` rules and font `<link>` tags in `index.html`, and `font-family` values in site CSS
+- Local `titanium-data-table-core` subclasses that only set header `font-weight` (e.g. `lg-data-table-core`), and `supplementalItemStyles` that only round `[indicator]` corners (e.g. `indicatorStyles`, `[indicator][indicator] { border-radius: … }`)
 - `'Manrope Heading'` and other `@font-face` aliases that point an old family name at Manrope
 - `--titanium-styles-h1-font-family` … `-h5-`, `-p-`, `-a-font-family`, `--titanium-data-table-font-family`, `--titanium-page-control-font-family`, `--leavitt-file-explorer-font-family` set to Manrope
 
@@ -63,6 +64,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 
 - `h1`–`h5` (`titanium/styles`) are bold (weight 700; they were 300 for `h1` and 400 for the rest). Page headers in `leavitt-app-navigation-header` and every component that uses these styles change with them. A site that wants a lighter heading sets `font-weight` after the shared style.
 - No package component names Metropolis, zurchlc or Roboto any more, including the toolbar, drawer, snackbars, single and multi selects, data table, page control, profile menu, error page, service worker notifier, file explorer and nice badge.
+- `titanium-data-table-core`: column headers are bold (700, was 500), and the column the table is sorted by is extra bold (800). `[indicator]` status pills have 6px corners instead of a full pill. Replace a header-weight subclass with `titanium-data-table-core` and drop corner-only `supplementalItemStyles`.
 - `leavitt-error-page`: the heading had an invalid `font-family` (`var(Metropolis, …)`), so it fell back to the inherited font. It now uses the heading family.
 
 ### Unreleased
@@ -431,7 +433,7 @@ Headings use `--titanium-styles-h<n>-font-family`, falling back to `--leavitt-br
 <span indicator red>Inactive</span>
 ```
 
-Only green / red / neutral-gray — no orange/warning tier.
+Only green / red / neutral-gray — no orange/warning tier. Pills have 6px corners; green reads `--leavitt-accent-color-green` / `-on-green`.
 
 ### Form validation — clearing errors once fixed
 

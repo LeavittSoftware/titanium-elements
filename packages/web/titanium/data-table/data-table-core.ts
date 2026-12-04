@@ -330,13 +330,18 @@ export class TitaniumDataTableCore<T extends object> extends LitElement {
               font-size: 14px;
 
               line-height: 28px;
-              font-weight: 500;
+              font-weight: 700;
               height: 100%;
               padding: 12px 6px 12px 6px;
               margin: 0;
 
               /* override default button styles */
               text-align: inherit;
+
+              /* The column the table is sorted by */
+              &[active-sort] {
+                font-weight: 800;
+              }
 
               background-color: var(--md-sys-color-surface-container-lowest);
               color: inherit;
