@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.9.5](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.4...%40leavittsoftware%2Fweb%4011.9.5) (2026-12-04)
+
+### Bug Fixes
+
+* **email-history-viewer:** isolate sent email preview from site styles ([#760](https://github.com/LeavittSoftware/titanium-elements/issues/760)) ([7a340ac](https://github.com/LeavittSoftware/titanium-elements/commit/7a340aca5112f9c7387330a608a95eb4ea9940c1))
+
+
 ## [11.9.4](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.3...%40leavittsoftware%2Fweb%4011.9.4) (2026-11-18)
 
 ### Bug Fixes
