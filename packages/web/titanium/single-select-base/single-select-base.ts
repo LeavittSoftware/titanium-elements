@@ -495,6 +495,15 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         height: 24px;
       }
 
+      /* A person's square picture in the field: 6px corners at 24px (the 8px default reads as a circle at that size). */
+      profile-picture[slot='leading-icon'] {
+        --profile-picture-shape: 6px;
+      }
+
+      :host([large]) profile-picture[slot='leading-icon'] {
+        --profile-picture-shape: var(--leavitt-control-shape, 8px);
+      }
+
       img[company-mark] {
         width: 40px;
         height: 40px;

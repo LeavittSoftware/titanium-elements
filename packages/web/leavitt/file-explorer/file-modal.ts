@@ -116,8 +116,8 @@ export class FileModal extends LitElement {
 
       header md-filled-text-field {
         width: 100%;
-        --md-filled-text-field-container-shape-start-start: 16px;
-        --md-filled-text-field-container-shape-start-end: 16px;
+        --md-filled-text-field-container-shape-start-start: var(--leavitt-control-shape, 8px);
+        --md-filled-text-field-container-shape-start-end: var(--leavitt-control-shape, 8px);
       }
 
       main {

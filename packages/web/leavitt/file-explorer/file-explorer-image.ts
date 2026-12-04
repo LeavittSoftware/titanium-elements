@@ -19,11 +19,11 @@ export class FileExplorerImage extends LitElement {
       display: flex;
       justify-content: center;
       background-color: #fdfcff;
-      border-radius: 16px 16px 0 0;
+      border-radius: 11px 11px 0 0;
     }
 
     img {
-      border-radius: 16px 16px 0 0;
+      border-radius: 11px 11px 0 0;
 
       object-fit: cover;
       object-position: 0 0;

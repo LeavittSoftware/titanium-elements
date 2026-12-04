@@ -235,7 +235,7 @@ export class LeavittPersonGroupSelect extends TitaniumSingleSelectBase<Partial<P
 
   protected override renderSelectedLeadingInputSlot(entity: Partial<Partial<Person | PeopleGroup>>) {
     if (entity.type === 'Person') {
-      return html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} shape="circle" size="24"></profile-picture>`;
+      return html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="24"></profile-picture>`;
     }
     // A pre-selected group set by the site hasn't been through the search, so normalize it here too.
     const group = toPersonGroupSelectGroup(entity as Partial<PeopleGroup>);
@@ -245,7 +245,7 @@ export class LeavittPersonGroupSelect extends TitaniumSingleSelectBase<Partial<P
   protected override renderSuggestion(entity: Partial<Partial<Person | PeopleGroup>>) {
     return entity.type === 'Person'
       ? html`<md-menu-item .item=${entity} ?selected=${this.selected?.Id === entity.Id}>
-          <profile-picture slot="start" .fileName=${entity?.ProfilePictureCdnFileName ?? null} shape="circle" size="40"></profile-picture>
+          <profile-picture slot="start" .fileName=${entity?.ProfilePictureCdnFileName ?? null} size="40"></profile-picture>
           <span slot="headline">${entity.Name}</span>
           <span slot="supporting-text">${entity.CompanyName}</span>
         </md-menu-item>`

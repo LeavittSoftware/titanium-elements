@@ -51,7 +51,8 @@ export class FolderListItem extends LitElement {
     :host([display='grid']) button {
       cursor: pointer;
       border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: 16px;
+      /* A card: 12px corners like the theme's other tiles. */
+      border-radius: 12px;
       padding: 0;
       max-height: 166px;
       grid: 'name' auto;
@@ -66,7 +67,7 @@ export class FolderListItem extends LitElement {
     }
 
     :host([display='grid']) md-focus-ring {
-      --md-focus-ring-shape: 16px;
+      --md-focus-ring-shape: 12px;
     }
 
     /* File name */

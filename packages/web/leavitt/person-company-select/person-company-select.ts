@@ -161,7 +161,7 @@ export class LeavittPersonCompanySelect extends TitaniumSingleSelectBase<Partial
 
   protected override renderSelectedLeadingInputSlot(entity: Partial<Partial<Person | Company>>) {
     return entity.type === 'Person'
-      ? html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} shape="circle" size="24"></profile-picture>`
+      ? html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="24"></profile-picture>`
       : entity.type === 'Company'
         ? html`<img leading slot="leading-icon" src=${getCompanyMarkUrl(entity, this.themePreference)} />`
         : html``;
@@ -170,7 +170,7 @@ export class LeavittPersonCompanySelect extends TitaniumSingleSelectBase<Partial
   protected override renderSuggestion(entity: Partial<Partial<Person | Company>>) {
     return entity.type === 'Person'
       ? html`<md-menu-item .item=${entity} ?selected=${this.selected?.Id === entity.Id}>
-          <profile-picture slot="start" .fileName=${entity?.ProfilePictureCdnFileName ?? null} shape="circle" size="40"></profile-picture>
+          <profile-picture slot="start" .fileName=${entity?.ProfilePictureCdnFileName ?? null} size="40"></profile-picture>
           <span slot="headline">${entity.Name}</span>
           <span slot="supporting-text">${entity.CompanyName}</span>
         </md-menu-item>`
