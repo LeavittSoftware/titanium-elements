@@ -13,6 +13,7 @@ import { FileExplorerFolderDto } from '@leavittsoftware/lg-core-typescript';
 import { a, dataRow, ellipsis, h1, h5, p } from '../../titanium/styles/styles';
 import fileExplorerEvents from './events/file-explorer-events';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogZIndexHack } from '../../titanium/hacks/dialog-zindex-hack';
 import { DOMEvent } from '../../titanium/types/dom-event';
 import { MdOutlinedTextField } from '@material/web/textfield/outlined-text-field';
 import ApiService from '../api-service/api-service';
@@ -149,7 +150,7 @@ export class FolderModal extends LitElement {
 
   render() {
     return html`
-      <md-dialog>
+      <md-dialog @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
         ${
           this.state === 'view'
             ? html`<static-header slot="headline"

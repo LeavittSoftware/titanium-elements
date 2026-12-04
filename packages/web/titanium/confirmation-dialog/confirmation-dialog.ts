@@ -1,12 +1,15 @@
 import '@material/web/dialog/dialog';
-import '@material/web/button/text-button';
+import '@material/web/button/outlined-button';
 import '@material/web/button/filled-tonal-button';
+import '@material/web/icon/icon';
+import '@material/web/iconbutton/outlined-icon-button';
 
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { DOMEvent } from '../types/dom-event';
 import { p } from '../styles/p';
+import { dialogStyles } from '../styles/dialog';
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/dialog-navigation-hack';
 
@@ -36,11 +39,17 @@ export default class TitaniumConfirmationDialog extends LitElement {
 
   static styles = [
     p,
+    dialogStyles,
     css`
       main {
         display: grid;
-        padding: 6px 24px 0 24px;
         gap: 12px;
+      }
+
+      main p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 22px;
       }
 
       md-dialog {
@@ -70,13 +79,20 @@ export default class TitaniumConfirmationDialog extends LitElement {
           return this.#resolve('cancel');
         }}
       >
-        <div slot="headline">${this.headline}</div>
+        <div slot="headline">
+          <div>${this.headline}</div>
+          <md-outlined-icon-button close aria-label="Close" ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}>
+            <md-icon>close</md-icon>
+          </md-outlined-icon-button>
+        </div>
         <main slot="content" part="content-container">
           ${this.text ? html`<p>${this.text}</p>` : nothing}
           <slot></slot>
         </main>
         <div slot="actions">
-          <md-text-button ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}>${this.cancelActionText}</md-text-button>
+          <md-outlined-button start ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}
+            >${this.cancelActionText}</md-outlined-button
+          >
           <md-filled-tonal-button ?disabled=${this.disableConfirmationAction} @click=${() => this.dialog.close('confirmed')}
             >${this.confirmActionText}</md-filled-tonal-button
           >

@@ -21,6 +21,8 @@ import { getCdnDownloadUrl } from '../helpers/get-cdn-download-url';
 
 import { TitaniumChipMultiSelect } from '../../titanium/chip-multi-select/chip-multi-select';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { DOMEvent } from '../types/dom-event';
 import { getCdnInlineUrl } from '../helpers/get-cdn-Inline-url';
 import { p } from '../styles/p';
 import { html } from 'lit';
@@ -423,7 +425,7 @@ export class TitaniumSmartAttachmentInput extends LitElement {
       <crop-and-save-image-dialog .forcePNGOutput=${this.forcePNGOutput} .options=${this.options}></crop-and-save-image-dialog>
       <image-preview-dialog></image-preview-dialog>
 
-      <md-dialog confirm-delete>
+      <md-dialog confirm-delete @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
         <div slot="headline">${this.confirmDeleteHeader}</div>
         <div slot="content"><p>${this.confirmDeleteText}</p></div>
         <div slot="actions">

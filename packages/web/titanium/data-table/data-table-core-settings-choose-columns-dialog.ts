@@ -1,5 +1,7 @@
 import '@material/web/dialog/dialog';
 import '@material/web/button/filled-tonal-button';
+import '@material/web/icon/icon';
+import '@material/web/iconbutton/outlined-icon-button';
 
 import './data-table-core-settings-choose-columns-item';
 
@@ -10,6 +12,7 @@ import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/di
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
 import { DOMEvent } from '../types/dom-event';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogStyles } from '../styles/dialog';
 import { ItemDropEvent } from './draggable-item-base';
 import { repeat } from 'lit/directives/repeat.js';
 import { TitaniumDataTableCoreSettingsChooseColumnsItem } from './data-table-core-settings-choose-columns-item';
@@ -92,6 +95,7 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
 
   #resolve!: (value: 'done') => void;
   static styles = [
+    dialogStyles,
     css`
       :host {
         display: grid;
@@ -125,7 +129,13 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
         e.preventDefault();
       }}
     >
-      <div slot="headline">Choose columns</div>
+      <div slot="headline">
+        <div>
+          <span>Choose columns</span>
+          <span subtitle>Show, hide and drag to reorder</span>
+        </div>
+        <md-outlined-icon-button close aria-label="Close" @click=${() => this.dialog?.close('done')}><md-icon>close</md-icon></md-outlined-icon-button>
+      </div>
 
       <form
         slot="content"

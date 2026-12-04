@@ -1,14 +1,16 @@
 import '../../titanium/date-range-selector/date-range-selector';
 
 import '@material/web/dialog/dialog';
-import '@material/web/button/text-button';
+import '@material/web/button/outlined-button';
 import '@material/web/button/filled-tonal-button';
 import '@material/web/icon/icon';
+import '@material/web/iconbutton/outlined-icon-button';
 import '@material/web/select/select-option';
 import '@material/web/chips/input-chip';
 import '@material/web/select/filled-select';
 
 import { dialogZIndexHack } from '../../titanium/hacks/dialog-zindex-hack';
+import { dialogStyles } from '../../titanium/styles/dialog';
 import { LitElement, PropertyValues, css, html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { MdDialog } from '@material/web/dialog/dialog';
@@ -112,6 +114,7 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
   }
 
   static styles = [
+    dialogStyles,
     css`
       :host {
         display: flex;
@@ -130,15 +133,14 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
           opacity: 0.8;
         }
 
+        form {
+          display: grid;
+          gap: 20px;
+        }
+
         md-filled-select {
           width: 100%;
-          margin-top: 24px;
           --md-filled-select-text-field-container-shape: var(--leavitt-control-shape, 8px);
-          --md-filled-select-text-field-active-indicator-height: 0;
-          --md-filled-select-text-field-error-active-indicator-height: 0;
-          --md-filled-select-text-field-hover-active-indicator-height: 0;
-          --md-filled-select-text-field-focus-active-indicator-height: 0;
-          --md-filled-select-text-field-disabled-active-indicator-height: 0;
         }
       }
 
@@ -195,7 +197,13 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
           dialogCloseNavigationHack(e.target);
         }}
       >
-        <div slot="headline">Filter logs by</div>
+        <div slot="headline">
+          <div>
+            <span>Filter</span>
+            <span subtitle>Show emails sent in a date range${this.hideTemplateFilter ? '' : ' or from one template'}</span>
+          </div>
+          <md-outlined-icon-button close aria-label="Close" @click=${() => this.dialog.close('cancel')}><md-icon>close</md-icon></md-outlined-icon-button>
+        </div>
         <form slot="content" method="dialog">
           <titanium-date-range-selector
             label="Sent"
@@ -217,7 +225,7 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
             <md-select-option></md-select-option>
             ${this.template.map(
               (o) =>
-                html`<md-select-option ?selected=${o.Id === Number(this.templateId)} value=${o.Id ?? ''}>
+                html`<md-select-option ?selected=${o.Id === Number(this.templateId)} value=${String(o.Id ?? '')}>
                   <div slot="headline">${o.Name}</div>
                   ${o.IsExpired ? html`<div inactive slot="supporting-text">Inactive</div>` : ''}
                   <md-icon slot="start">content_copy</md-icon>
@@ -226,7 +234,7 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
           </md-filled-select>
         </form>
         <div slot="actions">
-          <md-text-button @click=${() => this.dialog.close('cancel')}> Close </md-text-button>
+          <md-outlined-button start @click=${() => this.dialog.close('cancel')}>Cancel</md-outlined-button>
           <md-filled-tonal-button
             @click=${() => {
               if (!this.hideTemplateFilter) {
