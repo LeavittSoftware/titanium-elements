@@ -98,6 +98,18 @@ export class ProfilePictureMenu extends LitElement {
         position: relative;
       }
 
+      /* The toolbar avatar is a square with the control shape's corners, like the toolbar's other buttons. The larger
+         avatar inside the open menu stays round. */
+      #icon-button {
+        --md-icon-button-state-layer-shape: var(--leavitt-control-shape, 8px);
+        --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
+
+        > profile-picture {
+          border-radius: var(--leavitt-control-shape, 8px);
+          overflow: hidden;
+        }
+      }
+
       md-menu {
         --md-menu-container-shape: 28px;
         --md-menu-container-color: var(--md-sys-color-surface-container);
@@ -247,7 +259,7 @@ export class ProfilePictureMenu extends LitElement {
           width: `${this.size}px`,
         })}
       >
-        <profile-picture shape="circle" .fileName=${this.profilePictureFileName} .size=${this.size}></profile-picture>
+        <profile-picture shape="square" .fileName=${this.profilePictureFileName} .size=${this.size}></profile-picture>
       </md-icon-button>
       <md-menu y-offset="4" anchor="icon-button" menu-corner="start-end" anchor-corner="end-end" .positioning=${this.positioning}>
         <main>

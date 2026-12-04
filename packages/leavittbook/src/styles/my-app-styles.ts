@@ -204,6 +204,17 @@ export const myAppStyles = css`
     }
   }
 
+  /* The home link: the gallery's name in place of a site logo. */
+  a[home-link] {
+    font-family: var(--leavitt-brand-heading-font-family);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--leavitt-brand-logo);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
   titanium-toolbar {
     grid-area: toolbar;
     background-color: var(--leavitt-background-color);
@@ -214,7 +225,7 @@ export const myAppStyles = css`
     z-index: 6;
     padding: 0 24px 0 12px;
 
-    leavitt-app-logo {
+    a[home-link] {
       grid-area: logo;
       margin-right: 6px;
     }

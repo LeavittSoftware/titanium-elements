@@ -1,5 +1,4 @@
 import '@leavittsoftware/web/leavitt/service-worker-notifier/service-worker-notifier';
-import '@leavittsoftware/web/leavitt/app/app-logo';
 import '@leavittsoftware/web/titanium/search-input/filled-search-input';
 import '@leavittsoftware/web/titanium/toolbar/toolbar';
 import '@leavittsoftware/web/titanium/snackbar/snackbar-stack';
@@ -33,6 +32,7 @@ import { HttpError } from '@leavittsoftware/web/leavitt/api-service/HttpError';
 import UserManager from './services/user-manager-service';
 import { PendingStateCatcher } from '@leavittsoftware/web/titanium/helpers/pending-state-catcher';
 import { mainMenuPositionContext } from '@leavittsoftware/web/leavitt/app/contexts/main-menu-position-context';
+import { siteNameContext } from '@leavittsoftware/web/leavitt/app/contexts/site-name-context';
 import { provide } from '@lit/context';
 import { siteSearchTextFieldContext } from './contexts/site-search-text-field-context';
 import { MdFilledTextField } from '@material/web/textfield/filled-text-field';
@@ -48,6 +48,9 @@ export class MyApp extends PendingStateCatcher(LitElement) {
   @provide({ context: mainMenuPositionContext })
   @property({ type: String, reflect: true, attribute: 'main-menu-position' })
   private mainMenuPosition: 'slim' | 'full' | 'drawer' = 'full';
+
+  /** The first crumb in every page's leavitt-app-navigation-header. */
+  @provide({ context: siteNameContext }) siteName = 'Titanium Elements';
 
   @query('titanium-drawer') private accessor drawer!: TitaniumDrawer;
 
@@ -410,7 +413,7 @@ export class MyApp extends PendingStateCatcher(LitElement) {
           <md-icon>menu</md-icon>
         </md-icon-button>
 
-        <leavitt-app-logo app-name="Titanium Elements"></leavitt-app-logo>
+        <a home-link href="/" title="Back to home">LeavittBook</a>
 
         <titanium-filled-search-input ?hidden=${!this.showSearch}></titanium-filled-search-input>
 
@@ -428,7 +431,7 @@ export class MyApp extends PendingStateCatcher(LitElement) {
 
       <titanium-drawer main-menu>
         <header slot="header">
-          <leavitt-app-logo app-name="Titanium Elements"></leavitt-app-logo>
+          <a home-link href="/" title="Back to home">LeavittBook</a>
           <page-actions>
             <md-icon-button
               title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme "

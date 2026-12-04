@@ -33,6 +33,12 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - Local `titanium-data-table-core` subclasses that only set header `font-weight` (e.g. `lg-data-table-core`), and `supplementalItemStyles` that only round `[indicator]` corners (e.g. `indicatorStyles`, `[indicator][indicator] { border-radius: … }`)
 - `'Manrope Heading'` and other `@font-face` aliases that point an old family name at Manrope
 - `--titanium-styles-h1-font-family` … `-h5-`, `-p-`, `-a-font-family`, `--titanium-data-table-font-family`, `--titanium-page-control-font-family`, `--leavitt-file-explorer-font-family` set to Manrope
+- `'app-` and `"app-`: custom property names built as strings in TypeScript (e.g. `style.setProperty('--' + 'app-…')`, `getPropertyValue("--app-…")`), which a `--app-` search misses
+- `lg-app-navigation-header`, `lg-profile-picture-menu`: local subclasses of the header and profile menu; use `leavitt-app-navigation-header` / `profile-picture-menu`
+- `src/site-name.ts` or a hard-coded site name passed to a header subclass; provide `siteNameContext` instead
+- `mainContentContainerStyles` and other rules that set `leavitt-app-main-content-container` height, corners or `::part(scroll-container)` corners
+- `leavitt-app-logo`, `lg-app-logo` and `leavitt/app/app-logo` imports
+- `heading=` on `leavitt-app-navigation-header` (an attribute only skeleton's subclass read; harmless, but remove it)
 
 **Adopt when upgrading to this version:**
 
@@ -46,6 +52,11 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
   Delete the site's `theme.css` (the Material color scheme now comes from the package) and every token in `theme-custom.css` that the package theme defines. Keep a site stylesheet, linked after the theme, only for tokens the site sets differently. See **Theme** below.
 
 - **Drop the old fonts.** Every package component now uses Manrope through `--leavitt-brand-font-family` (body) and `--leavitt-brand-heading-font-family` (headings), each falling back to `'Manrope', sans-serif`. Remove the Metropolis, zurchlc and Roboto `@font-face` rules and links, any `@font-face` alias that maps those names (or `'Manrope Heading'`) to Manrope, and the `--titanium-styles-*-font-family` / data-table / page-control / file-explorer font tokens that only set Manrope. Those tokens still work as overrides.
+- **Provide the site's name.** `leavitt-app-navigation-header` shows the site's name as the first breadcrumb. In the app shell: `@provide({ context: siteNameContext }) siteName = 'My site';` with `siteNameContext` from `leavitt/app/contexts/site-name-context`. Without it the trail starts at `level1Text`.
+
+- **Set the toolbar height.** `leavitt-app-main-content-container` sizes itself from `--leavitt-toolbar-height` (default `64px`) instead of a fixed 64px (54px in drawer mode). Set it on the app shell to the toolbar's real height.
+
+- **Render the home mark yourself.** `leavitt-app-logo` is removed. Put a link to `/` in the toolbar and drawer header with the site's own logo image (brand artwork lives in each site, never in this package), switched by `ThemePreference` for dark mode if needed.
 
 **Renamed / API changes:**
 
@@ -57,6 +68,8 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 | `--app-accent-color-green-light` / `-on-green-light`  | `--leavitt-accent-color-green` / `-on-green` (an alias of teal that follows the theme; the `-light` pair is fixed) |
 | `--app-accent-color-blue` (profile-picture ring)      | `--leavitt-accent-color-blue`; not defined by the theme, so the ring keeps `#4285f4` unless a site sets it         |
 | `--app-accent-color-green`, `--app-accent-color-teal` | `--leavitt-accent-color-green`, `--leavitt-accent-color-teal` (new teal values)                                    |
+| `--app-toolbar-height`                                | `--leavitt-toolbar-height`, now read by `leavitt-app-main-content-container`                                       |
+| `leavitt-app-logo` (`leavitt/app/app-logo`)           | Removed; a site link to `/` with its own logo image                                                                |
 
 Components that read the renamed tokens: `titanium-data-table-core` (`[indicator][green]` pills), `niceBadgeStyles` (green badge), `profile-picture` (ring), `leavitt-service-worker-notifier` (background).
 
@@ -66,6 +79,9 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - No package component names Metropolis, zurchlc or Roboto any more, including the toolbar, drawer, snackbars, single and multi selects, data table, page control, profile menu, error page, service worker notifier, file explorer and nice badge.
 - `titanium-data-table-core`: column headers are bold (700, was 500), and the column the table is sorted by is extra bold (800). `[indicator]` status pills have 6px corners instead of a full pill. Replace a header-weight subclass with `titanium-data-table-core` and drop corner-only `supplementalItemStyles`.
 - `leavitt-error-page`: the heading had an invalid `font-family` (`var(Metropolis, …)`), so it fell back to the inherited font. It now uses the heading family.
+- `leavitt-app-navigation-header`: the breadcrumb trail is the page title, led by the site's name from `siteNameContext`, with `/` separators instead of chevron icons, 16px Manrope instead of the 22px `h1` style, and a bold current page. Padding is 12px (8px under 920px), trailing buttons are 8px apart, there is no 64px minimum height, and on phones the site's name gets its own line.
+- `leavitt-app-main-content-container`: 8px corners (`--leavitt-control-shape`, was 28px), height `100dvh - --leavitt-toolbar-height - 12px`, and flush (`100dvh - --leavitt-toolbar-height`, square corners) in drawer mode.
+- `profile-picture-menu`: the toolbar avatar is a square with control-shape corners, and so are its state layer and focus ring. The avatar inside the open menu stays round.
 
 ### Unreleased
 
@@ -490,14 +506,14 @@ tableMetaData: TitaniumDataTableCoreMetaData<MyItem> = {
 
 Titanium class inheritance (in addition to Material Web extend/compose — see **Material Web foundation**):
 
-| Base                       | Path                                             | Used by                                                                                                    |
-| -------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                                          |
-| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                                          |
-| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                                     |
-| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                                    |
-| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                                                   |
-| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-app-logo`, `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base` |
+| Base                       | Path                                             | Used by                                                                                |
+| -------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                      |
+| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                      |
+| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                 |
+| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                |
+| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                               |
+| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base` |
 
 ---
 
@@ -528,7 +544,7 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 **Usage notes / gotchas:**
 
-- Height is `100dvh`-based; drawer mode removes right margin and border radius
+- Height is `calc(100dvh - var(--leavitt-toolbar-height, 64px) - 12px)`; set `--leavitt-toolbar-height` on the app shell to the toolbar's real height. Corners use `--leavitt-control-shape` (8px). Drawer mode is flush with the bottom, square, and has no right margin
 - When kicking off async work in `updated()`, `await this.appMainContentContainer?.updateComplete` first so the loader can appear
 
 **Pairs with:** `titanium-circle-loading-indicator`, `mainMenuPositionContext`
@@ -537,18 +553,19 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 ### `leavitt-app-navigation-header`
 
-**Purpose:** Sticky app header with up to 5-level breadcrumb trail.
+**Purpose:** The page header at the top of the content card: a breadcrumb trail, led by the site's name, that also serves as the page's title, with trailing buttons and a footer slot.
 
 **Import:** `import '@leavittsoftware/web/leavitt/app/app-navigation-header.js'`
 
 **Source:** `leavitt/app/app-navigation-header.ts`
 
-| Kind      | Name                        | Type / values     | Notes                  |
-| --------- | --------------------------- | ----------------- | ---------------------- |
-| Attribute | `sticky-top`                | `boolean`         | Reflected              |
-| Property  | `scrollable-parent`         | `Element \| null` | Auto-detected if unset |
-| Property  | `level1Text` … `level5Text` | `string \| null`  | Breadcrumb labels      |
-| Property  | `level1Href` … `level5Href` | `string \| null`  | Breadcrumb links       |
+| Kind      | Name                        | Type / values     | Notes                                                                 |
+| --------- | --------------------------- | ----------------- | --------------------------------------------------------------------- |
+| Attribute | `sticky-top`                | `boolean`         | Reflected                                                             |
+| Property  | `scrollable-parent`         | `Element \| null` | Auto-detected if unset                                                |
+| Property  | `siteName` / `site-name`    | `string \| null`  | First crumb. Consumed from `siteNameContext`; set it only to override |
+| Property  | `level1Text` … `level5Text` | `string \| null`  | Breadcrumb labels                                                     |
+| Property  | `level1Href` … `level5Href` | `string \| null`  | Breadcrumb links                                                      |
 
 **Methods:** —
 
@@ -560,10 +577,13 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 **Usage notes / gotchas:**
 
-- Border appears when scrolled + `sticky-top`
-- Top-level nav labels should match page header text (level1 = top nav, level3 = sub-nav)
-- Truncation: when the crumbs don't fit, the longest earlier crumb is cut first (short ones stay whole; each keeps at least a letter and an ellipsis). The last crumb, the current page, keeps its full width and only truncates when it alone is wider than the row. Every crumb has a `title` with its full text.
-- Empty levels are skipped; chevrons render only between crumbs
+- Provide the site's name once in the app shell: `@provide({ context: siteNameContext }) siteName = 'My site';` (`leavitt/app/contexts/site-name-context`). It renders in bold in `--leavitt-brand-logo`, ahead of the level crumbs
+- 16px Manrope trail with `/` separators: earlier crumbs are muted (weight 500), the current page is bold in the text color and has `aria-current="page"`
+- Top-level nav labels should match the drawer labels (level1 = top nav, level3 = sub-nav)
+- Truncation: the trail takes only the room beside the trailing buttons. When the crumbs don't fit, the longest earlier crumb is cut first (each keeps at least a letter and an ellipsis); the current page keeps its full width unless it alone is wider than the row. Every crumb has a `title` with its full text
+- Phones (container under 600px): the site's name takes its own line and the rest of the trail wraps instead of truncating
+- Border appears when scrolled + `sticky-top`; no reserved height, so a page without trailing buttons starts right under the trail
+- Empty levels are skipped
 
 ---
 
@@ -589,26 +609,6 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 **CSS parts:** `main`, `leading`, `trailing`
 
 **Usage notes / gotchas:** Shows top border when scroll parent overflows
-
----
-
-### `leavitt-app-logo`
-
-**Purpose:** App name + Leavitt Group mark with hover animation; theme-aware CDN mark.
-
-**Import:** `import '@leavittsoftware/web/leavitt/app/app-logo.js'`
-
-**Source:** `leavitt/app/app-logo.ts`
-
-| Kind      | Name       | Type / values    | Notes                            |
-| --------- | ---------- | ---------------- | -------------------------------- |
-| Property  | `href`     | `string`         | Default `'/'`                    |
-| Property  | `title`    | `string`         |                                  |
-| Attribute | `app-name` | `string \| null` | Title case; acronyms keep casing |
-
-**Methods / events / slots / parts:** —
-
-**Usage notes / gotchas:** Extends `ThemePreference` mixin; mark URL switches for dark theme
 
 ---
 
@@ -1477,6 +1477,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Usage notes / gotchas:**
 
+- The toolbar avatar is a square with `--leavitt-control-shape` corners (state layer and focus ring too); the larger avatar in the open menu is round
 - Auto-syncs from `userManager.onIdentityUpdated`; opens auth if no `personId`
 - Layout: close button, identity card (avatar, name, company, email), a wrapping row of `md-filled-button` actions on a surface-container-high background — **Leavitt apps** and **Settings** (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
 - **Refresh permissions** calls `userManager.refreshPermissions()` — use it after a user's roles change so the app picks them up without signing out. It depends on the app router not intercepting reloads (see `AuthZeroLgUserManager`)
@@ -1582,6 +1583,7 @@ Auth0 integration for `profile-picture-menu`, feedback dialogs. Provides `identi
 | Context                          | Import path                                                                    |
 | -------------------------------- | ------------------------------------------------------------------------------ |
 | `mainMenuPositionContext`        | `leavitt/app/contexts/main-menu-position-context`                              |
+| `siteNameContext`                | `leavitt/app/contexts/site-name-context`                                       |
 | `TitaniumTextFieldSearchContext` | `titanium/site-search-text-field-controller/site-search-text-field-controller` |
 
 ## Mixins and decorators
