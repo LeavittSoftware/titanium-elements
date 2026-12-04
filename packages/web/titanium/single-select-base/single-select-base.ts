@@ -1,4 +1,4 @@
-import { css, html, LitElement, PropertyValues } from 'lit';
+import { css, html, LitElement, PropertyValues, unsafeCSS } from 'lit';
 import { property, customElement, query, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
@@ -216,7 +216,10 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
     } else if (this.menuWidth && this.shaped) {
       styles.push(`min-width: ${this.menuWidth}px`);
     }
-    styles.push(`max-height: ${Math.min(menuMaxHeight, this.menuRoom ?? menuMaxHeight)}px`);
+    // The room goes in a custom property, not an inline max-height, so a site's ::part(menu) { max-height } still wins.
+    if (this.menuRoom !== undefined) {
+      styles.push(`--_menu-room: ${this.menuRoom}px`);
+    }
     return styles.join('; ');
   }
 
@@ -452,7 +455,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
         --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
         --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
-        /* The menu is a white card (a raised surface in dark) with the card outline and 8px corners. */
+        /* The menu is a white card (a raised surface in dark) with Material's shadow and 8px corners. */
         --md-menu-container-color: var(--leavitt-menu-container-color, var(--leavitt-content-background-color, var(--md-sys-color-surface-container)));
         --md-menu-container-shape: var(--leavitt-control-shape, 8px);
 
@@ -485,6 +488,13 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         --md-menu-item-selected-label-text-color: var(--md-sys-color-on-secondary-container);
       }
 
+      /* iOS Safari zooms the page when a field under 16px gets focus, so touch screens type at 16px. */
+      @media (pointer: coarse) {
+        :host {
+          --md-filled-text-field-input-text-size: 16px;
+        }
+      }
+
       md-filled-text-field {
         width: 100%;
       }
@@ -496,6 +506,11 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
       md-menu-item {
         min-width: 300px;
+      }
+
+      /* At most 500px, and no taller than the room on the side it opens to (--_menu-room, set when it opens). */
+      md-menu[suggestions] {
+        max-height: min(${unsafeCSS(menuMaxHeight)}px, var(--_menu-room, ${unsafeCSS(menuMaxHeight)}px));
       }
 
       :host([large]) {
@@ -696,7 +711,11 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
           redispatchEvent(this, e);
           this.menuOpen = false;
         }}
-        @closed=${(e) => redispatchEvent(this, e)}
+        @closed=${(e) => {
+          redispatchEvent(this, e);
+          // The direction is chosen again on the next open; keep it through the closing animation so the menu doesn't jump.
+          this.opensUp = false;
+        }}
         .positioning=${this.positioning}
         id="menu"
         anchor="menu-anchor"

@@ -185,14 +185,10 @@ export class TitaniumChip extends LitElement {
         margin-left: 4px;
       }
 
-      /* Disabled chips fade to Material's disabled opacity and stop reacting. */
+      /* Disabled chips fade to Material's disabled opacity and ignore the pointer: on the host, so a click on a disabled
+         chip doesn't reach a @click listener on it either. */
       :host([disabled]) {
         opacity: 0.38;
-      }
-
-      :host([disabled]) button,
-      :host([disabled]) a {
-        cursor: default;
         pointer-events: none;
       }
 

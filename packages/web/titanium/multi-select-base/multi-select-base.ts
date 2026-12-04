@@ -850,6 +850,13 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         color: var(--md-sys-color-on-surface);
       }
 
+      /* iOS Safari zooms the page when a field under 16px gets focus, so touch screens type at 16px. */
+      @media (pointer: coarse) {
+        input[search] {
+          font-size: 16px;
+        }
+      }
+
       input[search]::placeholder {
         color: var(--md-sys-color-on-surface-variant);
       }

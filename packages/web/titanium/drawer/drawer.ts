@@ -180,11 +180,14 @@ export class TitaniumDrawer extends LitElement {
    */
   async close() {
     if (this.mode === 'inline') {
-      const wasOpen = this.isOpen;
+      // Already closed or sliding out: a second close() would cut the slide-out short and fire open-change again.
+      if (!this.isOpen) {
+        return;
+      }
       this.#setOpen(false);
       // A closed inline dialog has display: none, so its own animations can't run; the closing state keeps it showing
-      // for the 250ms slide-out.
-      if (wasOpen) {
+      // for the 250ms slide-out (not with reduced motion, where nothing slides).
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.closing = true;
         this.#closingTimer = setTimeout(() => this.#endClosing(), 250);
       }
@@ -353,6 +356,15 @@ export class TitaniumDrawer extends LitElement {
     dialog[no-animate][open],
     :host([mode='inline'][open]) dialog[no-animate]:not([open]) {
       animation: none !important;
+    }
+
+    /* Reduced motion: the drawer opens and closes without sliding. */
+    @media (prefers-reduced-motion: reduce) {
+      dialog,
+      dialog::backdrop {
+        animation: none !important;
+        transition: none !important;
+      }
     }
 
     ::slotted(h3) {
