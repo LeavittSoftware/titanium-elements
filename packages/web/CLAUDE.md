@@ -39,6 +39,9 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - `mainContentContainerStyles` and other rules that set `leavitt-app-main-content-container` height, corners or `::part(scroll-container)` corners
 - `leavitt-app-logo`, `lg-app-logo` and `leavitt/app/app-logo` imports
 - `heading=` on `leavitt-app-navigation-header` (an attribute only skeleton's subclass read; harmless, but remove it)
+- `ResizeObserver`, `prefersCollapsedMenu`, `menuAnimating` / `menu-animating` and `#onMenuTransitionDone` in the shell's `my-app.ts`: the menu-position and animation logic, now `MainMenuController`
+- Shell rules for `titanium-toolbar`, `titanium-drawer[main-menu]`, `md-list-item` in the drawer, `sub-menu-group`, `h4[menu-category]`, `menu-divider`, `page-actions` and `a[home-link]` in `my-app-styles.ts`: now `appShellStyles`
+- `closing` state, `app-drawer-slide-in` / `app-drawer-slide-out` keyframes and `::part(dialog)` corner/height rules around an inline `titanium-drawer`: now the drawer's `card` attribute and built-in close animation
 
 **Adopt when upgrading to this version:**
 
@@ -57,6 +60,9 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - **Set the toolbar height.** `leavitt-app-main-content-container` sizes itself from `--leavitt-toolbar-height` (default `64px`) instead of a fixed 64px (54px in drawer mode). Set it on the app shell to the toolbar's real height.
 
 - **Render the home mark yourself.** `leavitt-app-logo` is removed. Put a link to `/` in the toolbar and drawer header with the site's own logo image (brand artwork lives in each site, never in this package), switched by `ThemePreference` for dark mode if needed.
+- **Use the shared shell.** Add `appShellStyles` (`leavitt/app/styles/app-shell-styles`) to the shell's `static styles` before the site's own rules, and replace the shell's menu logic with `#mainMenu = new MainMenuController(this, { drawer: () => this.drawer, onPositionChange: (p) => (this.mainMenuPosition = p) })` (`leavitt/app/main-menu-controller`); the hamburger calls `this.#mainMenu.toggle()`. The controller reflects `main-menu-position` and `menu-animating` on the shell, so drop `reflect` from the shell's own `mainMenuPosition` (keep it as the `@provide` source). Keep only site content rules (menu items, home-link image size) in the site's styles.
+
+- **Card drawers.** Replace a hand-built inline drawer card with `<titanium-drawer card mode="inline" direction="rtl">` and delete the site's closing timer and slide keyframes.
 
 **Renamed / API changes:**
 
@@ -82,6 +88,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-app-navigation-header`: the breadcrumb trail is the page title, led by the site's name from `siteNameContext`, with `/` separators instead of chevron icons, 16px Manrope instead of the 22px `h1` style, and a bold current page. Padding is 12px (8px under 920px), trailing buttons are 8px apart, there is no 64px minimum height, and on phones the site's name gets its own line.
 - `leavitt-app-main-content-container`: 8px corners (`--leavitt-control-shape`, was 28px), height `100dvh - --leavitt-toolbar-height - 12px`, and flush (`100dvh - --leavitt-toolbar-height`, square corners) in drawer mode.
 - `profile-picture-menu`: the toolbar avatar is a square with control-shape corners, and so are its state layer and focus ring. The avatar inside the open menu stays round.
+- `titanium-drawer`: open and close animations run 250ms on `--leavitt-menu-easing` (Material's emphasized decelerate, was `0.25s ease`). The dialog's content column is `minmax(0, 1fr)`, so a long label ellipsizes instead of widening the drawer. An inline `close()` now slides out: the new read-only `closing` attribute is set for 250ms while `open` is already false. New `card` attribute (inline only): control-shape corners, `100vh - --leavitt-toolbar-height - 12px` tall, `top: 0`, a rounded header with 16px top padding. The `rtl` close animation in flyover mode now plays (its selector never matched).
 
 ### Unreleased
 
@@ -630,6 +637,46 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 ---
 
+### `appShellStyles` and `MainMenuController`
+
+**Purpose:** The app shell's toolbar, main menu and content layout (`appShellStyles`), and the logic that sizes and animates the main menu (`MainMenuController`), so sites don't copy them from skeleton.
+
+**Import:**
+
+```ts
+import { appShellStyles } from '@leavittsoftware/web/leavitt/app/styles/app-shell-styles.js';
+import { MainMenuController, type MainMenuPosition } from '@leavittsoftware/web/leavitt/app/main-menu-controller.js';
+```
+
+**Source:** `leavitt/app/styles/app-shell-styles.ts`, `leavitt/app/main-menu-controller.ts`
+
+**Shell markup the styles expect:** `titanium-toolbar` (with `md-icon-button[hamburger]`, `md-circular-progress[root-loading]`, `a[home-link]`, `titanium-filled-search-input`, `page-actions`), `titanium-drawer[main-menu]` (with `header[slot=header]` holding `a[home-link]` and `page-actions`, `md-list-item`, `h4[menu-category]`, `menu-divider`, `sub-menu-group` of `md-list-item[sub]`), and `main-content`.
+
+**`MainMenuController(host, options)`:**
+
+| Option             | Type                                   | Notes                                                   |
+| ------------------ | -------------------------------------- | ------------------------------------------------------- |
+| `drawer`           | `() => TitaniumDrawer \| null`         | The shell's main-menu drawer (usually a `@query`)       |
+| `onPositionChange` | `(position: MainMenuPosition) => void` | Update the `@provide(mainMenuPositionContext)` property |
+| `drawerBelow`      | `number`                               | Default 600: narrower host → flyover drawer             |
+| `slimBelow`        | `number`                               | Default 920: narrower host → slim menu                  |
+| `storageKey`       | `string`                               | Default `prefers-collapsed-menu` (localStorage)         |
+
+Members: `position`, `animating`, `prefersCollapsed` (get/set), `toggle()` (the hamburger).
+
+**Usage notes / gotchas:**
+
+- The controller reflects `main-menu-position` (`full` | `slim` | `drawer`) and `menu-animating` on the host; `appShellStyles` keys off both. Don't also reflect a `main-menu-position` property from the shell
+- Only full ↔ slim animates (the hamburger, or a resize across `slimBelow`); switching to or from the phone drawer is instant. `menu-animating` clears on the host's `grid-template-columns` `transitionend`
+- The styles define `--leavitt-toolbar-height` (64px), `--leavitt-search-max-width` (480px) and `--leavitt-menu-easing` on the host; override them after `appShellStyles`
+- `sub-menu-group[open]` opens and closes with a height animation (Chrome 129+ `interpolate-size`). Keep rendering the group with its last links after leaving the item and drop `open` (and set `inert`) so the close animates
+- In drawer mode the theme toggle (`md-outlined-icon-button` in `page-actions`) moves to the drawer header; set `no-access` on the host when the drawer can't open so the toolbar keeps it
+- `a[home-link] img[light]` / `img[dark]`: the site's own mark (24px tall, 20px under 920px). The package ships no artwork
+
+**Pairs with:** `titanium-drawer`, `titanium-toolbar`, `titanium-filled-search-input`, `mainMenuPositionContext`, `leavitt-app-main-content-container`
+
+---
+
 ## Layout and navigation
 
 ### `titanium-drawer`
@@ -640,13 +687,15 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 **Source:** `titanium/drawer/drawer.ts`
 
-| Kind      | Name                              | Type / values         | Notes                                           |
-| --------- | --------------------------------- | --------------------- | ----------------------------------------------- |
-| Attribute | `mode`                            | `inline` \| `flyover` |                                                 |
-| Attribute | `open`                            | `boolean`             | Read-only; reflected from `isOpen`              |
-| Attribute | `direction`                       | `ltr` \| `rtl`        | Animation direction                             |
-| Attribute | `fixed`                           | `boolean`             | Content position when closed (inline mode only) |
-| Attribute | `keep-open-when-going-to-flyover` | `boolean`             | Preserve open state on mode switch              |
+| Kind      | Name                              | Type / values         | Notes                                                      |
+| --------- | --------------------------------- | --------------------- | ---------------------------------------------------------- |
+| Attribute | `mode`                            | `inline` \| `flyover` |                                                            |
+| Attribute | `open`                            | `boolean`             | Read-only; reflected from `isOpen`                         |
+| Attribute | `direction`                       | `ltr` \| `rtl`        | Animation direction                                        |
+| Attribute | `fixed`                           | `boolean`             | Content position when closed (inline mode only)            |
+| Attribute | `keep-open-when-going-to-flyover` | `boolean`             | Preserve open state on mode switch                         |
+| Attribute | `card`                            | `boolean`             | Inline only: draw as a card beside the content card        |
+| Attribute | `closing`                         | `boolean`             | Read-only; set for 250ms while an inline drawer slides out |
 
 **Methods:** `open()`, `openQuick()`, `close()`, `toggle()`, `closeQuick()`
 
@@ -656,10 +705,13 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 **CSS parts:** `dialog`, `header`, `main`, `footer`
 
-**CSS custom properties:** `--md-sys-color-outline-variant`, `--md-sys-color-on-background`
+**CSS custom properties:** `--titanium-drawer-width` (300px), `--titanium-drawer-background-color`, `--titanium-drawer-full-height-padding` (inline sticky top, 48px), `--leavitt-menu-easing`, `--leavitt-toolbar-height` and `--leavitt-control-shape` (with `card`), `--md-sys-color-outline-variant`, `--md-sys-color-on-background`
 
 **Usage notes / gotchas:**
 
+- Animations run 250ms on `--leavitt-menu-easing` (default `cubic-bezier(0.2, 0, 0, 1)`). The content column is `minmax(0, 1fr)`: children never widen the drawer
+- Inline `close()` slides the drawer out: `open` turns false at once (so a page column bound to `open` closes alongside) and `closing` stays set for the 250ms. `closeQuick()` skips it
+- `card` (inline): control-shape corners, height `calc(100vh - var(--leavitt-toolbar-height, 64px) - 12px)`, `top: 0`, rounded header with 16px top padding. Override the height with `::part(dialog)` for a shorter card
 - Swipe-left closes; backdrop click closes; `popstate` closes dialog
 - Flyover sets `html { overflow: hidden }`
 - Inline sidebar: set `mode="inline"` and call `open()`; do not use removed `always-show-content`
@@ -1577,6 +1629,7 @@ Auth0 integration for `profile-picture-menu`, feedback dialogs. Provides `identi
 | `EventBus`                              | `titanium/event-bus/event-bus`                                                 | Typed pub/sub (`subscribe`, `dispatch`, `unsubscribe`)                        |
 | `LiveValidationController`              | `titanium/helpers/live-validation-controller`                                  | Clears field errors as soon as they are corrected (see below)                 |
 | `fileExplorerEvents`                    | `leavitt/file-explorer/events/file-explorer-events`                            | File explorer modal sync bus                                                  |
+| `MainMenuController`                    | `leavitt/app/main-menu-controller`                                             | App shell main-menu position (`full` / `slim` / `drawer`) and animation       |
 
 ## Contexts
 

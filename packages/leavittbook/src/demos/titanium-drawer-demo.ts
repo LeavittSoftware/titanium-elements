@@ -24,9 +24,11 @@ import StoryStyles from '../styles/story-styles';
 export class TitaniumDrawerDemo extends LitElement {
   @query('titanium-drawer[one]') private accessor drawerOne!: TitaniumDrawer;
   @query('titanium-drawer[two]') private accessor drawerTwo!: TitaniumDrawer;
+  @query('titanium-drawer[card]') private accessor cardDrawer!: TitaniumDrawer;
 
   @state() private accessor drawerTwoMode: 'inline' | 'flyover' = 'flyover';
   @state() private accessor drawerTwoOpen: boolean = false;
+  @state() private accessor cardDrawerOpen: boolean = false;
 
   static styles = [
     StoryStyles,
@@ -66,6 +68,45 @@ export class TitaniumDrawerDemo extends LitElement {
 
       md-icon {
         --md-icon-size: 16px;
+      }
+
+      /* A page area with a content card and a card drawer beside it. The drawer's column follows its open property, so the
+         content card narrows while the drawer slides in and widens while it slides out. */
+      card-demo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 0;
+        transition: grid-template-columns 250ms var(--leavitt-menu-easing, cubic-bezier(0.2, 0, 0, 1));
+        background: var(--leavitt-background-color);
+        border-radius: var(--leavitt-control-shape);
+        padding: 12px;
+        height: 360px;
+        overflow: hidden;
+
+        &[drawer-open] {
+          grid-template-columns: minmax(0, 1fr) calc(320px + 12px);
+        }
+
+        content-card {
+          display: block;
+          background: var(--leavitt-content-background-color);
+          border: 1px solid var(--leavitt-card-outline);
+          border-radius: var(--leavitt-control-shape);
+          padding: 16px;
+        }
+
+        titanium-drawer {
+          justify-self: end;
+          --titanium-drawer-width: 320px;
+          --titanium-drawer-background-color: var(--leavitt-content-background-color);
+
+          &::part(dialog) {
+            height: 360px;
+          }
+
+          [slot='header'] {
+            padding-right: 8px;
+          }
+        }
       }
 
       md-list-item {
@@ -173,6 +214,36 @@ export class TitaniumDrawerDemo extends LitElement {
 
                 <a slot="footer" href="#legal">Legal</a>
               </titanium-drawer>
+            </div>
+
+            <div>
+              <h1>Card drawer</h1>
+              <p>
+                <code>card</code> draws an inline drawer as a card beside the content card. It slides in and, with <code>closing</code> set for the 250ms,
+                slides out. Normally it is the viewport height less <code>--leavitt-toolbar-height</code> and 12px; this demo sets 360px.
+              </p>
+              <demo-controls>
+                <md-filled-tonal-button @click=${() => this.cardDrawer.open()}><span>Open</span></md-filled-tonal-button>
+                <md-filled-tonal-button @click=${() => this.cardDrawer.close()}><span>Close</span></md-filled-tonal-button>
+              </demo-controls>
+              <card-demo ?drawer-open=${this.cardDrawerOpen}>
+                <content-card>Page content</content-card>
+                <titanium-drawer
+                  card
+                  direction="rtl"
+                  mode="inline"
+                  @open-change=${(e: Event) => {
+                    this.cardDrawerOpen = (e.target as TitaniumDrawer).isOpen;
+                  }}
+                >
+                  <section slot="header">
+                    <h3>Edit details</h3>
+                    <md-icon-button @click=${() => this.cardDrawer.close()} aria-label="Close"><md-icon>close</md-icon></md-icon-button>
+                  </section>
+                  <md-list-item type="button"><span>First item</span></md-list-item>
+                  <md-list-item type="button"><span>Second item</span></md-list-item>
+                </titanium-drawer>
+              </card-demo>
             </div>
 
             <api-docs src="./custom-elements.json" selected="titanium-drawer"></api-docs>

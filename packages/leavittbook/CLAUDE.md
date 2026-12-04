@@ -50,13 +50,14 @@ Use `connectedCallback` / `disconnectedCallback` for per-visit setup and teardow
 
 **Intentional differences from skeleton `my-app.ts`** (do not re-flag in drift checks):
 
-| Leavittbook                                                                                    | Why                                                                                 |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `#getActivePageElement` (`${page}-demo` lookup) + `await this.updateComplete` in `#changePage` | Demos mount only after render, so the element exists only once the update completes |
-| `UserManager.initialize()` in `connectedCallback`, no auth gate before `#route`                | The gallery is public; demos gate themselves (see Auth)                             |
-| No `#clearRouteScopedState()`                                                                  | No route-scoped `@state` ids (no middleware or param routes)                        |
-| `'navigation' in window` guard in `disconnectedCallback`                                       | Avoids a throw on unsupported browsers                                              |
-| `drawer` field name (skeleton: `mainMenuDrawer`)                                               | Cosmetic                                                                            |
+| Leavittbook                                                                                         | Why                                                                                 |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `#getActivePageElement` (`${page}-demo` lookup) + `await this.updateComplete` in `#changePage`      | Demos mount only after render, so the element exists only once the update completes |
+| `UserManager.initialize()` in `connectedCallback`, no auth gate before `#route`                     | The gallery is public; demos gate themselves (see Auth)                             |
+| No `#clearRouteScopedState()`                                                                       | No route-scoped `@state` ids (no middleware or param routes)                        |
+| `'navigation' in window` guard in `disconnectedCallback`                                            | Avoids a throw on unsupported browsers                                              |
+| `drawer` field name (skeleton: `mainMenuDrawer`)                                                    | Cosmetic                                                                            |
+| `appShellStyles` + `MainMenuController` from the package instead of copied shell CSS and menu logic | The package owns the shell; `my-app-styles.ts` keeps only the text home link        |
 
 ## Auth
 
