@@ -273,7 +273,7 @@ export class TitaniumDrawer extends LitElement {
     footer ::slotted(a) {
       text-decoration: none;
       color: var(--md-sys-color-on-surface-variant);
-      font-family: var(--titanium-styles-a-font-family, Metropolis, Roboto, Noto, sans-serif);
+      font-family: var(--titanium-styles-a-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
       font-weight: 400;
       font-size: 12px;
       opacity: 0.8;
@@ -307,7 +307,7 @@ export class TitaniumDrawer extends LitElement {
     }
 
     ::slotted(h3) {
-      font-family: 'Metropolis';
+      font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       color: var(--md-sys-color-on-background);
       margin: 0px;
       font-weight: 400;

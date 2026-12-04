@@ -44,7 +44,7 @@ const StoryStyles = [
       --ave-header-color: var(--md-sys-color-on-surface);
       --ave-header-background: var(--md-sys-color-surface-variant);
       --ave-tab-indicator-size: 6px;
-      font-family: 'Roboto';
+      font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       color: inherit;
     }
 
@@ -53,7 +53,7 @@ const StoryStyles = [
     }
 
     api-docs::part(docs-value) {
-      font-family: var(--titanium-styles-p-font-family, Roboto, Noto, sans-serif);
+      font-family: var(--titanium-styles-p-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
       font-size: 14px;
@@ -74,7 +74,7 @@ const StoryStyles = [
     }
 
     api-docs::part(docs-label) {
-      font-family: var(--titanium-styles-h2-font-family, Metropolis, Roboto, Noto, sans-serif);
+      font-family: var(--titanium-styles-h2-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
       -webkit-font-smoothing: antialiased;
       font-size: 13px;
       line-height: 17px;
@@ -95,7 +95,7 @@ const StoryStyles = [
     }
 
     api-docs::part(md-p) {
-      font-family: var(--titanium-styles-p-font-family, Roboto, Noto, sans-serif);
+      font-family: var(--titanium-styles-p-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
       font-size: 14px;

@@ -3,7 +3,7 @@ import { css } from 'lit';
 export const p = css`
   [paragraph],
   p {
-    font-family: var(--titanium-styles-p-font-family, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-p-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
     font-size: 14px;

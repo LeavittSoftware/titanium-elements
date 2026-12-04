@@ -2,7 +2,7 @@ import { css } from 'lit';
 export const heroStyles = css`
   [heading1],
   h1 {
-    font-family: var(--titanium-styles-h1-font-family, Metropolis, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-h1-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
     -webkit-font-smoothing: antialiased;
     font-size: 32px;
     line-height: 34px;
@@ -15,7 +15,7 @@ export const heroStyles = css`
 
   [heading2],
   h2 {
-    font-family: var(--titanium-styles-h2-font-family, Metropolis, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-h2-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
     -webkit-font-smoothing: antialiased;
     font-size: 24px;
     line-height: 28px;
@@ -28,7 +28,7 @@ export const heroStyles = css`
 
   [heading3],
   h3 {
-    font-family: var(--titanium-styles-h3-font-family, Metropolis, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-h3-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
     -webkit-font-smoothing: antialiased;
     font-size: 20px;
     line-height: 24px;
@@ -41,7 +41,7 @@ export const heroStyles = css`
 
   [heading4],
   h4 {
-    font-family: var(--titanium-styles-h4-font-family, Metropolis, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-h4-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
     -webkit-font-smoothing: antialiased;
     font-size: 16px;
     line-height: 20px;

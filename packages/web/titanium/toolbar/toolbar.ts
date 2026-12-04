@@ -30,7 +30,7 @@ export class TitaniumToolbar extends LitElement {
       left: 0;
       right: 0;
 
-      font-family: Roboto, sans-serif;
+      font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
 

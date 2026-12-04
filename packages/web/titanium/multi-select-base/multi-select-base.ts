@@ -839,7 +839,7 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         /* md-menu sets user-select: none on its surface. */
         user-select: text;
 
-        font-family: var(--titanium-styles-p-font-family, Roboto, Noto, sans-serif);
+        font-family: var(--titanium-styles-p-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
         font-size: 14px;
         line-height: 20px;
         color: var(--md-sys-color-on-surface);
@@ -885,7 +885,7 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
 
       div[summary],
       div[empty] {
-        font-family: var(--titanium-styles-p-font-family, Roboto, Noto, sans-serif);
+        font-family: var(--titanium-styles-p-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
         font-size: 13px;
         line-height: 18px;
         padding: 12px 16px;

@@ -126,7 +126,7 @@ export const myAppStyles = css`
 
     md-list-item {
       border-radius: 24px;
-      --md-list-item-label-text-font: Metropolis;
+      --md-list-item-label-text-font: var(--leavitt-brand-font-family);
       --md-list-item-label-text-size: 13px;
       --md-list-item-label-text-weight: 500;
       --md-list-item-one-line-container-height: 44px;
@@ -179,7 +179,7 @@ export const myAppStyles = css`
     }
 
     h4[menu-category] {
-      font-family: Metropolis;
+      font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       font-size: 14px;
       font-weight: 400;
       padding: 12px 16px 0px 24px;

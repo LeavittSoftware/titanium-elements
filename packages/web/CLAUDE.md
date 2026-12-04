@@ -29,6 +29,9 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 
 - `theme.css` and `theme-custom.css`: the `<link>` tags in `index.html`, and their entries in the build's static-asset copy list (rollup / vite config)
 - `--app-` anywhere in CSS, `css` template literals, and `index.html`
+- `Metropolis`, `zurchlc` and `Roboto`: `@font-face` rules and font `<link>` tags in `index.html`, and `font-family` values in site CSS
+- `'Manrope Heading'` and other `@font-face` aliases that point an old family name at Manrope
+- `--titanium-styles-h1-font-family` … `-h5-`, `-p-`, `-a-font-family`, `--titanium-data-table-font-family`, `--titanium-page-control-font-family`, `--leavitt-file-explorer-font-family` set to Manrope
 
 **Adopt when upgrading to this version:**
 
@@ -40,6 +43,8 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
   ```
 
   Delete the site's `theme.css` (the Material color scheme now comes from the package) and every token in `theme-custom.css` that the package theme defines. Keep a site stylesheet, linked after the theme, only for tokens the site sets differently. See **Theme** below.
+
+- **Drop the old fonts.** Every package component now uses Manrope through `--leavitt-brand-font-family` (body) and `--leavitt-brand-heading-font-family` (headings), each falling back to `'Manrope', sans-serif`. Remove the Metropolis, zurchlc and Roboto `@font-face` rules and links, any `@font-face` alias that maps those names (or `'Manrope Heading'`) to Manrope, and the `--titanium-styles-*-font-family` / data-table / page-control / file-explorer font tokens that only set Manrope. Those tokens still work as overrides.
 
 **Renamed / API changes:**
 
@@ -53,6 +58,12 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 | `--app-accent-color-green`, `--app-accent-color-teal` | `--leavitt-accent-color-green`, `--leavitt-accent-color-teal` (new teal values)                                    |
 
 Components that read the renamed tokens: `titanium-data-table-core` (`[indicator][green]` pills), `niceBadgeStyles` (green badge), `profile-picture` (ring), `leavitt-service-worker-notifier` (background).
+
+**Behavior / styling:**
+
+- `h1`–`h5` (`titanium/styles`) are bold (weight 700; they were 300 for `h1` and 400 for the rest). Page headers in `leavitt-app-navigation-header` and every component that uses these styles change with them. A site that wants a lighter heading sets `font-weight` after the shared style.
+- No package component names Metropolis, zurchlc or Roboto any more, including the toolbar, drawer, snackbars, single and multi selects, data table, page control, profile menu, error page, service worker notifier, file explorer and nice badge.
+- `leavitt-error-page`: the heading had an invalid `font-family` (`var(Metropolis, …)`), so it fell back to the inherited font. It now uses the heading family.
 
 ### Unreleased
 
@@ -407,6 +418,8 @@ static styles = [h2, h5, p, css`...`];
 ```
 
 Exports: `h1`–`h5` (aliases `heading1`–`heading5`), `p`/`paragraph`, `a`/`link`, `dataRow`, `ellipsis`, `niceBadgeStyles` (from `titanium/styles/nice-badge`).
+
+Headings use `--titanium-styles-h<n>-font-family`, falling back to `--leavitt-brand-heading-font-family` (Manrope), at weight 700. `p` and `a` use `--titanium-styles-p-` / `-a-font-family`, falling back to `--leavitt-brand-font-family`.
 
 ### Status pills in data tables
 

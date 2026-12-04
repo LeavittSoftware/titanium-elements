@@ -4,9 +4,9 @@ export const h5 = css`
   [heading5],
   h5 {
     letter-spacing: 0.07272727em;
-    font-family: var(--titanium-styles-h5-font-family, Metropolis, Roboto, Noto, sans-serif);
+    font-family: var(--titanium-styles-h5-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
     font-size: 12px;
-    font-weight: 400;
+    font-weight: 700;
     line-height: 16px;
     letter-spacing: 0.1px;
     hyphens: auto;
