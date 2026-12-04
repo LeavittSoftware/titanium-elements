@@ -289,6 +289,8 @@ export class TitaniumDrawer extends LitElement {
     main {
       grid-area: content;
       display: grid;
+      /* Same as the dialog: wrapper elements (e.g. a section per menu category) can't widen the drawer either. */
+      grid-template-columns: minmax(0, 1fr);
       align-content: start;
       scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
       scrollbar-width: thin;
