@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [12.0.0-beta.0](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.5...%40leavittsoftware%2Fweb%4012.0.0-beta.0) (2026-12-04)
+
+* feat(data-table)!: bold column headers and square-cornered status pills ([458ad50](https://github.com/LeavittSoftware/titanium-elements/commit/458ad50fce1149bd09c868cfffb79912de4773e6))
+* feat(type)!: use Manrope across the package and bold headings ([a0c7d76](https://github.com/LeavittSoftware/titanium-elements/commit/a0c7d768739231d2ff84a7f2537812a9c6aae677))
+* feat(theme)!: ship the Leavitt theme in the package and rename --app-* tokens to --leavitt-* ([797fe43](https://github.com/LeavittSoftware/titanium-elements/commit/797fe43d05e6e6998ec896b17578e2d905d89028))
+
+### BREAKING CHANGES
+
+* data table headers are bold and status pills have 6px
+  corners. Sites drop header-weight subclasses of titanium-data-table-core and
+  corner-only supplementalItemStyles.
+* headings are bold, and the package no longer uses
+  Metropolis, zurchlc or Roboto. Sites remove those font faces and links, and any
+  [@font-face](https://github.com/font-face) aliases that map them to Manrope.
+* sites must link leavitt/theme/theme.css and rename every
+  --app-<name> custom property to --leavitt-<name> (orange is now ochre, indigo is
+  violet, green-light is green). See the 12.0.0 entry in packages/web/CLAUDE.md.
+
+
 ## [11.9.5](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.4...%40leavittsoftware%2Fweb%4011.9.5) (2026-12-04)
 
 ### Bug Fixes
