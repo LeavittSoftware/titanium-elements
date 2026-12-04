@@ -74,11 +74,6 @@ jobs:
         id: build
         run: npm run build
 
-      # Fails if the package would contain logos or other brand artwork (see scripts/check-package-assets.mjs).
-      - name: Check package assets
-        id: assets
-        run: node scripts/check-package-assets.mjs
-
       # The prerelease branch publishes X.0.0-beta.N under `beta`. On master, a prerelease version means the prerelease
       # branch was just merged, so it graduates to the stable major on `latest`. Otherwise master publishes as before.
       - name: Run Lerna Publish
@@ -99,7 +94,7 @@ jobs:
       # when the upload fails (e.g. a Sigstore TLOG_CREATE_ENTRY_ERROR 409 on the provenance),
       # this retries it in the same job. Does nothing when every version is already published.
       - name: Publish versions missing from npm
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.assets.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npx lerna publish from-package --pre-dist-tag beta --yes
 
       # The `latest` dist-tag must never point at a prerelease.

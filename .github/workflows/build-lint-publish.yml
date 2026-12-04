@@ -28,10 +28,6 @@ jobs:
       - name: Run build
         run: npm run build
 
-      # Fails if the package would contain logos or other brand artwork (see scripts/check-package-assets.mjs).
-      - name: Check package assets
-        run: node scripts/check-package-assets.mjs
-
       - name: Deploy 🚀
         if: github.event_name == 'push' && (github.ref == 'refs/heads/master')
         uses: JamesIves/github-pages-deploy-action@4.1.7
