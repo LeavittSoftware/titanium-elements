@@ -375,7 +375,8 @@ export class TitaniumDataTableCoreDemo extends LitElement {
     dialogStyles,
     css`
       /* A list page as a site renders it inside leavitt-app-main-content-container: the header with its title, page
-         actions and action bar, the table filling the middle, and the page control in the footer. */
+         actions and action bar, the table filling the middle, and the page control in the footer. It's the white content
+         card (--leavitt-content-background-color) on the demo card's gray, the way a site's page sits on its shell. */
       list-page {
         display: grid;
         grid:
@@ -383,12 +384,10 @@ export class TitaniumDataTableCoreDemo extends LitElement {
           'table' minmax(0, 1fr)
           'footer';
         height: 620px;
-        margin: 24px 0 36px;
         overflow: hidden;
         /* Its header's z-index stays inside the card, under the page's sticky header. */
         isolation: isolate;
         background-color: var(--leavitt-content-background-color);
-        border: 1px solid var(--leavitt-card-outline);
         border-radius: var(--leavitt-control-shape);
 
         titanium-data-table-core {
@@ -442,101 +441,105 @@ export class TitaniumDataTableCoreDemo extends LitElement {
           <leavitt-app-width-limiter max-width="1000px">
             <story-header name="Titanium data table core" className="TitaniumDataTableCore"></story-header>
 
-            <list-page>
-              <leavitt-app-navigation-header level1Text="Teslas">
-                <md-outlined-icon-button
-                  slot="trailing"
-                  title="Filter"
-                  aria-label="Filter teslas"
-                  ?disabled=${!!this.selected.length}
-                  @click=${() => {
-                    this.appearanceSelect.value = this.appearanceFilter ?? '';
-                    this.filterDialog.show();
-                  }}
-                >
-                  <md-icon>filter_list</md-icon>
-                </md-outlined-icon-button>
-                <md-outlined-icon-button slot="trailing" title="Refresh" aria-label="Refresh teslas" @click=${() => this.#reload()}>
-                  <md-icon>refresh</md-icon>
-                </md-outlined-icon-button>
-
-                <titanium-data-table-action-bar slot="footer" .selected=${this.selected}>
-                  <md-filled-tonal-button slot="add-button" @click=${() => this.#notify('Add tesla would open the add page')}>
-                    <md-icon slot="icon">add</md-icon>
-                    <span>Add tesla</span>
-                  </md-filled-tonal-button>
-
-                  <md-filled-button
-                    slot="selected-actions"
-                    @click=${() => this.#notify(`Delete would remove ${this.selected.length} tesla${this.selected.length === 1 ? '' : 's'}; this demo changes nothing`)}
+            <div>
+              <h1>List page</h1>
+              <p>A site's list page: the header with Filter and Refresh, the action bar, the table and the page control.</p>
+              <list-page>
+                <leavitt-app-navigation-header level1Text="Teslas">
+                  <md-outlined-icon-button
+                    slot="trailing"
+                    title="Filter"
+                    aria-label="Filter teslas"
+                    ?disabled=${!!this.selected.length}
+                    @click=${() => {
+                      this.appearanceSelect.value = this.appearanceFilter ?? '';
+                      this.filterDialog.show();
+                    }}
                   >
-                    <md-icon slot="icon">delete</md-icon>
-                    <span>Delete (${this.selected.length})</span>
-                  </md-filled-button>
+                    <md-icon>filter_list</md-icon>
+                  </md-outlined-icon-button>
+                  <md-outlined-icon-button slot="trailing" title="Refresh" aria-label="Refresh teslas" @click=${() => this.#reload()}>
+                    <md-icon>refresh</md-icon>
+                  </md-outlined-icon-button>
 
-                  ${
-                    this.appearanceFilter
-                      ? html`<md-input-chip
-                          slot="filters"
-                          remove-only
-                          label="${this.appearanceFilter ?? ''} appearance"
-                          @remove=${(e: Event) => {
-                            e.preventDefault();
-                            this.appearanceFilter = null;
-                            this.page = 0;
-                          }}
-                        >
-                          <md-icon slot="icon">style</md-icon>
-                        </md-input-chip>`
-                      : nothing
-                  }
-                </titanium-data-table-action-bar>
-              </leavitt-app-navigation-header>
-              <titanium-data-table-core
-                selection-mode="multi"
-                local-storage-key="test-dtc-pref-tesla-demo"
-                sticky-header
-                .supplementalItemStyles=${css`
-                  img {
-                    border-radius: var(--leavitt-control-shape);
-                  }
-                `}
-                @selected-changed=${(e: DOMEvent<TitaniumDataTableCore<ItemType>>) => (this.selected = [...e.target.selected])}
-                @sort-changed=${async (e: DOMEvent<TitaniumDataTableCore<ItemType>>) => {
-                  this.sort = e.target.sort;
-                  const _delay = delay(300);
-                  this.tableCore.trackLoadingPromise(_delay);
-                  await _delay;
-                  this.items = this.sortItems(this.items, this.sort);
+                  <titanium-data-table-action-bar slot="footer" .selected=${this.selected}>
+                    <md-filled-tonal-button slot="add-button" @click=${() => this.#notify('Add tesla would open the add page')}>
+                      <md-icon slot="icon">add</md-icon>
+                      <span>Add tesla</span>
+                    </md-filled-tonal-button>
 
-                  this.requestUpdate('items');
-                }}
-                @reorder-save-request=${async (e: CustomEvent<{ resolve: () => void; reject: (reason: any) => void; items: Array<ItemType> }>) => {
-                  console.log('reorder-save-request..simulating API delay', e.detail.items);
-                  await delay(1300);
-                  e.detail.resolve();
-                }}
-                .items=${this.pageItems}
-                .tableMetaData=${this.tableMetaData as never}
-                .selected=${this.selected}
-              >
-              </titanium-data-table-core>
-              <leavitt-app-navigation-footer max-width="initial" .scrollableParent=${this.tableCore}>
-                <titanium-page-control
-                  slot="leading"
-                  .count=${this.filteredItems.length}
-                  .page=${this.page}
-                  .pageSizes=${[5, 10, 20]}
-                  default-page-size="5"
-                  local-storage-key="test-dtc-take-tesla-demo"
-                  @action=${(e: DOMEvent<TitaniumPageControl>) => {
-                    this.page = e.target.page;
-                    this.take = e.target.take;
-                    this.#reload();
+                    <md-filled-button
+                      slot="selected-actions"
+                      @click=${() => this.#notify(`Delete would remove ${this.selected.length} tesla${this.selected.length === 1 ? '' : 's'}; this demo changes nothing`)}
+                    >
+                      <md-icon slot="icon">delete</md-icon>
+                      <span>Delete (${this.selected.length})</span>
+                    </md-filled-button>
+
+                    ${
+                      this.appearanceFilter
+                        ? html`<md-input-chip
+                            slot="filters"
+                            remove-only
+                            label="${this.appearanceFilter ?? ''} appearance"
+                            @remove=${(e: Event) => {
+                              e.preventDefault();
+                              this.appearanceFilter = null;
+                              this.page = 0;
+                            }}
+                          >
+                            <md-icon slot="icon">style</md-icon>
+                          </md-input-chip>`
+                        : nothing
+                    }
+                  </titanium-data-table-action-bar>
+                </leavitt-app-navigation-header>
+                <titanium-data-table-core
+                  selection-mode="multi"
+                  local-storage-key="test-dtc-pref-tesla-demo"
+                  sticky-header
+                  .supplementalItemStyles=${css`
+                    img {
+                      border-radius: var(--leavitt-control-shape);
+                    }
+                  `}
+                  @selected-changed=${(e: DOMEvent<TitaniumDataTableCore<ItemType>>) => (this.selected = [...e.target.selected])}
+                  @sort-changed=${async (e: DOMEvent<TitaniumDataTableCore<ItemType>>) => {
+                    this.sort = e.target.sort;
+                    const _delay = delay(300);
+                    this.tableCore.trackLoadingPromise(_delay);
+                    await _delay;
+                    this.items = this.sortItems(this.items, this.sort);
+
+                    this.requestUpdate('items');
                   }}
-                ></titanium-page-control>
-              </leavitt-app-navigation-footer>
-            </list-page>
+                  @reorder-save-request=${async (e: CustomEvent<{ resolve: () => void; reject: (reason: any) => void; items: Array<ItemType> }>) => {
+                    console.log('reorder-save-request..simulating API delay', e.detail.items);
+                    await delay(1300);
+                    e.detail.resolve();
+                  }}
+                  .items=${this.pageItems}
+                  .tableMetaData=${this.tableMetaData as never}
+                  .selected=${this.selected}
+                >
+                </titanium-data-table-core>
+                <leavitt-app-navigation-footer max-width="initial" .scrollableParent=${this.tableCore}>
+                  <titanium-page-control
+                    slot="leading"
+                    .count=${this.filteredItems.length}
+                    .page=${this.page}
+                    .pageSizes=${[5, 10, 20]}
+                    default-page-size="5"
+                    local-storage-key="test-dtc-take-tesla-demo"
+                    @action=${(e: DOMEvent<TitaniumPageControl>) => {
+                      this.page = e.target.page;
+                      this.take = e.target.take;
+                      this.#reload();
+                    }}
+                  ></titanium-page-control>
+                </leavitt-app-navigation-footer>
+              </list-page>
+            </div>
 
             <api-docs src="./custom-elements.json" selected="titanium-data-table-core"></api-docs>
           </leavitt-app-width-limiter>

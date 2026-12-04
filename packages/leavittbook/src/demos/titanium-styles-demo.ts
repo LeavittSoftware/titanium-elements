@@ -196,7 +196,7 @@ export class TitaniumStylesDemo extends LitElement {
 
       data-rows {
         display: grid;
-        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--leavitt-content-background-color);
         border-radius: 12px;
       }
 
@@ -207,7 +207,6 @@ export class TitaniumStylesDemo extends LitElement {
         align-items: center;
         gap: 24px;
         padding: 20px 24px;
-        border: 1px solid var(--leavitt-callout-outline);
         border-radius: 12px;
         background: var(--leavitt-callout-container);
         color: var(--md-sys-color-on-surface);
@@ -466,7 +465,7 @@ export class TitaniumStylesDemo extends LitElement {
         justify-items: center;
         gap: 8px;
         padding: 32px 16px;
-        border: 1px dashed var(--md-sys-color-outline-variant);
+        background: var(--leavitt-content-background-color);
         border-radius: 12px;
         text-align: center;
 
@@ -575,8 +574,8 @@ export class TitaniumStylesDemo extends LitElement {
             <div>
               <h1>Callout</h1>
               <p>
-                For an announcement or a deadline: a pale ochre card (<code>--leavitt-callout-container</code>, <code>--leavitt-callout-outline</code>) with a
-                short heading, one line of detail and a single action.
+                For an announcement or a deadline: a pale ochre card (<code>--leavitt-callout-container</code>, no outline) with a short heading, one line of
+                detail and a single action.
               </p>
               <app-callout>
                 <callout-text>

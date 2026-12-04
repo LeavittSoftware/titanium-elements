@@ -90,7 +90,6 @@ export class TitaniumDrawerDemo extends LitElement {
         content-card {
           display: block;
           background: var(--leavitt-content-background-color);
-          border: 1px solid var(--leavitt-card-outline);
           border-radius: var(--leavitt-control-shape);
           padding: 16px;
         }

@@ -90,7 +90,7 @@ After each route change, `my-app` sets `showSearch` from the active page’s `se
 - Pair `background` / accent tokens with matching `on-*` foreground tokens
 - Use `labelStyles` for checkbox/radio/switch labels when present
 - Minimum 13px font-size in component-local CSS
-- Each top-level `<div>` in a demo's `leavitt-app-width-limiter` is a section: an outlined card on the content surface (`story-styles.ts`) with an `h1` title (20px there) and a muted `p`. Filled fields are gray, so keep them on these white cards, not on a gray box
+- Each top-level `<div>` in a demo's `leavitt-app-width-limiter` is a section: a card filled with `--leavitt-card-color` (no outline, `story-styles.ts`) with an `h1` title (20px there) and a muted `p`. Fields in a section use `--leavitt-card-field-container-color` (set on the section). A block inside a section that needs to stand apart, such as a list page or the file explorer's page, is white (`--leavitt-content-background-color`), never outlined. Outlines are only for outlined buttons and app tiles
 - `@property()` / `@state()` use `accessor` (Lit 3)
 - `promiseTracking` + `PendingStateEvent` for async work; `ShowSnackbarEvent` for errors
 
