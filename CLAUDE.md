@@ -45,7 +45,7 @@ npm run cem            # regenerate custom-elements-manifest
 npm run lerna:publish  # build + conventional publish to npm (CI runs it on master)
 ```
 
-Publishing happens in CI (`.github/workflows/publish.yml`): master publishes stable versions under the `latest` dist-tag. A next-major prerelease branch, when one exists, publishes `X.0.0-beta.N` under the `beta` dist-tag (`lerna:publish-beta`), and merging it into master graduates it to `X.0.0` (`lerna:publish-graduate`). Never publish by hand.
+Publishing happens in CI (`.github/workflows/publish.yml`): master publishes stable versions under the `latest` dist-tag. A next-major prerelease branch, when one exists, publishes nothing until a maintainer runs _Publish_ on it from the Actions tab with `bump = premajor` (giving `X.0.0-beta.0`); after that each push publishes the next `X.0.0-beta.N` under the `beta` dist-tag (`lerna:publish-beta`), and merging it into master graduates it to `X.0.0` (`lerna:publish-graduate`). Never publish by hand.
 
 Run `npm run lint` after edits and fix issues in changed files before committing.
 
