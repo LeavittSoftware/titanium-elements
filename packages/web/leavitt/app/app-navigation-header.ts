@@ -1,5 +1,5 @@
 import { LitElement, PropertyValues, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 
 import { ellipsis } from '../../titanium/styles/ellipsis';
 import { consume } from '@lit/context';
@@ -12,11 +12,15 @@ export class LeavittAppNavigationHeader extends LitElement {
   @property({ type: Object, attribute: 'scrollable-parent' }) accessor scrollableParent: Element | null = null;
 
   /**
-   * The site's name, shown as the first crumb on every page. Comes from `siteNameContext` when the app shell provides it.
+   * The site's name, shown as the first crumb on every page. Set it only to override the name the app shell provides
+   * through `siteNameContext`.
    */
+  @property({ type: String, attribute: 'site-name' }) accessor siteName: string | null = null;
+
+  /** The site's name from `siteNameContext`; `siteName` wins when it's set. */
   @consume({ context: siteNameContext, subscribe: true })
-  @property({ type: String, attribute: 'site-name' })
-  siteName: string | null = null;
+  @state()
+  private contextSiteName: string | null = null;
 
   @property({ type: String }) accessor level1Text: string | null = null;
   @property({ type: String }) accessor level1Href: string | null = null;
@@ -129,6 +133,15 @@ export class LeavittAppNavigationHeader extends LitElement {
             color: var(--md-sys-color-on-surface);
           }
 
+          /* The current page is the page's heading; it looks like the rest of the trail. */
+          h1 {
+            display: inline;
+            margin: 0;
+            font: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+          }
+
           a {
             color: inherit;
             text-decoration: none;
@@ -210,32 +223,32 @@ export class LeavittAppNavigationHeader extends LitElement {
     const fallbackScrollableParent = await findScrollableParent(this);
     this.#scrollableParent = this.scrollableParent || fallbackScrollableParent;
     if (this.#scrollableParent) {
-      this.#scrollableParent.addEventListener('scroll', this.#onScroll.bind(this), false);
+      this.#scrollableParent.addEventListener('scroll', this.#onScroll, false);
     }
   }
 
   async disconnectedCallback() {
     if (this.#scrollableParent) {
-      this.#scrollableParent.removeEventListener('scroll', this.#onScroll.bind(this), false);
+      this.#scrollableParent.removeEventListener('scroll', this.#onScroll, false);
     }
     super.disconnectedCallback();
   }
 
   async updated(changedProps: PropertyValues<this>) {
     if (changedProps.has('scrollableParent')) {
-      this.#scrollableParent?.removeEventListener('scroll', this.#onScroll.bind(this), false);
+      this.#scrollableParent?.removeEventListener('scroll', this.#onScroll, false);
 
       const fallbackScrollableParent = await findScrollableParent(this);
       this.#scrollableParent = this.scrollableParent || fallbackScrollableParent;
       if (this.#scrollableParent) {
-        this.#scrollableParent.addEventListener('scroll', this.#onScroll.bind(this), false);
+        this.#scrollableParent.addEventListener('scroll', this.#onScroll, false);
       }
     }
   }
 
   #getCrumbs() {
     return [
-      { text: this.siteName, href: null, site: true },
+      { text: this.#siteName, href: null, site: true },
       { text: this.level1Text, href: this.level1Href, site: false },
       { text: this.level2Text, href: this.level2Href, site: false },
       { text: this.level3Text, href: this.level3Href, site: false },
@@ -244,21 +257,31 @@ export class LeavittAppNavigationHeader extends LitElement {
     ].filter((crumb): crumb is { text: string; href: string | null; site: boolean } => !!crumb.text);
   }
 
-  #onScroll() {
-    this.isScrolled = (this.#scrollableParent?.scrollTop || 0) > 0;
+  get #siteName() {
+    return this.siteName ?? this.contextSiteName;
   }
+
+  #onScroll = () => {
+    this.isScrolled = (this.#scrollableParent?.scrollTop || 0) > 0;
+  };
 
   render() {
     const crumbs = this.#getCrumbs();
     return html`
       <main part="main">
         <nav aria-label="Breadcrumb">
-          <ol ?has-site=${!!this.siteName}>
+          <ol ?has-site=${!!this.#siteName}>
             ${crumbs.map((crumb, index) => {
               const isCurrent = index === crumbs.length - 1;
               return html`${index > 0 ? html`<li separator aria-hidden="true">/</li>` : nothing}
                 <li ellipsis title=${crumb.text} ?site=${crumb.site} ?current=${isCurrent} aria-current=${isCurrent ? 'page' : 'false'}>
-                  ${crumb.href ? html`<a href=${crumb.href}>${crumb.text}</a>` : crumb.text}
+                  ${
+                    isCurrent
+                      ? html`<h1>${crumb.href ? html`<a href=${crumb.href}>${crumb.text}</a>` : crumb.text}</h1>`
+                      : crumb.href
+                        ? html`<a href=${crumb.href}>${crumb.text}</a>`
+                        : crumb.text
+                  }
                 </li>`;
             })}
           </ol>

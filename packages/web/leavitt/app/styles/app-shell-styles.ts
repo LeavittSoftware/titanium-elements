@@ -13,6 +13,9 @@ import { css } from 'lit';
  * `MainMenuController` (`leavitt/app/main-menu-controller`) sets. Add the site's own menu content rules after it.
  *
  * Defines `--leavitt-toolbar-height` (64px), `--leavitt-search-max-width` (480px) and `--leavitt-menu-easing` on the host.
+ *
+ * Mark the theme toggle in the toolbar's page-actions with `themePref`: on phones it hides there (the drawer's header has
+ * its own). With `prefers-reduced-motion: reduce` the menu changes without animating.
  */
 export const appShellStyles = css`
   :host {
@@ -131,8 +134,6 @@ export const appShellStyles = css`
   }
 
   :host([main-menu-position='drawer']) {
-    --leavitt-toolbar-height: 64px;
-
     grid:
       'toolbar toolbar' var(--leavitt-toolbar-height)
       'menu content' auto / 0 1fr;
@@ -165,9 +166,10 @@ export const appShellStyles = css`
     margin-left: 0;
   }
 
-  /* On phones the theme toggle (an md-outlined-icon-button in page-actions) moves into the drawer's header and the profile
-     picture stays in the toolbar. Set no-access on the host when the drawer can't open, and the toolbar keeps the toggle. */
-  :host([main-menu-position='drawer']:not([no-access])) titanium-toolbar page-actions md-outlined-icon-button {
+  /* On phones the theme toggle (marked themePref in page-actions) moves into the drawer's header and the profile picture
+     and any other page action stay in the toolbar. Set no-access on the host when the drawer can't open, and the toolbar
+     keeps the toggle. */
+  :host([main-menu-position='drawer']:not([no-access])) titanium-toolbar page-actions [themepref] {
     display: none;
   }
 
@@ -304,14 +306,15 @@ export const appShellStyles = css`
     }
   }
 
-  /* Paper is white and the theme prints light, so print the light theme's mark. */
+  /* Paper is white and the theme prints light, so print the light theme's mark (!important beats the [hidden] rule that
+     hides it on screen in dark). */
   @media print {
     a[home-link] img[light] {
-      display: block;
+      display: block !important;
     }
 
     a[home-link] img[dark] {
-      display: none;
+      display: none !important;
     }
   }
 
@@ -619,5 +622,17 @@ export const appShellStyles = css`
 
   [hidden] {
     display: none !important;
+  }
+
+  /* Reduced motion: the menu, drawer, sub-page groups and toolbar change at once instead of animating. */
+  @media (prefers-reduced-motion: reduce) {
+    :host,
+    titanium-toolbar a[home-link],
+    titanium-toolbar titanium-filled-search-input,
+    titanium-drawer[main-menu],
+    titanium-drawer[main-menu] * {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 `;

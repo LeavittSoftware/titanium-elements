@@ -23,8 +23,11 @@ export interface MainMenuControllerOptions {
  *   as the user last chose (saved in localStorage).
  * - Reflects `main-menu-position` (`full` | `slim` | `drawer`) on the host.
  * - Reflects `menu-animating` on the host only while the menu changes between full and slim (the hamburger, or a resize
- *   across 920px), and removes it when the host's `grid-template-columns` transition ends. Switching to or from the phone
- *   drawer happens in one frame: animating it slid the content while the toolbar and drawer had already switched.
+ *   across 920px), and removes it when the host's `grid-template-columns` transition ends, or after 400ms if no transition
+ *   runs (a hidden shell, `no-main-menu`). Switching to or from the phone drawer happens in one frame: animating it slid
+ *   the content while the toolbar and drawer had already switched. With `prefers-reduced-motion: reduce` it never sets it.
+ * - Between 600px and 920px the menu is slim because of the width; the hamburger opens it full for the moment without
+ *   saving that, and the next resize puts it back.
  *
  * Pair with `appShellStyles` (`leavitt/app/styles/app-shell-styles`), which keys its layout off both attributes.
  *
@@ -43,6 +46,8 @@ export class MainMenuController implements ReactiveController {
   #sized = false;
   #position: MainMenuPosition = 'full';
   #animating = false;
+  #width = 0;
+  #animationTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(host: ReactiveControllerHost & HTMLElement, options: MainMenuControllerOptions) {
     this.#host = host;
@@ -60,29 +65,52 @@ export class MainMenuController implements ReactiveController {
     return this.#animating;
   }
 
-  /** The user's saved choice of the slim menu on wide screens. */
+  /** The user's saved choice of the slim menu on wide screens. False when nothing (or something unreadable) is saved. */
   get prefersCollapsed(): boolean {
-    return JSON.parse(localStorage.getItem(this.#options.storageKey ?? 'prefers-collapsed-menu') || 'false');
+    try {
+      return localStorage.getItem(this.#storageKey) === 'true';
+    } catch {
+      // Storage can be unavailable (blocked cookies, a sandboxed frame).
+      return false;
+    }
   }
 
   set prefersCollapsed(value: boolean) {
-    localStorage.setItem(this.#options.storageKey ?? 'prefers-collapsed-menu', value.toString());
+    try {
+      localStorage.setItem(this.#storageKey, String(value));
+    } catch {
+      // Storage unavailable: the choice lasts until the page reloads.
+    }
   }
 
-  /** The hamburger: opens the flyover drawer on phones, otherwise switches between full and slim and saves the choice. */
+  /**
+   * The hamburger: opens the flyover drawer on phones, otherwise switches between full and slim. On wide screens the choice
+   * is saved; below `slimBelow` the menu is slim because of the width, so opening it full lasts until the next resize.
+   */
   toggle() {
     if (this.#position === 'drawer') {
       this.#options.drawer()?.open();
       return;
     }
-    this.#setAnimating(true);
-    this.#setPosition(this.#position === 'slim' ? 'full' : 'slim');
-    this.prefersCollapsed = this.#position === 'slim';
+    const next = this.#position === 'slim' ? 'full' : 'slim';
+    this.#startAnimating();
+    this.#setPosition(next);
+    const width = this.#sized ? this.#width : this.#host.getBoundingClientRect().width;
+    if (width >= this.#slimBelow) {
+      this.prefersCollapsed = next === 'slim';
+    }
+  }
+
+  get #storageKey() {
+    return this.#options.storageKey ?? 'prefers-collapsed-menu';
+  }
+
+  get #slimBelow() {
+    return this.#options.slimBelow ?? 920;
   }
 
   hostConnected() {
     this.#host.addEventListener('transitionend', this.#onTransitionDone);
-    this.#host.addEventListener('transitioncancel', this.#onTransitionDone);
     this.#resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         this.#onResize(entry.contentRect.width);
@@ -94,12 +122,13 @@ export class MainMenuController implements ReactiveController {
 
   hostDisconnected() {
     this.#host.removeEventListener('transitionend', this.#onTransitionDone);
-    this.#host.removeEventListener('transitioncancel', this.#onTransitionDone);
     this.#resizeObserver?.disconnect();
     this.#resizeObserver = null;
+    this.#setAnimating(false);
   }
 
   #onResize(width: number) {
+    this.#width = width;
     const drawer = this.#options.drawer();
     const previous = this.#position;
     let position: MainMenuPosition;
@@ -111,23 +140,38 @@ export class MainMenuController implements ReactiveController {
         drawer.mode = 'inline';
         drawer.open();
       }
-      position = width < (this.#options.slimBelow ?? 920) || this.prefersCollapsed ? 'slim' : 'full';
+      position = width < this.#slimBelow || this.prefersCollapsed ? 'slim' : 'full';
     }
     // The first size, on page load, is set without animating.
     if (this.#sized && position !== previous && position !== 'drawer' && previous !== 'drawer') {
-      this.#setAnimating(true);
+      this.#startAnimating();
     }
     this.#sized = true;
     this.#setPosition(position);
   }
 
+  // A transition a second click replaces fires transitioncancel, not transitionend; the new one's transitionend (or the
+  // fallback timer) ends the animation, so transitioncancel is ignored.
   #onTransitionDone = (event: Event) => {
     if (event.target === this.#host && (event as TransitionEvent).propertyName === 'grid-template-columns') {
       this.#setAnimating(false);
     }
   };
 
+  /** Sets menu-animating for one full/slim change, unless nothing will animate. */
+  #startAnimating() {
+    const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || this.#host.hasAttribute('no-main-menu')) {
+      return;
+    }
+    this.#setAnimating(true);
+    // The transition is 250ms; clear the attribute even if no transitionend arrives (a hidden shell, no column change).
+    this.#animationTimer = setTimeout(() => this.#setAnimating(false), 400);
+  }
+
   #setAnimating(value: boolean) {
+    clearTimeout(this.#animationTimer);
+    this.#animationTimer = undefined;
     this.#animating = value;
     this.#host.toggleAttribute('menu-animating', value);
   }
