@@ -42,8 +42,11 @@ npm run build          # tsc + tests + CEM + leavittbook rollup
 npm run lint           # prettier + eslint + lit-analyzer + tsc
 npm run lint-fix       # auto-fix formatting and lint issues
 npm run cem            # regenerate custom-elements-manifest
-npm run lerna:publish  # build + conventional publish to npm
+npm run lerna:publish  # build + conventional publish to npm (CI runs it on master)
+npm run check-assets   # fail if packages/web would contain brand artwork (CI runs it on every build)
 ```
+
+Publishing happens in CI (`.github/workflows/publish.yml`): master publishes stable versions under the `latest` dist-tag. A next-major prerelease branch, when one exists, publishes `X.0.0-beta.N` under the `beta` dist-tag (`lerna:publish-beta`), and merging it into master graduates it to `X.0.0` (`lerna:publish-graduate`). Never publish by hand.
 
 Run `npm run lint` after edits and fix issues in changed files before committing.
 
@@ -111,6 +114,7 @@ Update [`packages/web/CLAUDE.md`](packages/web/CLAUDE.md) in the **same PR** whe
 
 ## What NOT to Do
 
+- Don't add logos, brand marks or other brand artwork (`.svg` files, inline SVG markup, SVG data URIs, logo URLs). The repo and the npm package are public, and sites provide their own logos. `npm run check-assets` enforces this
 - Don't add barrel `index.ts` exports
 - Don't break semver without a conventional commit + `lerna publish`
 - Don't duplicate `@leavittsoftware/lg-core-typescript` entity types in components

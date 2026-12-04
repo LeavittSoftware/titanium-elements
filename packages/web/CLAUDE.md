@@ -17,6 +17,8 @@ Component and utility reference for agents consuming this package. Read this bef
 npm i @leavittsoftware/web
 ```
 
+**No brand artwork.** The package and its repo are public, so they never contain logos, brand marks or other brand artwork: no `.svg` files, inline SVG markup, SVG data URIs or new logo URLs. Sites provide their own logos. `scripts/check-package-assets.mjs` enforces this in CI and before every publish.
+
 ## Upgrade changelog (for agents)
 
 When bumping `@leavittsoftware/web` in a downstream project, read every entry **after** the version currently installed. Each entry lists grep targets, removals, and replacements — not full release history (that lives in-repo at `CHANGELOG.md`).
