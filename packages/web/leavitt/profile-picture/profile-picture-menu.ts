@@ -110,14 +110,20 @@ export class ProfilePictureMenu extends LitElement {
         }
       }
 
+      /* The open menu is a white card on the content surface, with the card outline and 12px corners. */
       md-menu {
-        --md-menu-container-shape: 28px;
-        --md-menu-container-color: var(--md-sys-color-surface-container);
+        --md-menu-container-shape: 12px;
+        --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
         --md-menu-top-space: 0;
         --md-menu-bottom-space: 0;
 
         scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
         scrollbar-width: thin;
+      }
+
+      md-menu::part(elevation) {
+        z-index: 3;
+        box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       md-menu main {
@@ -144,8 +150,8 @@ export class ProfilePictureMenu extends LitElement {
         gap: 16px;
         align-items: center;
         padding: 16px;
-        border-radius: 24px;
-        background: var(--md-sys-color-surface-container-high);
+        border-radius: var(--leavitt-control-shape, 8px);
+        background: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
         color: var(--md-sys-color-on-surface);
       }
 
@@ -157,7 +163,7 @@ export class ProfilePictureMenu extends LitElement {
       md-menu h1 {
         font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
         font-size: 18px;
-        font-weight: 500;
+        font-weight: 700;
         line-height: 22px;
         margin: 0;
       }
@@ -189,7 +195,7 @@ export class ProfilePictureMenu extends LitElement {
 
       md-menu nav[actions] md-filled-button {
         --md-filled-button-container-height: 48px;
-        --md-filled-button-container-color: var(--md-sys-color-surface-container-high);
+        --md-filled-button-container-color: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
         --md-filled-button-container-elevation: 0;
         --md-filled-button-hover-container-elevation: 0;
         --md-filled-button-focus-container-elevation: 0;

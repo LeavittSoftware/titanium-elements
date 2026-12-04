@@ -114,6 +114,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-error-page`: the panel is the content card's surface (white in light, `surface-container-lowest` in dark) instead of a gray `surface-container-highest` box in light mode; the page no longer sets an inline background. The stars' color now follows a theme change right away (it read the previous theme).
 - `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`: people's pictures are square, in the menu (40px, 8px corners) and in the field (24px, 6px corners; 8px when `large`), like chips and lists. The open `profile-picture-menu` keeps its round 64px picture.
 - `leavitt-file-explorer`: grid tiles (files and folders) have 12px corners (was 16px) with 11px image tops inside the 1px border, and the name fields in the file and folder dialogs have 8px top corners (was 16px).
+- `profile-picture-menu`: the open menu is a white card (`--leavitt-content-background-color`) with the card outline and 12px corners (was a 28px gray `surface-container` panel); the identity block and the Leavitt apps / Settings buttons use the field fill (`--leavitt-field-container-color`) with 8px corners (the identity block was 24px), and the name is bold.
 
 ### Unreleased
 
@@ -1575,9 +1576,9 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 - The toolbar avatar is a square with `--leavitt-control-shape` corners (state layer and focus ring too); the larger avatar in the open menu is round
 - Auto-syncs from `userManager.onIdentityUpdated`; opens auth if no `personId`
-- Layout: close button, identity card (avatar, name, company, email), a wrapping row of `md-filled-button` actions on a surface-container-high background — **Leavitt apps** and **Settings** (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
+- Layout: close button, identity card (avatar, name, company, email), a wrapping row of `md-filled-button` actions on the field fill (`--leavitt-field-container-color`) — **Leavitt apps** and **Settings** (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
 - **Refresh permissions** calls `userManager.refreshPermissions()` — use it after a user's roles change so the app picks them up without signing out. It depends on the app router not intercepting reloads (see `AuthZeroLgUserManager`)
-- Menu is 360px wide with a 28px container shape; colors come from `--md-sys-color-surface-container` / `-surface-container-high`
+- Menu is 360px wide: a white card (`--leavitt-content-background-color`) with the card outline and 12px corners; the identity card and action buttons use `--leavitt-field-container-color` with 8px corners
 - Small viewports: content shrinks to whatever width `md-menu` gives its surface (popover positioning resizes the surface to stay on screen), so it never scrolls horizontally. Responsive rules use a `profile-menu` container query (no viewport units or media queries): at 320px or narrower the padding tightens and the identity card compacts. The action row is a `repeat(auto-fit, minmax(140px, 1fr))` grid, so the buttons stack when two don't fit. Long names and emails truncate with an ellipsis
 
 ---
