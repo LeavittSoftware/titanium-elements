@@ -110,20 +110,16 @@ export class ProfilePictureMenu extends LitElement {
         }
       }
 
-      /* The open menu is a white card on the content surface, with the card outline and 12px corners. */
+      /* The open menu is the menu surface (a white card in light, a raised surface in dark) with Material's shadow and
+         12px corners; no outline. */
       md-menu {
         --md-menu-container-shape: 12px;
-        --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
+        --md-menu-container-color: var(--leavitt-menu-container-color, var(--md-sys-color-surface-container));
         --md-menu-top-space: 0;
         --md-menu-bottom-space: 0;
 
         scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
         scrollbar-width: thin;
-      }
-
-      md-menu::part(elevation) {
-        z-index: 3;
-        box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       md-menu main {

@@ -69,7 +69,7 @@ export const appShellStyles = css`
 
   /* An open section's header fades from the full mint of a selected item to its faded mint. */
   /* While the menu toggles between full and compact, the open section's parts move with it: the rail shrinks away and the
-     compact box's outline and faded mint header fade in, the nested icons grow back, and the parent's icon slides to the
+     compact box's faded mint fill and header fade in, the nested icons grow back, and the parent's icon slides to the
      row's center. */
   :host([menu-animating]) titanium-drawer[main-menu] {
     md-list-item[selected]:has(+ sub-menu-group[open]) {
@@ -90,7 +90,7 @@ export const appShellStyles = css`
         margin 250ms var(--leavitt-menu-easing),
         opacity 250ms var(--leavitt-menu-easing),
         background-size 250ms var(--leavitt-menu-easing),
-        box-shadow 250ms var(--leavitt-menu-easing),
+        background-color 250ms var(--leavitt-menu-easing),
         border-radius 250ms var(--leavitt-menu-easing),
         visibility 0s;
 
@@ -178,8 +178,8 @@ export const appShellStyles = css`
   :host([main-menu-position='slim']) titanium-drawer[main-menu] {
     --titanium-drawer-width: 80px;
 
-    /* No room for the tree rail here: the item's sub pages sit in an outlined box under a faded (40%) mint header, joined
-       with square corners where they meet, and show their icons. The rail shrinks away and the box's outline fades in
+    /* No room for the tree rail here: the item's sub pages sit in a faintly mint (16%) box under a faded (40%) mint header, joined
+       with square corners where they meet, and show their icons. The rail shrinks away and the box's fill fades in
        (see the menu-animating rules below). The pills are centered on the icon column: 8px in on both sides (11px + 8px
        + 12px leading space puts the icon at x = 31px). */
     md-list-item[selected]:has(+ sub-menu-group[open]) {
@@ -203,7 +203,7 @@ export const appShellStyles = css`
       padding: 4px 0;
       background-size: 1.5px 0;
       border-radius: 0 0 var(--leavitt-control-shape) var(--leavitt-control-shape);
-      box-shadow: inset 0 0 0 1px var(--leavitt-card-outline);
+      background-color: color-mix(in srgb, var(--md-sys-color-secondary-container) 16%, transparent);
 
       md-list-item[sub] {
         margin: 1px 8px;
@@ -392,7 +392,7 @@ export const appShellStyles = css`
 
     /* When an item's sub pages are showing, the item heads a tree: no fill, its label bold in the text color, so the mint
        marks only the current sub page. It fades from the full mint when the section opens. (The compact menu keeps a faded
-       mint header joined to an outlined box instead; see its rules above.) */
+       mint header joined to a faintly mint box instead; see its rules above.) */
     md-list-item[selected]:has(+ sub-menu-group[open]) {
       background-color: transparent;
       /* The tree rail starts here, 10px under the icon (the icon ends 24px down the 44px row), and carries on down the
@@ -451,8 +451,8 @@ export const appShellStyles = css`
       overflow: hidden;
       /* The rail stops 6px short of the group's bottom, at the last row's lower edge. */
       background: linear-gradient(var(--md-sys-color-outline-variant), var(--md-sys-color-outline-variant)) 27.25px 0 / 1.5px calc(100% - 6px) no-repeat;
-      /* Transparent here so the compact menu's outline can fade in. */
-      box-shadow: inset 0 0 0 1px transparent;
+      /* Transparent here so the compact menu's panel fill can fade in. */
+      background-color: transparent;
       color: var(--md-sys-color-on-surface);
       /* Opening and closing animate the height (see the interpolate-size rule) as well as the spacing and fade. */
       transition:

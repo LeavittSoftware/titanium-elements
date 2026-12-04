@@ -297,11 +297,9 @@ export class TitaniumSmartAttachmentInput extends LitElement {
         display: block;
       }
 
-      /* The drop zone: no fill, the card outline and 8px corners, so it reads as a target rather than another field. */
+      /* The drop zone is the filled field's surface (the theme's field fill, 8px corners); no outline. */
       titanium-chip-multi-select {
         position: relative;
-        --md-filled-field-container-color: transparent;
-        --md-filled-field-disabled-container-color: transparent;
       }
 
       /* Slotted into the field, so it covers the field's box and not the supporting text below it. */
@@ -312,7 +310,7 @@ export class TitaniumSmartAttachmentInput extends LitElement {
         right: 0;
         left: 0;
         bottom: 0;
-        border: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
+        border: 1px dashed transparent;
         border-radius: var(--leavitt-control-shape, 8px);
       }
 

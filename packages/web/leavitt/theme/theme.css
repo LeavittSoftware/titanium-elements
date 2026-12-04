@@ -337,7 +337,8 @@
   --leavitt-accent-color-violet-dark: #cfbdff;
   --leavitt-accent-color-on-violet-dark: #38197c;
 
-  /* Warm callout (announcements, deadlines): a pale ochre surface with a deeper ochre outline. Text on it uses on-surface. */
+  /* Warm callout (announcements, deadlines): a pale ochre surface. Text on it uses on-surface. The deeper ochre -outline is
+     kept for sites that already draw it; containers are set apart by their surface, not an outline. */
   --leavitt-callout-container-light: #fcefd4;
   --leavitt-callout-outline-light: #e7c472;
   --leavitt-callout-container-dark: #3a2d14;
@@ -380,7 +381,22 @@
   --leavitt-background-color: var(--md-sys-color-surface-container-low);
   --leavitt-content-background-color: var(--md-sys-color-surface-container-lowest);
 
-  /* Card outline: a cool gray in light, the theme's dark outline gray in dark. */
+  /* Containers are set apart by a surface, not an outline. A card, panel or other container placed on the content card
+     uses --leavitt-card-color: the shell's cool gray (surface-container-low) in light, a step above the near-black
+     content card (surface-container) in dark. Outlines are for buttons and app tiles. */
+  --leavitt-card-color-light: var(--md-sys-color-surface-container-low);
+  --leavitt-card-color-dark: var(--md-sys-color-surface-container);
+  --leavitt-card-color: var(--leavitt-card-color-light);
+  /* A field on such a card needs a step darker fill than the normal field (surface-container in light, which is too close
+     to the card's gray). The field tokens resolve on :root, so a card sets them itself:
+       --leavitt-field-container-color, --md-filled-text-field-container-color,
+       --md-filled-select-text-field-container-color and --md-filled-field-container-color
+     all to var(--leavitt-card-field-container-color). */
+  --leavitt-card-field-container-color-light: var(--md-sys-color-surface-container-highest);
+  --leavitt-card-field-container-color-dark: var(--md-sys-color-surface-container-highest);
+  --leavitt-card-field-container-color: var(--leavitt-card-field-container-color-light);
+
+  /* Card outline (outlined buttons, app tiles and row dividers): a cool gray in light, the dark outline gray in dark. */
   --leavitt-card-outline-light: #e0e6ec;
   --leavitt-card-outline-dark: #43474a;
   --leavitt-card-outline: var(--leavitt-card-outline-light);
@@ -532,6 +548,8 @@
 
     /* Surfaces */
     --leavitt-card-outline: var(--leavitt-card-outline-dark);
+    --leavitt-card-color: var(--leavitt-card-color-dark);
+    --leavitt-card-field-container-color: var(--leavitt-card-field-container-color-dark);
     --leavitt-dialog-background-color: var(--leavitt-dialog-background-color-dark);
     --leavitt-field-container-color: var(--leavitt-field-container-color-dark);
     --leavitt-menu-container-color: var(--leavitt-menu-container-color-dark);

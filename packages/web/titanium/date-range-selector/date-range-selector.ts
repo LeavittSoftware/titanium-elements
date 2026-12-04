@@ -140,12 +140,6 @@ export class TitaniumDateRangeSelector extends LitElement {
       --md-filled-field-disabled-active-indicator-height: 0;
     }
 
-    /* The outline sits on the elevation layer, above the action row. */
-    md-menu::part(elevation) {
-      z-index: 3;
-      box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
-    }
-
     /* The menu fits the room beside the field: the presets and dates scroll, the action row stays put. */
     main {
       display: flex;

@@ -57,6 +57,7 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - Site rules that set `--md-*-active-indicator-height: 0` on filled fields, or `--md-menu-container-*` / `--md-menu-item-*` tokens to get white 8px menus with 40px rows: now the theme's defaults
 - Overrides of the shared `a` color, and site link-color rules that worked around the navy links: links now read `--leavitt-link-color`
 - Code that reads the text of `titanium-confirmation-dialog`'s `[slot=headline]` (tests, page objects): Cancel is still an `md-text-button` beside the confirm button, but the headline also holds the close button, whose icon text is `close`. The same goes for the data table's sort and choose-columns dialogs and the email history filter dialog
+- `border: 1px solid var(--leavitt-card-outline)` (or `outline-variant`) and `box-shadow: inset 0 0 0 1px …` on site cards, panels and menus (`md-menu::part(elevation)`): give the container a surface (`--leavitt-card-color`, or the content color inside one) instead; outlines stay only on buttons and app tiles
 - Site dialogs that hand-build a header with a close button, header and footer dividers, or left-aligned secondary actions: use `dialogStyles`
 - Subclasses of `titanium-single-select-base` that open the menu with `showMdMenu(this.menu)`: call the new protected `openMenu()` so the menu picks its direction and height
 
@@ -112,18 +113,19 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `titanium-chip`: a slotted `profile-picture` in the `icon` slot runs edge to edge down the chip's left side (32px, square where it meets the label, the chip's 8px corners on the left).
 - `profile-picture` defaults to `shape="square"` (8px corners via `--profile-picture-shape`). The 64px picture in the open profile menu and the selects' pictures are square too (see below). `titanium-profile-picture-stack` shows square pictures with 10px outer corners and a matching `+n` tile.
 - `titanium-snackbar-stack`: snackbars are brand navy with white text and a bold mint (`secondary-container`) action in light mode, and light gray (`#e3e3e3`) with near-black text and a logo-blue action in dark, so they stand out from the page in both themes (Material's is an inverse surface with a lilac `inverse-primary` action). 8px corners and 500-weight text. HTTP-error snackbars get a 4px red left edge, and their detail line is monospace. New theme tokens: `--leavitt-snackbar-container-color`, `--leavitt-snackbar-text-color` and `--leavitt-snackbar-action-color`, each with `-light` / `-dark`.
-- `titanium-single-select-base` and every select built on it are compact by default (the 44px look `leavitt-person-group-select` had): 10px above and below a 24px line, 15px text and label, a 24px leading icon (20px `md-icon`), 12px side spacing. With a floating label the field is 56px. Menu rows are 40px (56px with a second line, was 72px), the selected row is mint (`secondary-container`) with navy text, and the menu is a white card (`--leavitt-content-background-color`) with the card outline and 8px corners (was 16px, gray). `large` is unchanged; `shaped` now opens this same menu (see the next item).
+- `titanium-single-select-base` and every select built on it are compact by default (the 44px look `leavitt-person-group-select` had): 10px above and below a 24px line, 15px text and label, a 24px leading icon (20px `md-icon`), 12px side spacing. With a floating label the field is 56px. Menu rows are 40px (56px with a second line, was 72px), the selected row is mint (`secondary-container`) with navy text, and the menu is a white card (`--leavitt-menu-container-color`; a raised surface in dark) with Material's shadow and 8px corners (was 16px, gray). `large` is unchanged; `shaped` now opens this same menu (see the next item).
 - `shaped` on `titanium-single-select-base` and every select built on it (company, person, person/company, person/group, icon picker, address inputs): the open menu is the standard white card in light mode and the normal dark surface in dark, with the compact rows, instead of an inverse-surface (always-dark in light mode) menu joined to the field. The field no longer changes when the menu opens: it keeps its own corners (8px, or 28px with `large`) instead of squaring its bottom corners and turning inverse-surface. The menu is at least as wide as the field and opens below it, or above it when there's more room there. `leavitt-company-select` marks in a shaped menu now follow the page theme (they were drawn for the opposite theme to suit the dark menu).
-- `titanium-multi-select-base` and `titanium-date-range-selector` popovers: the same white card with the card outline (`--leavitt-card-outline`) and 8px corners, and card-outline dividers. The date range's selected preset is mint with navy text (was a primary tint), and **Set** is a navy `md-filled-tonal-button`.
+- `titanium-multi-select-base` and `titanium-date-range-selector` popovers: the same menu surface with Material's shadow and 8px corners, and card-outline dividers inside. The date range's selected preset is mint with navy text (was a primary tint), and **Set** is a navy `md-filled-tonal-button`.
 - `provide-feedback-dialog` and `report-a-problem-dialog`: the textarea is a filled field with 8px corners and no underline (was a 4px outlined field), and **Submit** is a navy `md-filled-tonal-button`.
 - `titanium-filled-search-input`: 44px tall with 8px corners and the normal field fill (`--leavitt-field-container-color`) by default (was 48px, a 24px-corner pill on `surface-container-high`). `appShellStyles` only sets the toolbar box's fill to the content surface.
-- `titanium-smart-attachment-input`: the drop zone has no fill, a 1px card-outline border and 8px corners, turns dashed teal with a faint teal wash while files are dragged over it, and the add button is a 32px outlined button.
+- `titanium-smart-attachment-input`: the drop zone is the filled field's surface with 8px corners and no outline, turns dashed teal with a faint teal wash while files are dragged over it, and the add button is a 32px outlined button.
 - `titanium-page-control`: the rows-per-page select is 40px with the theme's field fill and 8px corners, the range text (`1-10 of 52`) is 13px bold and muted, and the arrow buttons' state layer is an 8px square.
 - `leavitt-error-page`: the panel is the content card's surface (white in light, `surface-container-lowest` in dark) instead of a gray `surface-container-highest` box in light mode; the page no longer sets an inline background. The stars' color now follows a theme change right away (it read the previous theme).
 - `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`: people's pictures are square, in the menu (40px, 8px corners) and in the field (32px with 6px corners, inset 6px in the 44px field and 12px from the name; also 32px, inset 10px, when `large`, which had a 48px picture that spilled out of the field), like chips and lists. The selected picture was 24px.
 - `leavitt-file-explorer`: grid tiles (files and folders) have 12px corners (was 16px) with 11px image tops inside the 1px border, and the name fields in the file and folder dialogs have 8px top corners (was 16px).
-- `profile-picture-menu`: the open menu is a white card (`--leavitt-content-background-color`) with the card outline and 12px corners (was a 28px gray `surface-container` panel); the identity block and the Leavitt apps / Settings buttons use the field fill (`--leavitt-field-container-color`) with 8px corners (the identity block was 24px), and the name is bold.
+- `profile-picture-menu`: the open menu is the menu surface (`--leavitt-menu-container-color`: white in light, `surface-container-high` in dark) with Material's shadow and 12px corners (was a 28px gray `surface-container` panel); the identity block and the Leavitt apps / Settings buttons use the field fill (`--leavitt-field-container-color`) with 8px corners (the identity block was 24px), and the name is bold.
 - `leavitt-person-company-select`: company searches now call `companyApiControllerName` (default `Companies`, so nothing changes unless it's set); the property was ignored and every company search went to `Companies`. Sites that set it, e.g. to a DTO function like `Companies/GetTestingCompanies()`, now get that endpoint.
+- **Surfaces, not outlines.** Containers are set apart by a surface instead of a 1px card-outline border: the single select, multi select, date range and profile menus (the white card keeps Material's shadow), `leavitt-file-explorer`'s panel (now `--leavitt-card-color`), `titanium-smart-attachment-input`'s drop zone (the field fill), and the compact main menu's sub-page box (a faint mint). New theme tokens `--leavitt-card-color` (`-light` / `-dark`) for a card or panel on the content card, and `--leavitt-card-field-container-color` for fields on such a card. The profile menu moves to `--leavitt-menu-container-color` (`surface-container-high` in dark, was the content color), so it stands apart without its outline. See **Theme → Surfaces, not outlines**.
 - **Menus.** The theme styles every `md-menu`, including `md-filled-select`'s options and overflow menus: a white card (`surface-container-lowest`) in light and a raised `surface-container-high` in dark, 8px corners (Material's 4px), 40px one-line rows (56px with a second line, Material's 56px / 72px), 15px labels, and a mint (`secondary-container`) selected row with navy text. New token `--leavitt-menu-container-color` (`-light` / `-dark`); the single select, multi select and date range menus read it too. `titanium-data-table-core`'s settings menu drops its own 36px / 14px items for these.
 - **Filled fields have no underline.** The theme sets every active-indicator height to 0 on `md-filled-text-field`, `md-filled-select` and `md-filled-field` (base, hover, focus, disabled), like the titanium inputs.
 - **Native controls follow the theme.** `theme.css` sets `color-scheme: light` on `:root` and `dark` under `[data-theme='dark']`, so scrollbars, native form controls and the canvas are dark in dark mode (they were bright white tracks).
@@ -136,7 +138,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `titanium-date-range-selector`: the field's icon, text and arrow line up with `md-filled-select` (text 16px after the icon, the arrow 12px from the edge). The popover is capped to the room beside the field; its preset list is the only scroller (no second scrollbar on the whole menu in a short window), and the Cancel / Set row stays put below it. The preset column is 200px and the dates column at least 260px (were 220px / 300px), so the popover fits inside a 560px dialog.
 - `titanium-drawer`: slotted `h3` and `h4` are bold (700, were 400), and `h4[sub]` is 600 (was 300).
 - `titanium-profile-picture-stack`: the `+n` tile sits above the picture it overlaps, so the count isn't covered.
-- `leavitt-file-explorer`: the panel uses the content surface, the card outline and control-shape corners (was Material's warm `surface` and `outline-variant`), and the header title is bold.
+- `leavitt-file-explorer`: the panel is the card surface (`--leavitt-card-color`) with control-shape corners and no outline (was Material's warm `surface` with an `outline-variant` border), and the header title is bold.
 - `leavitt-email-history-viewer-filled`: **Filter** and **Refresh** are 40px square `md-outlined-icon-button`s (were round `md-icon-button`s), like other page actions.
 - `appShellStyles`: the hamburger's state layer and focus ring are 8px squares, like the other toolbar controls.
 - `leavitt-error-page`: the mark switches to the dark-theme mark in dark (the light mark was nearly invisible), and the message is weight 500 (was 300).
@@ -315,7 +317,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - Material component tokens for buttons, fields, switches, dialogs and the progress spinner, with a shared control shape (`--leavitt-control-shape`) and button size (`--leavitt-button-height`, `--leavitt-button-label-size`, `--leavitt-button-label-weight`)
 - Typeface: `--leavitt-brand-font-family` (Manrope) and `--leavitt-brand-heading-font-family`; `--md-ref-typeface-brand` / `-plain` point at it
 - Accent colors with readable `on-` pairs that switch with the theme: `--leavitt-accent-color-{ochre,teal,terracotta,violet}`, plus `green` as an alias of teal
-- Surfaces: `--leavitt-background-color`, `--leavitt-content-background-color`, `--leavitt-card-outline`, `--leavitt-dialog-background-color`, `--leavitt-field-container-color`, `--leavitt-menu-container-color`, `--leavitt-callout-container` / `-outline`
+- Surfaces: `--leavitt-background-color`, `--leavitt-content-background-color`, `--leavitt-card-color`, `--leavitt-card-field-container-color`, `--leavitt-card-outline`, `--leavitt-dialog-background-color`, `--leavitt-field-container-color`, `--leavitt-menu-container-color`, `--leavitt-callout-container` / `-outline`
 - Menus: every `md-menu` (and `md-filled-select`'s options) is the menu surface with 8px corners, 40px rows (56px two-line), 15px labels and a mint selected row
 - Filled fields with no underline (all `md-filled-text-field` / `md-filled-select` / `md-filled-field` active-indicator heights are 0)
 - `--leavitt-link-color` (the shared `a` style), the snackbar colors (`--leavitt-snackbar-container-color`, `-text-color`, `-action-color`) and the selected toggle icon button (mint)
@@ -323,7 +325,34 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - The brand palette `--leavitt-brand-<name>` / `--leavitt-brand-on-<name>` (navy, blue, orange, midnight, charcoal, …), each with `-light` / `-dark` values
 - `@property --titanium-drawer-width`, registered so the drawer width can animate
 
-Each themed token has `-light` and `-dark` variants and an unsuffixed token that follows the theme; read the unsuffixed one. A site overrides a token by setting it in its own stylesheet after the theme (for a themed token, set the `-light` / `-dark` variant).
+Each themed token has `-light` and `-dark` variants and an unsuffixed token that follows the theme; read the unsuffixed one.
+
+**Surfaces, not outlines.** Set a container apart with a surface fill, never a 1px outline border:
+
+| Container                                           | Surface                                                                                              |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| App shell (toolbar, main menu)                      | `--leavitt-background-color` (`surface-container-low`: cool gray in light, `rgb(28 27 27)` in dark)  |
+| Content card (`leavitt-app-main-content-container`) | `--leavitt-content-background-color` (`surface-container-lowest`: white / near-black)                |
+| A card, panel or demo section on the content card   | `--leavitt-card-color` (`surface-container-low` in light, `surface-container` in dark)               |
+| Fields on such a card                               | `--leavitt-card-field-container-color` (`surface-container-highest`); see below                      |
+| A white block inside such a card                    | `--leavitt-content-background-color`                                                                 |
+| Menus and popovers                                  | `--leavitt-menu-container-color` (white / `surface-container-high`) with Material's elevation shadow |
+| Dialogs                                             | `--leavitt-dialog-background-color` over the scrim                                                   |
+| Fields and drop zones                               | `--leavitt-field-container-color`                                                                    |
+
+The normal field fill (`surface-container` in light) is too close to a card's gray, so a card that holds fields sets the field tokens to the card field fill. They resolve on `:root`, so set all four on the card:
+
+```css
+my-card {
+  background: var(--leavitt-card-color);
+  --leavitt-field-container-color: var(--leavitt-card-field-container-color);
+  --md-filled-text-field-container-color: var(--leavitt-card-field-container-color);
+  --md-filled-select-text-field-container-color: var(--leavitt-card-field-container-color);
+  --md-filled-field-container-color: var(--leavitt-card-field-container-color);
+}
+```
+
+Outlines are only for outlined buttons (`md-outlined-button`, `md-outlined-icon-button`) and app tiles. Row dividers inside a container (table rows, list dividers, dialog header and footer dividers) use `--leavitt-card-outline` and are dividers, not container outlines. Keep an outline on a container only where two matching surfaces meet and nothing else separates them (for example a white email or PDF page on a white dialog). A site overrides a token by setting it in its own stylesheet after the theme (for a themed token, set the `-light` / `-dark` variant).
 
 ## Import and registration
 
@@ -1018,7 +1047,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Material Web:** Composes `md-filled-field`, `md-menu`, `md-list`, `md-text-button` (Cancel) and `md-filled-tonal-button` (Set).
 
-**Styling:** The menu is the menu surface (`--leavitt-menu-container-color`, `--leavitt-card-outline`, 8px corners); the selected preset is mint (`secondary-container`) with navy text. The field's icon, text and arrow line up with `md-filled-select`. The popover is capped to the room beside the field (opening above when there's more room there); the preset list scrolls and the Cancel / Set row stays below it. It is at least 484px wide (200px presets, 260px dates).
+**Styling:** The menu is the menu surface (`--leavitt-menu-container-color`, Material's shadow, 8px corners); the selected preset is mint (`secondary-container`) with navy text. The field's icon, text and arrow line up with `md-filled-select`. The popover is capped to the room beside the field (opening above when there's more room there); the preset list scrolls and the Cancel / Set row stays below it. It is at least 484px wide (200px presets, 260px dates).
 
 **Import:** `import '@leavittsoftware/web/titanium/date-range-selector/date-range-selector.js'`
 
@@ -1191,7 +1220,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Material Web:** Composes `md-filled-text-field` + `md-menu`; `required` patches inner `md-filled-text-field.checkValidity`.
 
-**Styling:** Compact field: 44px without a label (56px with one), 15px text, a 24px leading icon (`md-icon` 20px), 12px side spacing; set the `--md-filled-text-field-*` tokens on the host for a larger one. The menu is a white card (`--leavitt-content-background-color`, `--leavitt-card-outline`, 8px corners) with 40px rows (56px two-line rows) and a mint selected row; `shaped` opens the same menu, at least the field's width. A selected person's picture in the field is 32px with 6px corners.
+**Styling:** Compact field: 44px without a label (56px with one), 15px text, a 24px leading icon (`md-icon` 20px), 12px side spacing; set the `--md-filled-text-field-*` tokens on the host for a larger one. The menu is a white card (`--leavitt-menu-container-color`, Material's shadow, 8px corners) with 40px rows (56px two-line rows) and a mint selected row; `shaped` opens the same menu, at least the field's width. A selected person's picture in the field is 32px with 6px corners.
 
 **Import:** `import '@leavittsoftware/web/titanium/single-select-base/single-select-base.js'`
 
@@ -1331,7 +1360,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Events:** `change`
 
-**Usage notes / gotchas:** Uses internal `titanium-chip-multi-select`; revokes blob URLs on `reset()`. The drop zone has no fill, a card-outline border and 8px corners (dashed teal while files are dragged over it); the add button is a 32px `md-outlined-button`.
+**Usage notes / gotchas:** Uses internal `titanium-chip-multi-select`; revokes blob URLs on `reset()`. The drop zone is the filled field's surface (`--leavitt-field-container-color`) with 8px corners and no outline (dashed teal while files are dragged over it); the add button is a 32px `md-outlined-button`.
 
 ---
 
@@ -1579,7 +1608,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 **Usage notes / gotchas:**
 
 - Subscribes to `fileExplorerEvents` bus for live modal sync
-- Grid tiles are cards with 12px corners and a 1px `outline-variant` border; the selected tile is mint (`secondary-container`)
+- Grid tiles are cards with 12px corners and a 1px `outline-variant` border (tiles keep their outline, like app tiles); the selected tile is mint (`secondary-container`)
 - Uses `titanium-confirmation-dialog` for deletes
 - Internal modals: `leavitt-file-modal`, `leavitt-folder-modal`, `leavitt-add-folder-modal`
 
@@ -1656,7 +1685,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 - Auto-syncs from `userManager.onIdentityUpdated`; opens auth if no `personId`
 - Layout: close button, identity card (avatar, name, company, email), a wrapping row of `md-filled-button` actions on the field fill (`--leavitt-field-container-color`) — **Leavitt apps** and **Settings** (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
 - **Refresh permissions** calls `userManager.refreshPermissions()` — use it after a user's roles change so the app picks them up without signing out. It depends on the app router not intercepting reloads (see `AuthZeroLgUserManager`)
-- Menu is 360px wide: a white card (`--leavitt-content-background-color`) with the card outline and 12px corners; the identity card and action buttons use `--leavitt-field-container-color` with 8px corners
+- Menu is 360px wide: the menu surface (`--leavitt-menu-container-color`, white in light, `surface-container-high` in dark) with Material's shadow and 12px corners; the identity card and action buttons use `--leavitt-field-container-color` with 8px corners
 - Small viewports: content shrinks to whatever width `md-menu` gives its surface (popover positioning resizes the surface to stay on screen), so it never scrolls horizontally. Responsive rules use a `profile-menu` container query (no viewport units or media queries): at 320px or narrower the padding tightens and the identity card compacts. The action row is a `repeat(auto-fit, minmax(140px, 1fr))` grid, so the buttons stack when two don't fit. Long names and emails truncate with an ellipsis
 
 ---

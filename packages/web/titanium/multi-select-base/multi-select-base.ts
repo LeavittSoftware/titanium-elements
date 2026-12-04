@@ -729,12 +729,6 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         --md-menu-top-space: 0;
       }
 
-      /* The outline sits on the elevation layer, above the sticky search row and section headers. */
-      md-menu::part(elevation) {
-        z-index: 3;
-        box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
-      }
-
       titanium-filled-input-validator {
         display: block;
         width: 100%;

@@ -478,9 +478,8 @@ export class LeavittFileExplorer extends LitElement {
           'main' minmax(150px, 1fr)
           'footer' auto;
 
-        /* A card on the content surface with the card outline. */
-        border: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
-        background-color: var(--leavitt-content-background-color, var(--md-sys-color-surface));
+        /* A panel set apart from the content card by its surface (--leavitt-card-color), not an outline. */
+        background-color: var(--leavitt-card-color, var(--md-sys-color-surface-container-low));
         color: var(--md-sys-color-on-surface);
         border-radius: var(--leavitt-control-shape, 8px);
 

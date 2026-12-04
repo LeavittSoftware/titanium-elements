@@ -494,11 +494,6 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         margin-right: 6px;
       }
 
-      md-menu::part(elevation) {
-        z-index: 3;
-        box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
-      }
-
       md-menu-item {
         min-width: 300px;
       }
