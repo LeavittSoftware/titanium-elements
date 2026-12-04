@@ -63,9 +63,6 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
       }
 
       md-dialog {
-        max-width: 450px;
-        width: calc(100dvw - 24px);
-
         scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
         scrollbar-width: thin;
       }
@@ -93,6 +90,7 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
   render() {
     const columnsNotInSort = this.tableMetaData?.itemMetaData.filter((item) => !item.disableSort && !this.sort.some((sort) => sort.key === item.key)) ?? [];
     return html` <md-dialog
+      size="medium"
       @open=${(e: DOMEvent<MdDialog>) => {
         dialogOpenNavigationHack(e.target);
         dialogZIndexHack(e.target);

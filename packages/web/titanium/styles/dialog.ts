@@ -41,6 +41,10 @@ import { css } from 'lit';
  * </md-dialog>
  * ```
  *
+ * Without a size the dialog fits its content (md-dialog's default, up to 560px wide). Add `size="medium"` for filter,
+ * sort and other form dialogs: 560px wide (the window less 12px a side on phones) and at least `min(480px, 80dvh)` tall,
+ * with the footer at the bottom.
+ *
  * Colors, corners and the title font come from the theme (`--leavitt-dialog-background-color`, `--md-dialog-*`,
  * `--leavitt-card-outline`), so the dialog follows the light and dark themes.
  */
@@ -50,6 +54,14 @@ export const dialogStyles = css`
     --md-dialog-supporting-text-color: var(--md-sys-color-on-surface);
     --md-dialog-supporting-text-size: 15px;
     --md-dialog-supporting-text-line-height: 22px;
+  }
+
+  /* size="medium": a roomier box for filter, sort and other form dialogs: 560px wide (the window less 12px a side on
+     phones) and at least 480px tall (80% of a short window), with the footer at the bottom. */
+  md-dialog[size='medium'] {
+    width: min(560px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    min-height: min(480px, 80dvh);
   }
 
   /* Header: the title block grows, the close button keeps its size. */

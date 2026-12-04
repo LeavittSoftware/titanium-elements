@@ -399,7 +399,6 @@ export class TitaniumDataTableCoreDemo extends LitElement {
       form[filter-form] {
         display: grid;
         gap: 20px;
-        min-width: min(360px, 70vw);
       }
 
       [data-row] {
@@ -549,6 +548,7 @@ export class TitaniumDataTableCoreDemo extends LitElement {
 
       <md-dialog
         filter-dialog
+        size="medium"
         @open=${(e: DOMEvent<MdDialog>) => {
           dialogZIndexHack(e.target);
           dialogTitleHack(e.target);

@@ -104,9 +104,6 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
       }
 
       md-dialog {
-        max-width: 450px;
-        width: calc(100dvw - 24px);
-
         scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
         scrollbar-width: thin;
       }
@@ -119,6 +116,7 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
 
   render() {
     return html` <md-dialog
+      size="medium"
       @open=${(e: DOMEvent<MdDialog>) => {
         dialogOpenNavigationHack(e.target);
         dialogZIndexHack(e.target);

@@ -126,9 +126,6 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
       }
 
       md-dialog {
-        max-width: 550px;
-        width: calc(100vw - 24px);
-
         div[inactive] {
           font-size: 12px;
           line-height: 14px;
@@ -191,6 +188,7 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
       </md-input-chip>
 
       <md-dialog
+        size="medium"
         @open=${(e: DOMEvent<MdDialog>) => {
           dialogZIndexHack(e.target);
           dialogTitleHack(e.target);
