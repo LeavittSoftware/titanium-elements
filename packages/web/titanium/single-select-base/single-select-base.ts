@@ -152,6 +152,9 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
   @property({ type: Boolean, attribute: 'menu-open', reflect: true }) private accessor menuOpen: boolean = false;
   @property({ type: Boolean, reflect: true, attribute: 'large' }) accessor large: boolean = false;
+  /**
+   *  Opens the standard menu at least as wide as the field. (It used to open an inverse-surface menu joined to the field.)
+   */
   @property({ type: Boolean, reflect: true, attribute: 'shaped' }) accessor shaped: boolean = false;
 
   getTextField() {
@@ -176,6 +179,19 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
     this.#resizeObserver.observe(this);
   }
 
+  /**
+   *  `match-input-width` holds the menu to the field's width; `shaped` makes it at least the field's width.
+   */
+  #menuWidthStyle() {
+    if (!this.menuWidth) {
+      return '';
+    }
+    if (this.matchInputWidth) {
+      return `min-width: ${this.menuWidth}px; max-width: ${this.menuWidth}px`;
+    }
+    return this.shaped ? `min-width: ${this.menuWidth}px` : '';
+  }
+
   #stopObservingInputWidth() {
     this.#resizeObserver?.disconnect();
     this.#resizeObserver = null;
@@ -184,7 +200,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
   connectedCallback() {
     super.connectedCallback();
-    if (this.matchInputWidth) {
+    if (this.matchInputWidth || this.shaped) {
       this.#observeInputWidth();
     }
   }
@@ -200,8 +216,8 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
       this.positioning = 'fixed';
     }
 
-    if (changed.has('matchInputWidth')) {
-      if (this.matchInputWidth) {
+    if (changed.has('matchInputWidth') || changed.has('shaped')) {
+      if (this.matchInputWidth || this.shaped) {
         this.#observeInputWidth();
       } else {
         this.#stopObservingInputWidth();
@@ -401,10 +417,10 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         --md-filled-text-field-with-leading-icon-leading-space: 12px;
         --md-filled-text-field-with-trailing-icon-trailing-space: 12px;
 
-        /* Menu rows 40px, or 56px with a second line (a 40px picture with 8px above and below); the selected row is mint
-           with navy text in both themes. */
-        --md-menu-item-top-space: 8px;
-        --md-menu-item-bottom-space: 8px;
+        /* Menu rows 40px, or 56px with a second line (6px above and below the two 44px lines of text; a 40px picture fits
+           inside); the selected row is mint with navy text in both themes. */
+        --md-menu-item-top-space: 6px;
+        --md-menu-item-bottom-space: 6px;
         --md-menu-item-one-line-container-height: 40px;
         --md-menu-item-two-line-container-height: 56px;
         --md-menu-item-selected-container-color: var(--md-sys-color-secondary-container);
@@ -424,7 +440,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         max-height: 500px;
       }
 
-      :host(:not([shaped])) md-menu::part(elevation) {
+      md-menu::part(elevation) {
         z-index: 3;
         box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
@@ -437,28 +453,6 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         --md-filled-text-field-container-shape: 28px;
       }
 
-      :host([shaped][menu-open]) {
-        --md-filled-text-field-container-shape-start-start: 28px;
-        --md-filled-text-field-container-shape-start-end: 28px;
-        --md-filled-text-field-container-shape-end-end: 0;
-        --md-filled-text-field-container-shape-end-start: 0;
-
-        --md-filled-text-field-container-color: var(--md-sys-color-surface-container);
-        --md-menu-container-shape: 0 0 28px 28px;
-      }
-
-      :host([shaped][menu-open]) md-menu {
-        --md-menu-container-color: var(--md-sys-color-inverse-surface);
-        color: var(--md-sys-color-inverse-on-surface);
-
-        --md-menu-item-supporting-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-trailing-supporting-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-label-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-leading-icon-color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-trailing-icon-color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-hover-state-layer-color: var(--md-sys-color-surface);
-      }
-
       md-menu-item[inert] {
         --md-menu-item-bottom-space: 4px;
         --md-menu-item-top-space: 4px;
@@ -469,27 +463,6 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         --md-menu-item-label-text-color: var(--md-sys-color-on-surface);
         --md-menu-item-supporting-text-color: var(--md-sys-color-on-surface);
         --md-menu-item-trailing-supporting-text-color: var(--md-sys-color-on-surface);
-      }
-
-      :host([shaped]) md-menu-item[inert] {
-        background-color: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 16%, var(--md-sys-color-inverse-surface));
-        color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-label-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-supporting-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-menu-item-trailing-supporting-text-color: var(--md-sys-color-inverse-on-surface);
-      }
-
-      :host([shaped][menu-open]) md-filled-text-field {
-        --md-filled-text-field-container-color: var(--md-sys-color-inverse-surface);
-        --md-filled-text-field-input-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-filled-text-field-hover-input-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-filled-text-field-focus-input-text-color: var(--md-sys-color-inverse-on-surface);
-        --md-filled-text-field-leading-icon-color: var(--md-sys-color-inverse-on-surface);
-        --md-filled-text-field-focus-leading-icon-color: var(--md-sys-color-inverse-on-surface);
-        --md-filled-text-field-hover-leading-icon-color: var(--md-sys-color-inverse-on-surface);
-        border-radius: 28px 28px 0 0;
-
-        --md-filled-text-field-input-text-placeholder-color: var(--md-sys-color-inverse-on-surface);
       }
 
       img[leading] {
@@ -528,10 +501,6 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         line-height: 18px;
         font-size: 13px;
         color: var(--md-sys-color-on-surface);
-      }
-
-      :host([shaped]) [summary] {
-        color: var(--md-sys-color-inverse-on-surface);
       }
 
       [hidden] {
@@ -671,7 +640,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
       <md-menu
         part="menu"
         suggestions
-        style=${this.matchInputWidth && this.menuWidth ? `min-width: ${this.menuWidth}px; max-width: ${this.menuWidth}px` : ''}
+        style=${this.#menuWidthStyle()}
         @opening=${(e) => {
           redispatchEvent(this, e);
           this.menuOpen = true;
