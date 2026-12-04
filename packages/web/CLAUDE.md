@@ -21,7 +21,7 @@ npm i @leavittsoftware/web
 
 When bumping `@leavittsoftware/web` in a downstream project, read every entry **after** the version currently installed. Each entry lists grep targets, removals, and replacements — not full release history (that lives in-repo at `CHANGELOG.md`).
 
-### 12.0.0 (prerelease)
+### Unreleased (12.0.0)
 
 **Upgrade if coming from:** `< 12.0.0`. Prereleases publish as `12.0.0-beta.N` under the `beta` dist-tag (`npm i @leavittsoftware/web@beta`); `latest` stays on 11.x until 12.0.0 ships. 12.0.0 makes the new Leavitt theme the default: the package ships the theme every site links, and components read `--leavitt-*` tokens instead of `--app-*`. Later betas add to this entry.
 
@@ -220,7 +220,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 
 ## Theme
 
-**File:** `leavitt/theme/theme.css` (plain CSS, shipped in the package). Sites copy it into their build as `leavitt-theme.css` and link it before their own stylesheet (see the 12.0.0 upgrade entry). It defines:
+**File:** `leavitt/theme/theme.css` (plain CSS, shipped in the package). Sites copy it into their build as `leavitt-theme.css` and link it before their own stylesheet (see the `Unreleased (12.0.0)` upgrade entry). It defines:
 
 - The Material color scheme (`--md-sys-color-*`), light on `:root` and dark under `[data-theme='dark']` (set on `<html>` by `ThemePreference`), on screen only so printouts stay light
 - Material component tokens for buttons, fields, switches, dialogs and the progress spinner, with a shared control shape (`--leavitt-control-shape`) and button size (`--leavitt-button-height`, `--leavitt-button-label-size`, `--leavitt-button-label-weight`)
