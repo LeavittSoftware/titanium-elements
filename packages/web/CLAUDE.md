@@ -54,6 +54,11 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - `shaped` on any single select (`leavitt-*-select`, `titanium-icon-picker`, `titanium-address-input`, `google-address-input`), and site rules that style its open state (`[shaped][menu-open]`, `--md-sys-color-inverse-*` overrides aimed at the menu): the shaped menu is no longer dark and joined to the field, so those rules no longer match what they styled. Drop them, or drop `shaped` if the dark menu was the reason for it
 - Rules that size or round `profile-picture[slot='leading-icon']` in a single select, or that expect 72px two-line rows in its menu (e.g. a fixed menu height counted in rows): the selected picture is now 32px and two-line rows 56px
 - `leavitt-error-page` rules or code that set the inner content container's background (the page set it inline to gray `surface-container-highest` in light mode): it is now the content surface in both themes
+- Site rules that set `--md-*-active-indicator-height: 0` on filled fields, or `--md-menu-container-*` / `--md-menu-item-*` tokens to get white 8px menus with 40px rows: now the theme's defaults
+- Overrides of the shared `a` color, and site link-color rules that worked around the navy links: links now read `--leavitt-link-color`
+- Code that finds `titanium-confirmation-dialog`'s Cancel as an `md-text-button`, or reads the text of its `[slot=headline]` (tests, page objects): Cancel is now an `md-outlined-button`, and the headline also holds the close button, whose icon text is `close`. The same goes for the data table's sort and choose-columns dialogs and the email history filter dialog
+- Site dialogs that hand-build a header with a close button, header and footer dividers, or left-aligned secondary actions: use `dialogStyles`
+- Subclasses of `titanium-single-select-base` that open the menu with `showMdMenu(this.menu)`: call the new protected `openMenu()` so the menu picks its direction and height
 
 **Adopt when upgrading to this version:**
 
@@ -102,11 +107,11 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-app-main-content-container`: 8px corners (`--leavitt-control-shape`, was 28px), height `100dvh - --leavitt-toolbar-height - 12px`, and flush (`100dvh - --leavitt-toolbar-height`, square corners) in drawer mode.
 - `profile-picture-menu`: the toolbar avatar is a square with control-shape corners, and so are its state layer and focus ring. The 64px avatar inside the open menu is square too (8px corners; it was round).
 - `titanium-drawer`: open and close animations run 250ms on `--leavitt-menu-easing` (Material's emphasized decelerate, was `0.25s ease`). The dialog's content column and its scrolling `main` are `minmax(0, 1fr)`, so a long label, or a wrapper element around menu items, ellipsizes instead of widening the drawer. An inline `close()` now slides out: the new read-only `closing` attribute is set for 250ms while `open` is already false. New `card` attribute (inline only): control-shape corners, `100vh - --leavitt-toolbar-height - 12px` tall, `top: 0`, a rounded header with 16px top padding. The `rtl` close animation in flyover mode now plays (its selector never matched).
-- Field corners: `titanium-date-input`, `titanium-date-range-selector`, `titanium-chip-multi-select`, `titanium-multi-select-base`, `titanium-single-select-base` and everything built on it (`titanium-icon-picker`, `titanium-address-input`, `google-address-input`, `leavitt-company-select`, `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`), `titanium-filled-duration-input`, `titanium-filled-youtube-input`, and the fields in the manual address and email-history filter dialogs use `--leavitt-control-shape` (8px, was 16px). The single select, multi select and date range menus are 8px too (see below); other menus keep 16px. The theme sets the same 8px on every `md-filled-text-field`, `md-filled-select` and filled field (all four corners).
+- Field corners: `titanium-date-input`, `titanium-date-range-selector`, `titanium-chip-multi-select`, `titanium-multi-select-base`, `titanium-single-select-base` and everything built on it (`titanium-icon-picker`, `titanium-address-input`, `google-address-input`, `leavitt-company-select`, `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`), `titanium-filled-duration-input`, `titanium-filled-youtube-input`, and the fields in the manual address and email-history filter dialogs use `--leavitt-control-shape` (8px, was 16px). The single select, multi select and date range menus are 8px too (see below), and the theme gives every other `md-menu` the same 8px corners (see **Menus** below). The theme sets the same 8px on every `md-filled-text-field`, `md-filled-select` and filled field (all four corners).
 - `niceBadgeStyles`: a Manrope 700 pill (12px/16px, 20px minimum, `2px 6px` padding). `primary` is brand navy (was the primary color), `secondary` a neutral gray (`surface-container-highest`), red and `green` unchanged. `compact` is 16px; an empty `compact` badge is an 8px dot. Not positioned any more; `titanium-data-table-core` positions its own.
 - `titanium-chip`: a slotted `profile-picture` in the `icon` slot runs edge to edge down the chip's left side (32px, square where it meets the label, the chip's 8px corners on the left).
 - `profile-picture` defaults to `shape="square"` (8px corners via `--profile-picture-shape`). The 64px picture in the open profile menu and the selects' pictures are square too (see below). `titanium-profile-picture-stack` shows square pictures with 10px outer corners and a matching `+n` tile.
-- `titanium-snackbar-stack`: snackbars are brand navy in light mode and a raised gray (`rgb(53 53 53)`) in dark, with 8px corners, 500-weight text and a bold mint (`secondary-container`) action instead of Material's lilac `inverse-primary`. HTTP-error snackbars get a 4px red left edge, and their detail line is monospace. New theme tokens: `--leavitt-snackbar-container-color`, `--leavitt-snackbar-text-color` (each with `-light` / `-dark`) and `--leavitt-snackbar-action-color`.
+- `titanium-snackbar-stack`: snackbars are brand navy with white text and a bold mint (`secondary-container`) action in light mode, and light gray (`#e3e3e3`) with near-black text and a logo-blue action in dark, so they stand out from the page in both themes (Material's is an inverse surface with a lilac `inverse-primary` action). 8px corners and 500-weight text. HTTP-error snackbars get a 4px red left edge, and their detail line is monospace. New theme tokens: `--leavitt-snackbar-container-color`, `--leavitt-snackbar-text-color` and `--leavitt-snackbar-action-color`, each with `-light` / `-dark`.
 - `titanium-single-select-base` and every select built on it are compact by default (the 44px look `leavitt-person-group-select` had): 10px above and below a 24px line, 15px text and label, a 24px leading icon (20px `md-icon`), 12px side spacing. With a floating label the field is 56px. Menu rows are 40px (56px with a second line, was 72px), the selected row is mint (`secondary-container`) with navy text, and the menu is a white card (`--leavitt-content-background-color`) with the card outline and 8px corners (was 16px, gray). `large` is unchanged; `shaped` now opens this same menu (see the next item).
 - `shaped` on `titanium-single-select-base` and every select built on it (company, person, person/company, person/group, icon picker, address inputs): the open menu is the standard white card in light mode and the normal dark surface in dark, with the compact rows, instead of an inverse-surface (always-dark in light mode) menu joined to the field. The field no longer changes when the menu opens: it keeps its own corners (8px, or 28px with `large`) instead of squaring its bottom corners and turning inverse-surface. The menu is at least as wide as the field and opens below it, or above it when there's more room there. `leavitt-company-select` marks in a shaped menu now follow the page theme (they were drawn for the opposite theme to suit the dark menu).
 - `titanium-multi-select-base` and `titanium-date-range-selector` popovers: the same white card with the card outline (`--leavitt-card-outline`) and 8px corners, and card-outline dividers. The date range's selected preset is mint with navy text (was a primary tint), and **Set** is a navy `md-filled-tonal-button`.
@@ -115,10 +120,28 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `titanium-smart-attachment-input`: the drop zone has no fill, a 1px card-outline border and 8px corners, turns dashed teal with a faint teal wash while files are dragged over it, and the add button is a 32px outlined button.
 - `titanium-page-control`: the rows-per-page select is 40px with the theme's field fill and 8px corners, the range text (`1-10 of 52`) is 13px bold and muted, and the arrow buttons' state layer is an 8px square.
 - `leavitt-error-page`: the panel is the content card's surface (white in light, `surface-container-lowest` in dark) instead of a gray `surface-container-highest` box in light mode; the page no longer sets an inline background. The stars' color now follows a theme change right away (it read the previous theme).
-- `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`: people's pictures are square, in the menu (40px, 8px corners) and in the field (32px with 6px corners, inset 6px in the 44px field and 12px from the name; 48px with 8px corners when `large`), like chips and lists. The selected picture was 24px.
+- `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`: people's pictures are square, in the menu (40px, 8px corners) and in the field (32px with 6px corners, inset 6px in the 44px field and 12px from the name; also 32px, inset 10px, when `large`, which had a 48px picture that spilled out of the field), like chips and lists. The selected picture was 24px.
 - `leavitt-file-explorer`: grid tiles (files and folders) have 12px corners (was 16px) with 11px image tops inside the 1px border, and the name fields in the file and folder dialogs have 8px top corners (was 16px).
 - `profile-picture-menu`: the open menu is a white card (`--leavitt-content-background-color`) with the card outline and 12px corners (was a 28px gray `surface-container` panel); the identity block and the Leavitt apps / Settings buttons use the field fill (`--leavitt-field-container-color`) with 8px corners (the identity block was 24px), and the name is bold.
 - `leavitt-person-company-select`: company searches now call `companyApiControllerName` (default `Companies`, so nothing changes unless it's set); the property was ignored and every company search went to `Companies`. Sites that set it, e.g. to a DTO function like `Companies/GetTestingCompanies()`, now get that endpoint.
+- **Menus.** The theme styles every `md-menu`, including `md-filled-select`'s options and overflow menus: a white card (`surface-container-lowest`) in light and a raised `surface-container-high` in dark, 8px corners (Material's 4px), 40px one-line rows (56px with a second line, Material's 56px / 72px), 15px labels, and a mint (`secondary-container`) selected row with navy text. New token `--leavitt-menu-container-color` (`-light` / `-dark`); the single select, multi select and date range menus read it too. `titanium-data-table-core`'s settings menu drops its own 36px / 14px items for these.
+- **Filled fields have no underline.** The theme sets every active-indicator height to 0 on `md-filled-text-field`, `md-filled-select` and `md-filled-field` (base, hover, focus, disabled), like the titanium inputs.
+- **Native controls follow the theme.** `theme.css` sets `color-scheme: light` on `:root` and `dark` under `[data-theme='dark']`, so scrollbars, native form controls and the canvas are dark in dark mode (they were bright white tracks).
+- **Links.** The shared `a` style (`titanium/styles`) is the logo blue (`#09429d`) in light and a light blue (`rgb(173 200 240)`) in dark through the new `--leavitt-link-color` (`-light` / `-dark`), instead of the near-black navy primary.
+- **Selected toggle icon buttons** (`md-outlined-icon-button` with `toggle` and `selected`) are mint with a navy icon, from the theme, instead of Material's charcoal `inverse-surface` block.
+- `titanium-data-table-core`: a selected row's text and checkbox are navy (`on-secondary-container`) on the mint row; in dark the text stayed light and the checkbox lavender, which was unreadable.
+- `titanium-single-select-base` and every select built on it: the menu opens below the field unless there is less than 240px there and more room above, and is capped to the room on that side (8px from the window edge, 500px at most). It no longer runs off the bottom, covers the toolbar, or adds a page scrollbar in a dialog. The host reflects `opens-up` while it opens upward. `large` selects with a picture or mark keep it at 32px (`leavitt-company-select`'s large mark was 40px).
+- `titanium-multi-select-base` and `titanium-chip-multi-select`: chips inside the field use the content surface (white in light), so they stand out from the field fill instead of matching it.
+- `titanium-chip`: `disabled` chips are 38% opaque and ignore the pointer (they looked enabled).
+- `titanium-date-range-selector`: the field's icon, text and arrow line up with `md-filled-select` (text 16px after the icon, the arrow 12px from the edge). The popover is capped to the room beside the field; its preset list is the only scroller (no second scrollbar on the whole menu in a short window), and the Cancel / Set row stays put below it. The preset column is 200px and the dates column at least 260px (were 220px / 300px), so the popover fits inside a 560px dialog.
+- `titanium-drawer`: slotted `h3` and `h4` are bold (700, were 400), and `h4[sub]` is 600 (was 300).
+- `titanium-profile-picture-stack`: the `+n` tile sits above the picture it overlaps, so the count isn't covered.
+- `leavitt-file-explorer`: the panel uses the content surface, the card outline and control-shape corners (was Material's warm `surface` and `outline-variant`), and the header title is bold.
+- `leavitt-email-history-viewer-filled`: **Filter** and **Refresh** are 40px square `md-outlined-icon-button`s (were round `md-icon-button`s), like other page actions.
+- `appShellStyles`: the hamburger's state layer and focus ring are 8px squares, like the other toolbar controls.
+- `leavitt-error-page`: the mark switches to the dark-theme mark in dark (the light mark was nearly invisible), and the message is weight 500 (was 300).
+- **Dialogs.** New `dialogStyles` (`titanium/styles/dialog`, see **Dialog styles**): a bold title with a gray subtitle and a 44px outlined close button, dividers under the header and over the footer, `[section-label]` headings and `<dialog-rows>`, and a footer with any `[start]` action on the left. `titanium-confirmation-dialog`, the data table's **Choose columns** and **Advanced sort** dialogs and the email history **Filter** dialog use it: each header has an X button, **Cancel** is an `md-outlined-button` on the left (was an `md-text-button` beside the confirm button), and each dialog has a subtitle (except the confirmation dialog, which shows `text` in the body).
+- `titanium-smart-attachment-input`'s delete confirmation and `leavitt-file-explorer`'s file and folder dialogs call `dialogZIndexHack`, so their backdrop dims the toolbar and a sticky `leavitt-app-navigation-header` (md-dialog's own scrim sits under anything with a higher z-index).
 
 ### Unreleased
 
@@ -292,7 +315,11 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - Material component tokens for buttons, fields, switches, dialogs and the progress spinner, with a shared control shape (`--leavitt-control-shape`) and button size (`--leavitt-button-height`, `--leavitt-button-label-size`, `--leavitt-button-label-weight`)
 - Typeface: `--leavitt-brand-font-family` (Manrope) and `--leavitt-brand-heading-font-family`; `--md-ref-typeface-brand` / `-plain` point at it
 - Accent colors with readable `on-` pairs that switch with the theme: `--leavitt-accent-color-{ochre,teal,terracotta,violet}`, plus `green` as an alias of teal
-- Surfaces: `--leavitt-background-color`, `--leavitt-content-background-color`, `--leavitt-card-outline`, `--leavitt-dialog-background-color`, `--leavitt-field-container-color`, `--leavitt-callout-container` / `-outline`
+- Surfaces: `--leavitt-background-color`, `--leavitt-content-background-color`, `--leavitt-card-outline`, `--leavitt-dialog-background-color`, `--leavitt-field-container-color`, `--leavitt-menu-container-color`, `--leavitt-callout-container` / `-outline`
+- Menus: every `md-menu` (and `md-filled-select`'s options) is the menu surface with 8px corners, 40px rows (56px two-line), 15px labels and a mint selected row
+- Filled fields with no underline (all `md-filled-text-field` / `md-filled-select` / `md-filled-field` active-indicator heights are 0)
+- `--leavitt-link-color` (the shared `a` style), the snackbar colors (`--leavitt-snackbar-container-color`, `-text-color`, `-action-color`) and the selected toggle icon button (mint)
+- `color-scheme: light` / `dark`, so native scrollbars and controls follow the theme
 - The brand palette `--leavitt-brand-<name>` / `--leavitt-brand-on-<name>` (navy, blue, orange, midnight, charcoal, …), each with `-light` / `-dark` values
 - `@property --titanium-drawer-width`, registered so the drawer width can animate
 
@@ -341,7 +368,7 @@ Titanium **mixins and decorators** (`ThemePreference`, `promiseTracking`, …) a
 | `titanium-single-select-base` and all `leavitt-*-select`, `titanium-icon-picker`, `google-address-input` | composes | `md-filled-text-field`, `md-menu`, `md-menu-item`                                                                         |
 | `titanium-multi-select-base`                                                                             | composes | `titanium-filled-input-validator` (extends `MdFilledField`), `md-menu`, `md-menu-item`, `titanium-chip`                   |
 | `titanium-chip-multi-select`                                                                             | composes | `titanium-filled-input-validator` (extends `MdFilledField`); slots intended for `md-filled-tonal-button`, `md-input-chip` |
-| `titanium-confirmation-dialog` and most modal/dialog components                                          | composes | `md-dialog` (+ `md-filled-button` / `md-text-button` actions)                                                             |
+| `titanium-confirmation-dialog` and most modal/dialog components                                          | composes | `md-dialog` (+ `md-outlined-button` / `md-filled-tonal-button` actions, styled with `dialogStyles`)                       |
 | `titanium-data-table-core`                                                                               | composes | `md-checkbox`, `md-icon-button`, `md-menu`                                                                                |
 | `titanium-page-control`                                                                                  | composes | `md-filled-select`                                                                                                        |
 | `titanium-chip`                                                                                          | composes | `md-ripple`, `md-focus-ring` (custom chip — not `md-chip`)                                                                |
@@ -474,7 +501,47 @@ static styles = [h2, h5, p, css`...`];
 
 Exports: `h1`–`h5` (aliases `heading1`–`heading5`), `p`/`paragraph`, `a`/`link`, `dataRow`, `ellipsis`, `niceBadgeStyles` (from `titanium/styles/nice-badge`: `<nice-badge>` count pills, red by default, `primary` navy, `secondary` gray, `green`, `compact`; not positioned).
 
-Headings use `--titanium-styles-h<n>-font-family`, falling back to `--leavitt-brand-heading-font-family` (Manrope), at weight 700. `p` and `a` use `--titanium-styles-p-` / `-a-font-family`, falling back to `--leavitt-brand-font-family`.
+Headings use `--titanium-styles-h<n>-font-family`, falling back to `--leavitt-brand-heading-font-family` (Manrope), at weight 700. `p` and `a` use `--titanium-styles-p-` / `-a-font-family`, falling back to `--leavitt-brand-font-family`. `a` is `--leavitt-link-color` (logo blue in light, light blue in dark).
+
+### Dialog styles — `dialogStyles`
+
+`import { dialogStyles } from '@leavittsoftware/web/titanium/styles/dialog.js';` and add it to the `static styles` of the component that renders the `md-dialog` (the rules style the dialog's slotted children, so they must be in the same shadow root). Every `md-dialog` in that component opts in; the theme still supplies the surface, 16px corners and title font.
+
+```html
+<md-dialog>
+  <div slot="headline">
+    <div>
+      <span>Customize your news</span>
+      <span subtitle>Following 5 of 10 news topics</span>
+    </div>
+    <md-outlined-icon-button close aria-label="Close" @click="${()" =""> this.dialog.close('cancel')}><md-icon>close</md-icon></md-outlined-icon-button>
+  </div>
+  <section slot="content">
+    <h3 section-label>Lines of business</h3>
+    <dialog-rows>
+      <div>…</div>
+      <div>…</div>
+    </dialog-rows>
+  </section>
+  <div slot="actions">
+    <md-outlined-button start>Reset to defaults</md-outlined-button>
+    <md-filled-tonal-button>Done</md-filled-tonal-button>
+  </div>
+</md-dialog>
+```
+
+| Markup                            | Look                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `[slot=headline]`                 | Flex row, `24px 28px 20px` padding, card-outline divider under it                                      |
+| `[slot=headline] > :not([close])` | The title block (grows); put the title and an optional `[subtitle]` (16px, gray, weight 400) inside it |
+| `[slot=headline] [close]`         | A 44px `md-outlined-icon-button` with 8px corners and the card outline; you wire up the click          |
+| `[slot=content]`                  | `20px 28px` padding; md-dialog scrolls it between the dividers                                         |
+| `[section-label]`                 | 14px bold gray label with a divider under it; 24px above when it isn't first                           |
+| `<dialog-rows>`                   | A column of rows, 16px above and below each, divided by the card outline                               |
+| `[slot=actions]`                  | Flex row, 8px gap, `16px 28px` padding, card-outline divider over it; actions sit on the right         |
+| `[slot=actions] > [start]`        | Pushes itself and everything before it to the left (secondary actions such as Cancel or Reset)         |
+
+Use `md-outlined-button` for secondary actions and `md-filled-tonal-button` (navy) for the primary one. Call `dialogZIndexHack(dialog)` on `open` so the backdrop dims the toolbar and sticky headers. The LeavittBook **Titanium styles** page shows a full example.
 
 ### Status pills in data tables
 
@@ -950,7 +1017,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Material Web:** Composes `md-filled-field`, `md-menu`, `md-list`, `md-text-button` (Cancel) and `md-filled-tonal-button` (Set).
 
-**Styling:** The menu is a white card (`--leavitt-content-background-color`, `--leavitt-card-outline`, 8px corners); the selected preset is mint (`secondary-container`) with navy text.
+**Styling:** The menu is the menu surface (`--leavitt-menu-container-color`, `--leavitt-card-outline`, 8px corners); the selected preset is mint (`secondary-container`) with navy text. The field's icon, text and arrow line up with `md-filled-select`. The popover is capped to the room beside the field (opening above when there's more room there); the preset list scrolls and the Cancel / Set row stays below it. It is at least 484px wide (200px presets, 260px dates).
 
 **Import:** `import '@leavittsoftware/web/titanium/date-range-selector/date-range-selector.js'`
 
@@ -1078,12 +1145,12 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Import:** `import '@leavittsoftware/web/titanium/chip/chip.js'`
 
-| Kind      | Name                                      | Type / values | Notes                 |
-| --------- | ----------------------------------------- | ------------- | --------------------- |
-| Property  | `label`                                   | `string`      |                       |
-| Property  | `selected`, `disabled`, `non-interactive` | `boolean`     |                       |
-| Property  | `href`, `download`, `target`              | `string`      | Link chip             |
-| Attribute | `input-chip`                              | `boolean`     | Enables remove button |
+| Kind      | Name                                      | Type / values | Notes                               |
+| --------- | ----------------------------------------- | ------------- | ----------------------------------- |
+| Property  | `label`                                   | `string`      |                                     |
+| Property  | `selected`, `disabled`, `non-interactive` | `boolean`     | `disabled`: 38% opacity, no pointer |
+| Property  | `href`, `download`, `target`              | `string`      | Link chip                           |
+| Attribute | `input-chip`                              | `boolean`     | Enables remove button               |
 
 **Events:** `remove` (when `input-chip`)
 
@@ -1127,19 +1194,20 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Import:** `import '@leavittsoftware/web/titanium/single-select-base/single-select-base.js'`
 
-| Kind      | Name                                                   | Type / values        | Notes                              |
-| --------- | ------------------------------------------------------ | -------------------- | ---------------------------------- |
-| Property  | `label`, `placeholder`, `selected`                     |                      | `selected`: `T \| null`            |
-| Property  | `required`, `disabled`, `error`, `errorText`           | `boolean` / `string` |                                    |
-| Property  | `prefixText`, `suffixText`, `supportingText`           | `string`             |                                    |
-| Attribute | `no-asterisk`, `has-leading-icon`, `has-trailing-icon` | `boolean`            |                                    |
-| Property  | `pathToSelectedText`                                   | `string`             | Key on selected object for display |
-| Property  | `positioning`, `match-input-width`, `large`, `shaped`  |                      | Menu positioning                   |
-| Attribute | `disable-menu-open-on-focus`                           | `boolean`            |                                    |
-| Attribute | `menu-open`                                            | `boolean`            | Reflected                          |
-| State     | `isLoading`                                            | `boolean`            |                                    |
+| Kind      | Name                                                   | Type / values        | Notes                                          |
+| --------- | ------------------------------------------------------ | -------------------- | ---------------------------------------------- |
+| Property  | `label`, `placeholder`, `selected`                     |                      | `selected`: `T \| null`                        |
+| Property  | `required`, `disabled`, `error`, `errorText`           | `boolean` / `string` |                                                |
+| Property  | `prefixText`, `suffixText`, `supportingText`           | `string`             |                                                |
+| Attribute | `no-asterisk`, `has-leading-icon`, `has-trailing-icon` | `boolean`            |                                                |
+| Property  | `pathToSelectedText`                                   | `string`             | Key on selected object for display             |
+| Property  | `positioning`, `match-input-width`, `large`, `shaped`  |                      | Menu positioning                               |
+| Attribute | `disable-menu-open-on-focus`                           | `boolean`            |                                                |
+| Attribute | `menu-open`                                            | `boolean`            | Reflected                                      |
+| Attribute | `opens-up`                                             | `boolean`            | Reflected while the menu opens above the field |
+| State     | `isLoading`                                            | `boolean`            |                                                |
 
-**Methods:** `reset()`, `softReset()`, `select()`, `focus()`, `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `trackLoadingPromise()`
+**Methods:** `reset()`, `softReset()`, `select()`, `focus()`, `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `trackLoadingPromise()`; protected `openMenu()` (subclasses open the menu with it so it picks its direction and height)
 
 **Getters:** `hasError` — `error` or an error reported by the inner text field
 
@@ -1159,6 +1227,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 - The popover waits for ancestor animations to finish before positioning, so a menu opened during a dialog's slide-in lines up with the field once the dialog settles
 - While an error is showing, typing re-checks validity and clears the error once the input is valid (picking an item always re-reports)
 - `positioning='popover'` falls back to `'fixed'` in Firefox
+- The menu opens below the field unless there is less than 240px there and more room above (then `opens-up`), and its height is capped to the room on that side, 8px from the window edge (500px at most)
 - `shaped` opens the standard menu, at least as wide as the field (`match-input-width` holds it to exactly the field's width). Before 12.0.0 it opened an inverse-surface menu joined to the field. Inert section-header rows (`md-menu-item[inert]`) are styled by the base.
 
 ---
@@ -1293,7 +1362,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Purpose:** Imperative promise-based confirm/cancel dialog.
 
-**Material Web:** Composes `md-dialog` with `md-text-button` / `md-filled-tonal-button` actions.
+**Material Web:** Composes `md-dialog` (styled with `dialogStyles`) with an `md-outlined-icon-button` close button in the header and `md-outlined-button` (Cancel, left) / `md-filled-tonal-button` (Confirm, right) actions.
 
 **Import:** `import '@leavittsoftware/web/titanium/confirmation-dialog/confirmation-dialog.js'`
 
@@ -1308,6 +1377,8 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 **Slots:** default (content area)
 
 **CSS parts:** `content-container`
+
+**Usage notes / gotchas:** The header's X closes the dialog as `'cancel'` and is disabled with `disableCancelAction`. `text` renders as a 15px paragraph in the body, between the header and footer dividers.
 
 ---
 
@@ -1363,7 +1434,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Usage notes / gotchas:** `display: contents`; place in app shell or dialog (dialogs doing I/O need their own stack)
 
-**Styling:** Theme tokens `--leavitt-snackbar-container-color` (navy in light, `rgb(53 53 53)` in dark), `--leavitt-snackbar-text-color` and `--leavitt-snackbar-action-color` (mint); 8px corners. HTTP-error snackbars add a 4px `--md-sys-color-error` left edge.
+**Styling:** Theme tokens `--leavitt-snackbar-container-color` (navy in light, light gray `#e3e3e3` in dark), `--leavitt-snackbar-text-color` (white / near-black) and `--leavitt-snackbar-action-color` (mint / logo blue); 8px corners. HTTP-error snackbars add a 4px `--md-sys-color-error` left edge.
 
 ---
 
@@ -1398,7 +1469,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 | Property | `heading` | `string \| TemplateResult` | Default `'Hmm...'` |
 | Property | `message` | `string \| TemplateResult` |                    |
 
-**Usage notes / gotchas:** Extends `ThemePreference`; renders a self-contained `<canvas>` starfield (no external particle dependency) that drifts and twinkles, honors `prefers-reduced-motion`, and recolors on theme change. The panel is its `leavitt-app-main-content-container` on the content surface (8px corners) in both themes.
+**Usage notes / gotchas:** Extends `ThemePreference`; renders a self-contained `<canvas>` starfield (no external particle dependency) that drifts and twinkles, honors `prefers-reduced-motion`, and recolors on theme change. The panel is its `leavitt-app-main-content-container` on the content surface (8px corners) in both themes. The default mark (the `icon` slot) switches to the dark-theme mark in dark.
 
 ---
 
@@ -1530,6 +1601,8 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 | Attribute | `hide-template-filter`        | `boolean`     | Hides the template chip, dialog select, and Email template column; `template` still applies from the query string |
 
 **Uses:** `titanium-page-control`, filter dialogs, `leavitt-view-sent-email-dialog`
+
+**Page actions:** **Filter** and **Refresh** are 40px `md-outlined-icon-button`s with `title`s. The Filter dialog uses `dialogStyles` (title, subtitle, X, outlined Cancel on the left).
 
 **Usage notes / gotchas:**
 
@@ -1725,9 +1798,9 @@ These apply to the **host class** (`LitElement` or `Md*` subclass). They stack w
 
 ## Hacks
 
-| Module                      | Import path                               | When to use                                                                        |
-| --------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| `dialogCloseNavigationHack` | `titanium/hacks/dialog-navigation-hack`   | Close dialog on SPA navigation without breaking history                            |
-| `dialogZindexHack`          | `titanium/hacks/dialog-zindex-hack`       | Stacking context issues with nested dialogs                                        |
-| `dialogOverflowHacks`       | `titanium/hacks/dialog-overflow-hacks`    | Body scroll lock with dialogs                                                      |
-| `reportValidityIfError`     | `titanium/hacks/report-validity-if-error` | Form validation helper; prefer `LiveValidationController` to clear errors on input |
+| Module                      | Import path                               | When to use                                                                                                                                 |
+| --------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dialogCloseNavigationHack` | `titanium/hacks/dialog-navigation-hack`   | Close dialog on SPA navigation without breaking history                                                                                     |
+| `dialogZIndexHack`          | `titanium/hacks/dialog-zindex-hack`       | Swaps md-dialog's in-page scrim for the native `::backdrop`, so the toolbar and sticky headers (z-index above 1) dim too; call it on `open` |
+| `dialogOverflowHacks`       | `titanium/hacks/dialog-overflow-hacks`    | Body scroll lock with dialogs                                                                                                               |
+| `reportValidityIfError`     | `titanium/hacks/report-validity-if-error` | Form validation helper; prefer `LiveValidationController` to clear errors on input                                                          |
