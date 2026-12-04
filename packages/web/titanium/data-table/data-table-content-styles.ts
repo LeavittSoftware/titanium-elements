@@ -20,8 +20,8 @@ export const dataTableContentStyles = css`
   }
 
   [indicator][green] {
-    background-color: var(--app-accent-color-green);
-    color: var(--app-accent-color-on-green);
+    background-color: var(--leavitt-accent-color-green);
+    color: var(--leavitt-accent-color-on-green);
   }
 
   [indicator][red] {

@@ -61,8 +61,8 @@ export class TitaniumShowHideDemo extends LitElement {
         left: 0;
         bottom: 0;
         right: 0;
-        background: var(--app-accent-color-indigo);
-        color: #fff;
+        background: var(--leavitt-accent-color-violet);
+        color: var(--leavitt-accent-color-on-violet);
         height: 150px;
         max-height: 150px;
         overflow: hidden;
@@ -201,7 +201,7 @@ export class TitaniumShowHideDemo extends LitElement {
         width: 15px;
         height: 15px;
         border-radius: 15px;
-        background: var(--app-accent-color-orange);
+        background: var(--leavitt-accent-color-ochre);
         position: absolute;
         right: -2px;
       }

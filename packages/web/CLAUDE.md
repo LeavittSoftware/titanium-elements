@@ -21,6 +21,39 @@ npm i @leavittsoftware/web
 
 When bumping `@leavittsoftware/web` in a downstream project, read every entry **after** the version currently installed. Each entry lists grep targets, removals, and replacements — not full release history (that lives in-repo at `CHANGELOG.md`).
 
+### 12.0.0 (prerelease)
+
+**Upgrade if coming from:** `< 12.0.0`. Prereleases publish as `12.0.0-beta.N` under the `beta` dist-tag (`npm i @leavittsoftware/web@beta`); `latest` stays on 11.x until 12.0.0 ships. 12.0.0 makes the new Leavitt theme the default: the package ships the theme every site links, and components read `--leavitt-*` tokens instead of `--app-*`. Later betas add to this entry.
+
+**Search downstream for:**
+
+- `theme.css` and `theme-custom.css`: the `<link>` tags in `index.html`, and their entries in the build's static-asset copy list (rollup / vite config)
+- `--app-` anywhere in CSS, `css` template literals, and `index.html`
+
+**Adopt when upgrading to this version:**
+
+- **Link the package theme.** Copy `node_modules/@leavittsoftware/web/leavitt/theme/theme.css` into the build output as `leavitt-theme.css` and link it in `index.html` before the site's own stylesheet, with Manrope:
+
+  ```html
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./leavitt-theme.css" />
+  ```
+
+  Delete the site's `theme.css` (the Material color scheme now comes from the package) and every token in `theme-custom.css` that the package theme defines. Keep a site stylesheet, linked after the theme, only for tokens the site sets differently. See **Theme** below.
+
+**Renamed / API changes:**
+
+| Before                                                | After                                                                                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `--app-<name>`                                        | `--leavitt-<name>` (e.g. `--app-background-color` → `--leavitt-background-color`)                                  |
+| `--app-accent-color-orange` / `-on-orange`            | `--leavitt-accent-color-ochre` / `-on-ochre`                                                                       |
+| `--app-accent-color-indigo` / `-on-indigo`            | `--leavitt-accent-color-violet` / `-on-violet`                                                                     |
+| `--app-accent-color-green-light` / `-on-green-light`  | `--leavitt-accent-color-green` / `-on-green` (an alias of teal that follows the theme; the `-light` pair is fixed) |
+| `--app-accent-color-blue` (profile-picture ring)      | `--leavitt-accent-color-blue`; not defined by the theme, so the ring keeps `#4285f4` unless a site sets it         |
+| `--app-accent-color-green`, `--app-accent-color-teal` | `--leavitt-accent-color-green`, `--leavitt-accent-color-teal` (new teal values)                                    |
+
+Components that read the renamed tokens: `titanium-data-table-core` (`[indicator][green]` pills), `niceBadgeStyles` (green badge), `profile-picture` (ring), `leavitt-service-worker-notifier` (background).
+
 ### Unreleased
 
 - **`titanium-snackbar-stack` fix (11.9.3 was broken).** In the 11.9.3 build every `ShowSnackbarEvent` threw `Cannot read properties of undefined (reading 'unshift')`, error snackbars showed an empty box with only Dismiss buttons, and `dismissAll()` threw `reading 'forEach'`. The cause: the TypeScript 7 compiler renamed the instance field `SnackbarStack` (same name as the class) to `SnackbarStack_1` in the initializer only. The field is now the private `#snackbars`. No required code changes; apps on 11.9.3 should upgrade. The old public `SnackbarStack` array field is gone (nothing downstream read it).
@@ -184,6 +217,20 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 
 - Auth helpers above → `AuthZeroLgUserManager` (see Services — `AuthZeroLgUserManager`)
 - `itemMetaData[].sortExpression: 'Name'` → `getSortExpression: () => 'Name'`
+
+## Theme
+
+**File:** `leavitt/theme/theme.css` (plain CSS, shipped in the package). Sites copy it into their build as `leavitt-theme.css` and link it before their own stylesheet (see the 12.0.0 upgrade entry). It defines:
+
+- The Material color scheme (`--md-sys-color-*`), light on `:root` and dark under `[data-theme='dark']` (set on `<html>` by `ThemePreference`), on screen only so printouts stay light
+- Material component tokens for buttons, fields, switches, dialogs and the progress spinner, with a shared control shape (`--leavitt-control-shape`) and button size (`--leavitt-button-height`, `--leavitt-button-label-size`, `--leavitt-button-label-weight`)
+- Typeface: `--leavitt-brand-font-family` (Manrope) and `--leavitt-brand-heading-font-family`; `--md-ref-typeface-brand` / `-plain` point at it
+- Accent colors with readable `on-` pairs that switch with the theme: `--leavitt-accent-color-{ochre,teal,terracotta,violet}`, plus `green` as an alias of teal
+- Surfaces: `--leavitt-background-color`, `--leavitt-content-background-color`, `--leavitt-card-outline`, `--leavitt-dialog-background-color`, `--leavitt-field-container-color`, `--leavitt-callout-container` / `-outline`
+- The brand palette `--leavitt-brand-<name>` / `--leavitt-brand-on-<name>` (navy, blue, orange, midnight, charcoal, …), each with `-light` / `-dark` values
+- `@property --titanium-drawer-width`, registered so the drawer width can animate
+
+Each themed token has `-light` and `-dark` variants and an unsuffixed token that follows the theme; read the unsuffixed one. A site overrides a token by setting it in its own stylesheet after the theme (for a themed token, set the `-light` / `-dark` variant).
 
 ## Import and registration
 

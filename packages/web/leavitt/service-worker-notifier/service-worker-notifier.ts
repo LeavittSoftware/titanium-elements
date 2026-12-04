@@ -59,7 +59,7 @@ export class LeavittServiceWorkerNotifier extends ThemePreference(LitElement) {
       main {
         display: none;
         position: fixed;
-        background-color: var(--app-background-color);
+        background-color: var(--leavitt-background-color);
         color: var(--md-sys-color-on-background);
 
         cursor: pointer;
@@ -87,7 +87,7 @@ export class LeavittServiceWorkerNotifier extends ThemePreference(LitElement) {
       }
 
       main::backdrop {
-        background-color: var(--app-background-color);
+        background-color: var(--leavitt-background-color);
       }
 
       main:popover-open {

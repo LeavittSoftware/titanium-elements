@@ -111,7 +111,7 @@ export class ProfilePicture extends LitElement {
 
     :host([show-ring]) {
       justify-self: center;
-      border: 3px solid var(--profile-picture-ring-color, var(--app-accent-color-blue, #4285f4));
+      border: 3px solid var(--profile-picture-ring-color, var(--leavitt-accent-color-blue, #4285f4));
       padding: 3px;
     }
 
