@@ -212,20 +212,6 @@ export class LeavittPersonGroupSelect extends TitaniumSingleSelectBase<Partial<P
   static styles = [
     ...TitaniumSingleSelectBase.styles,
     css`
-      /* Compact: 44px tall (10px above and below a 24px line), 15px text and a 24px leading icon, like the toolbar search
-         box, instead of the single select base's 56px field with 18px text. */
-      :host {
-        --md-filled-text-field-input-text-size: 15px;
-        --md-filled-text-field-input-text-line-height: 24px;
-        --md-filled-text-field-label-text-size: 15px;
-        --md-filled-text-field-top-space: 10px;
-        --md-filled-text-field-bottom-space: 10px;
-        --md-filled-text-field-leading-icon-size: 24px;
-        --md-icon-size: 20px;
-        --md-filled-text-field-with-leading-icon-leading-space: 12px;
-        --md-filled-text-field-with-trailing-icon-trailing-space: 12px;
-      }
-
       md-menu-item md-icon[group] {
         width: 40px;
         height: 40px;

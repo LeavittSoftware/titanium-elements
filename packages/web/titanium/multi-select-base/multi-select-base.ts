@@ -720,8 +720,16 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         --md-filled-field-focus-active-indicator-height: 0;
         --md-filled-field-disabled-active-indicator-height: 0;
 
-        --md-menu-container-shape: 16px;
+        /* The popover is a white card on the content surface, with the card outline and 8px corners. */
+        --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
+        --md-menu-container-shape: var(--leavitt-control-shape, 8px);
         --md-menu-top-space: 0;
+      }
+
+      /* The outline sits on the elevation layer, above the sticky search row and section headers. */
+      md-menu::part(elevation) {
+        z-index: 3;
+        box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       titanium-filled-input-validator {
@@ -795,7 +803,7 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         z-index: 2;
 
         background-color: var(--md-menu-container-color, var(--md-sys-color-surface-container));
-        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        border-bottom: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       search-container md-icon {
@@ -813,7 +821,7 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         top: auto;
         bottom: 0;
         border-bottom: none;
-        border-top: 1px solid var(--md-sys-color-outline-variant);
+        border-top: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       :host([opens-up]) div[section-header] {

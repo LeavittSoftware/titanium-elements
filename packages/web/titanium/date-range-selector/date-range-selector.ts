@@ -2,6 +2,7 @@ import '@material/web/icon/icon';
 import '@material/web/field/filled-field';
 import '@material/web/menu/menu';
 import '@material/web/button/text-button';
+import '@material/web/button/filled-tonal-button';
 
 import '@material/web/list/list';
 import '@material/web/list/list-item';
@@ -125,7 +126,9 @@ export class TitaniumDateRangeSelector extends LitElement {
     }
 
     :host {
-      --md-menu-container-shape: 16px;
+      /* The menu is a white card on the content surface, with the card outline and 8px corners. */
+      --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
+      --md-menu-container-shape: var(--leavitt-control-shape, 8px);
 
       --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
       --md-filled-field-active-indicator-height: 0;
@@ -133,6 +136,12 @@ export class TitaniumDateRangeSelector extends LitElement {
       --md-filled-field-hover-active-indicator-height: 0;
       --md-filled-field-focus-active-indicator-height: 0;
       --md-filled-field-disabled-active-indicator-height: 0;
+    }
+
+    /* The outline sits on the elevation layer, above the action row. */
+    md-menu::part(elevation) {
+      z-index: 3;
+      box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
     }
 
     main {
@@ -154,21 +163,21 @@ export class TitaniumDateRangeSelector extends LitElement {
 
     menu-actions {
       display: flex;
-      background-color: var(--md-sys-color-surface-container);
+      background-color: var(--md-menu-container-color);
       z-index: 1;
 
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      border-top: 1px solid var(--md-sys-color-outline-variant);
+      border-top: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
 
       flex-direction: row;
       justify-content: flex-end;
 
       gap: 12px;
       padding: 12px;
-      border-radius: 0 0 16px 16px;
+      border-radius: 0 0 var(--leavitt-control-shape, 8px) var(--leavitt-control-shape, 8px);
     }
 
     input-container {
@@ -191,21 +200,18 @@ export class TitaniumDateRangeSelector extends LitElement {
 
     md-list {
       grid-area: list;
-      --md-list-container-color: --md-sys-color-surface-container;
+      --md-list-container-color: transparent;
 
       max-height: 260px;
       overflow-y: auto;
-      border-right: 1px solid var(--md-sys-color-outline-variant);
+      border-right: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
     }
 
+    /* The selected preset is mint with navy text in both themes. */
     md-list-item[selected] {
-      background-color: rgb(from var(--md-sys-color-primary) r g b / 0.18);
-    }
-
-    @-moz-document url-prefix() {
-      md-list-item[selected] {
-        background-color: var(--md-sys-color-outline-variant);
-      }
+      background-color: var(--md-sys-color-secondary-container);
+      --md-list-item-label-text-color: var(--md-sys-color-on-secondary-container);
+      --md-list-item-leading-icon-color: var(--md-sys-color-on-secondary-container);
     }
 
     span[error] {
@@ -233,7 +239,7 @@ export class TitaniumDateRangeSelector extends LitElement {
 
       md-list {
         max-height: unset;
-        border-top: 1px solid var(--md-sys-color-outline-variant);
+        border-top: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
     }
   `;
@@ -393,7 +399,7 @@ export class TitaniumDateRangeSelector extends LitElement {
           </section>
           <menu-actions
             ><md-text-button @click=${() => (this.open = false)}>Cancel</md-text-button>
-            <md-text-button
+            <md-filled-tonal-button
               ?disabled=${
                 (this.startDate === this.proposedStartDate && this.endDate === this.proposedEndDate && this.proposedRange === this.range) ||
                 (this.type === 'datetime-local' && this.proposedRange === 'custom' && this.proposedStartDate?.length < 16 && this.proposedEndDate?.length < 16)
@@ -408,7 +414,7 @@ export class TitaniumDateRangeSelector extends LitElement {
                 this.dispatchEvent(new Event('change'));
                 this.open = false;
               }}
-              >Set</md-text-button
+              >Set</md-filled-tonal-button
             >
           </menu-actions>
         </main>

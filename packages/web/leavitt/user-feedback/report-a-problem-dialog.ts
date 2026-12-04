@@ -1,6 +1,7 @@
 import '@material/web/dialog/dialog';
-import '@material/web/textfield/outlined-text-field';
+import '@material/web/textfield/filled-text-field';
 import '@material/web/button/text-button';
+import '@material/web/button/filled-tonal-button';
 
 import '../../titanium/snackbar/snackbar-stack';
 import '../../titanium/smart-attachment-input/smart-attachment-input';
@@ -12,7 +13,7 @@ import { PendingStateEvent } from '../../titanium/types/pending-state-event';
 import { h1, p } from '../../titanium/styles/styles';
 import { IssueDto } from '@leavittsoftware/lg-core-typescript';
 import ApiService from '../api-service/api-service';
-import { MdOutlinedTextField } from '@material/web/textfield/outlined-text-field';
+import { MdFilledTextField } from '@material/web/textfield/filled-text-field';
 import { ShowSnackbarEvent } from '../../titanium/snackbar/show-snackbar-event';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../../titanium/hacks/dialog-navigation-hack';
@@ -34,7 +35,7 @@ export class ReportAProblemDialog extends LitElement {
   @query('md-dialog') private accessor dialog!: MdDialog;
   @query('titanium-snackbar-stack') private accessor snackbar!: SnackbarStack;
 
-  @query('md-outlined-text-field') private accessor textArea!: MdOutlinedTextField;
+  @query('md-filled-text-field') private accessor textArea!: MdFilledTextField;
   @query('titanium-smart-attachment-input') private accessor imageInput!: TitaniumSmartAttachmentInput | null;
 
   show() {
@@ -103,8 +104,15 @@ export class ReportAProblemDialog extends LitElement {
         gap: 24px;
       }
 
-      md-outlined-text-field {
+      /* A filled textarea with 8px corners and no underline, like every other field. */
+      md-filled-text-field {
         resize: none;
+        --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
+        --md-filled-text-field-active-indicator-height: 0;
+        --md-filled-text-field-error-active-indicator-height: 0;
+        --md-filled-text-field-hover-active-indicator-height: 0;
+        --md-filled-text-field-focus-active-indicator-height: 0;
+        --md-filled-text-field-disabled-active-indicator-height: 0;
       }
 
       [hidden] {
@@ -135,15 +143,7 @@ export class ReportAProblemDialog extends LitElement {
             Please be specific and provide screenshots of the issue if possible in your report. Your report goes directly to our engineering teams so it can be
             addressed as soon as possible.
           </p>
-          <md-outlined-text-field
-            ?disabled=${this.isLoading}
-            type="textarea"
-            problem
-            label="Describe the issue"
-            rows="5"
-            required
-            outlined
-          ></md-outlined-text-field>
+          <md-filled-text-field ?disabled=${this.isLoading} type="textarea" problem label="Describe the issue" rows="5" required></md-filled-text-field>
           <titanium-smart-attachment-input
             ?disabled=${this.isLoading}
             multiple
@@ -156,7 +156,7 @@ export class ReportAProblemDialog extends LitElement {
 
         <div slot="actions">
           <md-text-button ?disabled=${this.isLoading} @click=${() => this.dialog.close('cancel')}> Cancel </md-text-button>
-          <md-text-button ?disabled=${this.isLoading} @click=${() => this.#submit()}>Submit</md-text-button>
+          <md-filled-tonal-button ?disabled=${this.isLoading} @click=${() => this.#submit()}>Submit</md-filled-tonal-button>
         </div>
       </md-dialog>
     `;

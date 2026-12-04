@@ -378,7 +378,9 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
         --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
         --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
-        --md-menu-container-shape: 16px;
+        /* The menu is a white card on the content surface, with the card outline and 8px corners. */
+        --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
+        --md-menu-container-shape: var(--leavitt-control-shape, 8px);
 
         --md-filled-text-field-active-indicator-height: 0;
         --md-filled-text-field-error-active-indicator-height: 0;
@@ -386,16 +388,25 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         --md-filled-text-field-focus-active-indicator-height: 0;
         --md-filled-text-field-disabled-active-indicator-height: 0;
 
-        --md-filled-text-field-input-text-size: 1.125rem;
-        --md-filled-text-field-input-text-line-height: 1.75rem;
-        --md-filled-text-field-label-text-size: 1.125rem;
-        --md-filled-text-field-top-space: 20px;
-        --md-filled-text-field-bottom-space: 20px;
-        --md-filled-text-field-leading-icon-size: 36px;
-        --md-icon-size: 26px;
+        /* Compact: 44px tall (10px above and below a 24px line), 15px text and a 24px leading icon, like the toolbar
+           search box. */
+        --md-filled-text-field-input-text-size: 15px;
+        --md-filled-text-field-input-text-line-height: 24px;
+        --md-filled-text-field-label-text-size: 15px;
+        --md-filled-text-field-top-space: 10px;
+        --md-filled-text-field-bottom-space: 10px;
+        --md-filled-text-field-leading-icon-size: 24px;
+        --md-icon-size: 20px;
 
-        --md-filled-text-field-with-leading-icon-leading-space: 18px;
-        --md-filled-text-field-with-trailing-icon-trailing-space: 20px;
+        --md-filled-text-field-with-leading-icon-leading-space: 12px;
+        --md-filled-text-field-with-trailing-icon-trailing-space: 12px;
+
+        /* Menu rows 40px; the selected row is mint with navy text in both themes. */
+        --md-menu-item-top-space: 8px;
+        --md-menu-item-bottom-space: 8px;
+        --md-menu-item-one-line-container-height: 40px;
+        --md-menu-item-selected-container-color: var(--md-sys-color-secondary-container);
+        --md-menu-item-selected-label-text-color: var(--md-sys-color-on-secondary-container);
       }
 
       md-filled-text-field {
@@ -409,6 +420,11 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
       md-menu {
         max-height: 500px;
+      }
+
+      :host(:not([shaped])) md-menu::part(elevation) {
+        z-index: 3;
+        box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       md-menu-item {

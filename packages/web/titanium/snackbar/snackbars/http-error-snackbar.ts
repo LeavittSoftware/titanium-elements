@@ -75,6 +75,21 @@ export class HttpErrorSnackbar extends LitElement {
   static styles = [
     ...SimpleSnackbar.styles,
     css`
+      /* An error: a thin red edge on the left. */
+      :host([popover]),
+      :host([open]) {
+        box-shadow:
+          inset 4px 0 0 var(--md-sys-color-error),
+          0 3px 5px -1px rgba(0, 0, 0, 0.2),
+          0 6px 10px 0 rgba(0, 0, 0, 0.14),
+          0 1px 18px 0 rgba(0, 0, 0, 0.12);
+      }
+
+      http-error [detail] {
+        font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+        opacity: 0.8;
+      }
+
       /* HTTP error styles */
       http-error {
         display: grid;

@@ -582,13 +582,8 @@ export const appShellStyles = css`
     titanium-filled-search-input {
       grid-area: search-input;
       max-width: var(--leavitt-search-max-width);
-      --md-filled-text-field-container-shape: var(--leavitt-control-shape);
-      --md-filled-field-container-shape: var(--leavitt-control-shape);
-      /* Same surface as the content card. */
+      /* Same surface as the content card (the box is 44px with 8px corners by default). */
       --md-filled-text-field-container-color: var(--leavitt-content-background-color);
-      /* 44px tall: 10px above and below the 24px line (the package uses 12px). */
-      --md-filled-text-field-top-space: 10px;
-      --md-filled-text-field-bottom-space: 10px;
     }
 
     h3[main-title] {

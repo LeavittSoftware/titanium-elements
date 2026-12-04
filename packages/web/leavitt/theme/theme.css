@@ -344,6 +344,16 @@
   --leavitt-brand-navy: var(--leavitt-brand-navy-light);
   --leavitt-brand-on-navy: var(--leavitt-brand-on-navy-light);
 
+  /* Snackbars: brand navy with white text and a mint action in light; a raised dark gray in dark, where the light navy
+     would glare. */
+  --leavitt-snackbar-container-color-light: var(--leavitt-brand-navy-light);
+  --leavitt-snackbar-text-color-light: var(--leavitt-brand-on-navy-light);
+  --leavitt-snackbar-container-color-dark: rgb(53 53 53);
+  --leavitt-snackbar-text-color-dark: #e3e3e3;
+  --leavitt-snackbar-action-color: var(--md-sys-color-secondary-container);
+  --leavitt-snackbar-container-color: var(--leavitt-snackbar-container-color-light);
+  --leavitt-snackbar-text-color: var(--leavitt-snackbar-text-color-light);
+
   /* Leavitt brand colors. Each one has a readable on- color and a dark mode pair. */
   --leavitt-brand-midnight-light: #0e0005;
   --leavitt-brand-on-midnight-light: #ffffff;
@@ -480,6 +490,8 @@
     --leavitt-brand-logo: var(--leavitt-brand-logo-dark);
     --leavitt-brand-navy: var(--leavitt-brand-navy-dark);
     --leavitt-brand-on-navy: var(--leavitt-brand-on-navy-dark);
+    --leavitt-snackbar-container-color: var(--leavitt-snackbar-container-color-dark);
+    --leavitt-snackbar-text-color: var(--leavitt-snackbar-text-color-dark);
 
     /* Leavitt brand dark */
     --leavitt-brand-midnight: var(--leavitt-brand-midnight-dark);

@@ -138,17 +138,33 @@ export class TitaniumPageControl extends LitElement {
       min-width: 100px;
       overflow: hidden;
       border-radius: 8px;
-      --md-filled-select-text-field-container-color: var(--md-sys-color-surface-container-high);
-      --md-filled-select-text-field-container-shape: 8px;
-      --md-menu-container-shape: 8px;
+      --md-filled-select-text-field-container-color: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
+      --md-filled-select-text-field-container-shape: var(--leavitt-control-shape, 8px);
+      --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
+      --md-menu-container-shape: var(--leavitt-control-shape, 8px);
 
       --md-filled-select-text-field-active-indicator-height: 0;
       --md-filled-select-text-field-error-active-indicator-height: 0;
       --md-filled-select-text-field-hover-active-indicator-height: 0;
       --md-filled-select-text-field-disabled-active-indicator-height: 0;
 
-      --md-filled-field-top-space: 4px;
-      --md-filled-field-bottom-space: 4px;
+      /* 40px tall: 8px above and below the 24px line. */
+      --md-filled-field-top-space: 8px;
+      --md-filled-field-bottom-space: 8px;
+    }
+
+    /* The range (1-10 of 52): small, bold and muted. */
+    span[page-stats] {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface-variant);
+      white-space: nowrap;
+    }
+
+    /* The arrows' hover and press layer is an 8px square like the other controls. */
+    md-icon-button {
+      --md-icon-button-state-layer-shape: var(--leavitt-control-shape, 8px);
+      --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
     }
 
     [hidden] {
@@ -177,7 +193,7 @@ export class TitaniumPageControl extends LitElement {
               </md-select-option>`
           )}
         </md-filled-select>
-        ${this.#getPageStats(this.page, this.count)}
+        <span page-stats>${this.#getPageStats(this.page, this.count)}</span>
         <table-paging>
           <md-icon-button @click=${this.#handleLastPageClick} ?disabled=${this.page === 0 || !this.count || this.disabled}>
             <md-icon>keyboard_arrow_left</md-icon>

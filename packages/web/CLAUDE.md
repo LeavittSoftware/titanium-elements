@@ -45,8 +45,12 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - `<profile-picture` with no `shape`: now square with 8px corners; add `shape="circle"` where a round picture is wanted. `shape="square"` is now the default and can go
 - `nice-badge-styles.ts` and other local copies of the badge styles: use `niceBadgeStyles` from `titanium/styles/nice-badge`. Its badge is no longer `position: absolute` (top/right −1px); position it where it's used
 - Site rules that set `--md-filled-text-field-container-shape`, `--md-filled-field-container-shape` or `--md-filled-select-text-field-container-shape`, including an `:is(titanium-date-input, …, leavitt-person-group-select)` rule: the theme and the components now set 8px corners
-- `leavitt-person-group-select` rules that set `--md-filled-text-field-top-space` / `-input-text-size` / `-leading-icon-size` to make it compact: now its default
+- Rules on any single select (`leavitt-person-group-select`, `leavitt-person-select`, …) that set `--md-filled-text-field-top-space` / `-input-text-size` / `-leading-icon-size` to make it compact: now the default for all of them
 - `profile-picture` inside `titanium-chip` with `margin-left: -8px` / `border-radius: 8px 0 0 8px`: the chip now does this
+- `leavitt-person-group-select`, `leavitt-person-select`, `leavitt-company-select`, `leavitt-person-company-select`, `titanium-icon-picker`, `titanium-address-input`: page layouts that line them up with 56px fields (e.g. a grid row of a select next to an `md-filled-text-field`). Every single select is now 44px without a label (56px with one, 15px text); set the old tokens on the host to keep 18px text
+- `titanium-filled-search-input` rules that set `--md-filled-text-field-container-shape` / `-top-space` / `-bottom-space` to get the 8px, 44px box: now its default. Rules that set `--md-filled-text-field-container-color` to `--leavitt-content-background-color` outside the toolbar make it white on a white card
+- Snackbar overrides: `md-text-button` / `--md-sys-color-inverse-*` rules aimed at `titanium-snackbar-stack`; set `--leavitt-snackbar-container-color`, `--leavitt-snackbar-text-color` and `--leavitt-snackbar-action-color` instead
+- Code that queries `md-outlined-text-field` inside `provide-feedback-dialog` or `report-a-problem-dialog` (tests, page objects): it is now `md-filled-text-field`; `titanium-smart-attachment-input`'s add button is now `md-outlined-button` (was `md-filled-tonal-button`)
 
 **Adopt when upgrading to this version:**
 
@@ -95,11 +99,17 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-app-main-content-container`: 8px corners (`--leavitt-control-shape`, was 28px), height `100dvh - --leavitt-toolbar-height - 12px`, and flush (`100dvh - --leavitt-toolbar-height`, square corners) in drawer mode.
 - `profile-picture-menu`: the toolbar avatar is a square with control-shape corners, and so are its state layer and focus ring. The avatar inside the open menu stays round.
 - `titanium-drawer`: open and close animations run 250ms on `--leavitt-menu-easing` (Material's emphasized decelerate, was `0.25s ease`). The dialog's content column and its scrolling `main` are `minmax(0, 1fr)`, so a long label, or a wrapper element around menu items, ellipsizes instead of widening the drawer. An inline `close()` now slides out: the new read-only `closing` attribute is set for 250ms while `open` is already false. New `card` attribute (inline only): control-shape corners, `100vh - --leavitt-toolbar-height - 12px` tall, `top: 0`, a rounded header with 16px top padding. The `rtl` close animation in flyover mode now plays (its selector never matched).
-- Field corners: `titanium-date-input`, `titanium-date-range-selector`, `titanium-chip-multi-select`, `titanium-multi-select-base`, `titanium-single-select-base` and everything built on it (`titanium-icon-picker`, `titanium-address-input`, `google-address-input`, `leavitt-company-select`, `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`), `titanium-filled-duration-input`, `titanium-filled-youtube-input`, and the fields in the manual address and email-history filter dialogs use `--leavitt-control-shape` (8px, was 16px). Menus keep 16px. The theme sets the same 8px on every `md-filled-text-field`, `md-filled-select` and filled field (all four corners).
+- Field corners: `titanium-date-input`, `titanium-date-range-selector`, `titanium-chip-multi-select`, `titanium-multi-select-base`, `titanium-single-select-base` and everything built on it (`titanium-icon-picker`, `titanium-address-input`, `google-address-input`, `leavitt-company-select`, `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`), `titanium-filled-duration-input`, `titanium-filled-youtube-input`, and the fields in the manual address and email-history filter dialogs use `--leavitt-control-shape` (8px, was 16px). The single select, multi select and date range menus are 8px too (see below); other menus keep 16px. The theme sets the same 8px on every `md-filled-text-field`, `md-filled-select` and filled field (all four corners).
 - `niceBadgeStyles`: a Manrope 700 pill (12px/16px, 20px minimum, `2px 6px` padding). `primary` is brand navy (was the primary color), `secondary` a neutral gray (`surface-container-highest`), red and `green` unchanged. `compact` is 16px; an empty `compact` badge is an 8px dot. Not positioned any more; `titanium-data-table-core` positions its own.
-- `leavitt-person-group-select` is compact by default: 44px tall (10px above and below a 24px line), 15px text and label, 24px leading icon, 12px side spacing. Set the single-select-base tokens on it to get the 56px field back.
 - `titanium-chip`: a slotted `profile-picture` in the `icon` slot runs edge to edge down the chip's left side (32px, square where it meets the label, the chip's 8px corners on the left).
 - `profile-picture` defaults to `shape="square"` (8px corners via `--profile-picture-shape`). The package's selects keep round pictures (explicit `shape="circle"`), as does the 64px picture in the open profile menu. `titanium-profile-picture-stack` shows square pictures with 10px outer corners and a matching `+n` tile.
+- `titanium-snackbar-stack`: snackbars are brand navy in light mode and a raised gray (`rgb(53 53 53)`) in dark, with 8px corners, 500-weight text and a bold mint (`secondary-container`) action instead of Material's lilac `inverse-primary`. HTTP-error snackbars get a 4px red left edge, and their detail line is monospace. New theme tokens: `--leavitt-snackbar-container-color`, `--leavitt-snackbar-text-color` (each with `-light` / `-dark`) and `--leavitt-snackbar-action-color`.
+- `titanium-single-select-base` and every select built on it are compact by default (the 44px look `leavitt-person-group-select` had): 10px above and below a 24px line, 15px text and label, a 24px leading icon (20px `md-icon`), 12px side spacing. With a floating label the field is 56px. Menu rows are 40px, the selected row is mint (`secondary-container`) with navy text, and the menu is a white card (`--leavitt-content-background-color`) with the card outline and 8px corners (was 16px, gray). `shaped` and `large` are unchanged.
+- `titanium-multi-select-base` and `titanium-date-range-selector` popovers: the same white card with the card outline (`--leavitt-card-outline`) and 8px corners, and card-outline dividers. The date range's selected preset is mint with navy text (was a primary tint), and **Set** is a navy `md-filled-tonal-button`.
+- `provide-feedback-dialog` and `report-a-problem-dialog`: the textarea is a filled field with 8px corners and no underline (was a 4px outlined field), and **Submit** is a navy `md-filled-tonal-button`.
+- `titanium-filled-search-input`: 44px tall with 8px corners and the normal field fill (`--leavitt-field-container-color`) by default (was 48px, a 24px-corner pill on `surface-container-high`). `appShellStyles` only sets the toolbar box's fill to the content surface.
+- `titanium-smart-attachment-input`: the drop zone has no fill, a 1px card-outline border and 8px corners, turns dashed teal with a faint teal wash while files are dragged over it, and the add button is a 32px outlined button.
+- `titanium-page-control`: the rows-per-page select is 40px with the theme's field fill and 8px corners, the range text (`1-10 of 52`) is 13px bold and muted, and the arrow buttons' state layer is an 8px square.
 
 ### Unreleased
 
@@ -890,6 +900,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 - Unknown `take` values are added to `pageSizes`
 - Next disabled when `(page+1)*take >= count`
 - Use `local-storage-key` attribute (kebab-case), not `localStorageKey`
+- Styling: a 40px rows-per-page select with 8px corners, the range text in `span[page-stats]` (13px, bold, muted), and 8px-square state layers on the arrows
 
 ---
 
@@ -928,7 +939,9 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Purpose:** Preset + custom date range picker with popover UI.
 
-**Material Web:** Composes `md-filled-field`, `md-menu`, `md-list`, `md-text-button`.
+**Material Web:** Composes `md-filled-field`, `md-menu`, `md-list`, `md-text-button` (Cancel) and `md-filled-tonal-button` (Set).
+
+**Styling:** The menu is a white card (`--leavitt-content-background-color`, `--leavitt-card-outline`, 8px corners); the selected preset is mint (`secondary-container`) with navy text.
 
 **Import:** `import '@leavittsoftware/web/titanium/date-range-selector/date-range-selector.js'`
 
@@ -976,6 +989,8 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 **Purpose:** Full-width filled search field with clear button.
 
 **Material Web:** Composes `md-filled-text-field`; style via `--md-filled-text-field-*` on `:host`.
+
+**Styling:** 44px tall (10px above and below a 24px line), 8px corners, `--leavitt-field-container-color` fill, `max-width: 640px`. `appShellStyles` gives the toolbar's box the content surface and `--leavitt-search-max-width`.
 
 **Import:** `import '@leavittsoftware/web/titanium/search-input/filled-search-input.js'`
 
@@ -1098,6 +1113,8 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 **Purpose:** Generic autocomplete single-select base (extended by domain selects).
 
 **Material Web:** Composes `md-filled-text-field` + `md-menu`; `required` patches inner `md-filled-text-field.checkValidity`.
+
+**Styling:** Compact field: 44px without a label (56px with one), 15px text, a 24px leading icon (`md-icon` 20px), 12px side spacing; set the `--md-filled-text-field-*` tokens on the host for a larger one. The menu is a white card (`--leavitt-content-background-color`, `--leavitt-card-outline`, 8px corners) with 40px rows and a mint selected row; `shaped` keeps its inverse-surface menu.
 
 **Import:** `import '@leavittsoftware/web/titanium/single-select-base/single-select-base.js'`
 
@@ -1235,7 +1252,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Events:** `change`
 
-**Usage notes / gotchas:** Uses internal `titanium-chip-multi-select`; revokes blob URLs on `reset()`
+**Usage notes / gotchas:** Uses internal `titanium-chip-multi-select`; revokes blob URLs on `reset()`. The drop zone has no fill, a card-outline border and 8px corners (dashed teal while files are dragged over it); the add button is a 32px `md-outlined-button`.
 
 ---
 
@@ -1315,6 +1332,8 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Uses:** `titanium-smart-attachment-input`, `titanium-snackbar-stack`
 
+**Styling (both feedback dialogs):** the textarea is an `md-filled-text-field` (8px corners, no underline) and Submit an `md-filled-tonal-button` (navy).
+
 ---
 
 ## Feedback, loading, and error pages
@@ -1334,6 +1353,8 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 **Events listened:** `show-snackbar`
 
 **Usage notes / gotchas:** `display: contents`; place in app shell or dialog (dialogs doing I/O need their own stack)
+
+**Styling:** Theme tokens `--leavitt-snackbar-container-color` (navy in light, `rgb(53 53 53)` in dark), `--leavitt-snackbar-text-color` and `--leavitt-snackbar-action-color` (mint); 8px corners. HTTP-error snackbars add a 4px `--md-sys-color-error` left edge.
 
 ---
 
@@ -1445,8 +1466,6 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 | Property | `.groupFilterParts`       | `string[]`    | Filter clauses joined with `and` ahead of the name search. Default `['not IsExpired']`                                                    |
 
 **Usage notes / gotchas:** Searches people and people groups.
-
-- Compact by default: a 44px field with 15px text and a 24px leading icon (the other single selects are 56px with 18px text). Override the `--md-filled-text-field-*` tokens on the host for the larger size
 
 - Every group result is normalized into the exported `PersonGroupSelectGroup` interface (`Id`, `Name`, `Description?`, `Discriminator?`, `EffectiveMembersCount?`) with `type: 'PeopleGroup'`; the templates read only those fields. `Discriminator` falls back to the type name at the end of `@odata.type`, and `EffectiveMembersCount` to `EffectiveMembers@odata.count`, so entity endpoints work unchanged. Other returned fields stay on the item. `toPersonGroupSelectGroup()` does the same for a group the site sets as `selected`.
 - The icon comes from `Discriminator` (e.g. `JobRolePeopleGroup` → `light_mode`); `PeopleGroup` or no discriminator shows `task_alt`. The `n users` overline shows only when `EffectiveMembersCount` is present.

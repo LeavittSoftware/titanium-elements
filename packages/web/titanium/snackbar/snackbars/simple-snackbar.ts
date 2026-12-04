@@ -77,10 +77,12 @@ export class SimpleSnackbar extends LitElement {
         -webkit-font-smoothing: antialiased;
         margin: 16px;
         padding: 8px;
-        border-radius: 4px;
-        background: var(--md-sys-color-inverse-surface);
-        color: var(--md-sys-color-inverse-on-surface);
+        border-radius: var(--leavitt-control-shape, 8px);
+        background: var(--leavitt-snackbar-container-color, var(--md-sys-color-inverse-surface));
+        color: var(--leavitt-snackbar-text-color, var(--md-sys-color-inverse-on-surface));
         font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
         -webkit-box-shadow:
           0 3px 5px -1px rgba(0, 0, 0, 0.2),
           0 6px 10px 0 rgba(0, 0, 0, 0.14),
@@ -105,8 +107,15 @@ export class SimpleSnackbar extends LitElement {
         margin: 12px;
       }
 
+      /* The action: bold mint (light) on the navy surface. */
       md-text-button {
-        --md-text-button-label-text-color: var(--md-sys-color-inverse-primary);
+        --md-text-button-label-text-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
+        --md-text-button-hover-label-text-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
+        --md-text-button-focus-label-text-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
+        --md-text-button-pressed-label-text-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
+        --md-text-button-hover-state-layer-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
+        --md-text-button-pressed-state-layer-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
+        --md-text-button-label-text-weight: 700;
         align-self: flex-end;
       }
 
