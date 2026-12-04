@@ -235,7 +235,7 @@ export class LeavittPersonGroupSelect extends TitaniumSingleSelectBase<Partial<P
 
   protected override renderSelectedLeadingInputSlot(entity: Partial<Partial<Person | PeopleGroup>>) {
     if (entity.type === 'Person') {
-      return html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="24"></profile-picture>`;
+      return html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="32"></profile-picture>`;
     }
     // A pre-selected group set by the site hasn't been through the search, so normalize it here too.
     const group = toPersonGroupSelectGroup(entity as Partial<PeopleGroup>);

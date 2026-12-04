@@ -401,10 +401,12 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         --md-filled-text-field-with-leading-icon-leading-space: 12px;
         --md-filled-text-field-with-trailing-icon-trailing-space: 12px;
 
-        /* Menu rows 40px; the selected row is mint with navy text in both themes. */
+        /* Menu rows 40px, or 56px with a second line (a 40px picture with 8px above and below); the selected row is mint
+           with navy text in both themes. */
         --md-menu-item-top-space: 8px;
         --md-menu-item-bottom-space: 8px;
         --md-menu-item-one-line-container-height: 40px;
+        --md-menu-item-two-line-container-height: 56px;
         --md-menu-item-selected-container-color: var(--md-sys-color-secondary-container);
         --md-menu-item-selected-label-text-color: var(--md-sys-color-on-secondary-container);
       }
@@ -495,9 +497,20 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         height: 24px;
       }
 
-      /* A person's square picture in the field: 6px corners at 24px (the 8px default reads as a circle at that size). */
+      /* A selected person's picture fills most of the 44px field: 32px with 6px corners, inset 6px on every side, 12px
+         from the name. */
+      md-filled-text-field:has(> profile-picture[slot='leading-icon']) {
+        --md-filled-text-field-leading-icon-size: 32px;
+        --md-filled-text-field-with-leading-icon-leading-space: 6px;
+        --md-filled-text-field-icon-input-space: 12px;
+      }
+
       profile-picture[slot='leading-icon'] {
         --profile-picture-shape: 6px;
+      }
+
+      :host([large]) md-filled-text-field:has(> profile-picture[slot='leading-icon']) {
+        --md-filled-text-field-with-leading-icon-leading-space: 12px;
       }
 
       :host([large]) profile-picture[slot='leading-icon'] {

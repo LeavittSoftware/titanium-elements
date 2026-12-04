@@ -51,8 +51,6 @@ export class LeavittPersonSelectDemo extends LitElement {
               <h1>Pre-load people - match input width</h1>
               <leavitt-person-select
                 match-input-width
-                shaped
-                large
                 label=""
                 .odataParts=${[
                   'top=15',

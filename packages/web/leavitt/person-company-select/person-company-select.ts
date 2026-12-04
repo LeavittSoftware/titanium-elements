@@ -163,7 +163,7 @@ export class LeavittPersonCompanySelect extends TitaniumSingleSelectBase<Partial
 
   protected override renderSelectedLeadingInputSlot(entity: Partial<Partial<Person | Company>>) {
     return entity.type === 'Person'
-      ? html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="24"></profile-picture>`
+      ? html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="32"></profile-picture>`
       : entity.type === 'Company'
         ? html`<img leading slot="leading-icon" src=${getCompanyMarkUrl(entity, this.themePreference)} />`
         : html``;

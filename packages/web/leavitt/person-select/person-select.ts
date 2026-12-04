@@ -220,7 +220,7 @@ export class LeavittPersonSelect extends TitaniumSingleSelectBase<Partial<Person
     return html` <profile-picture
       slot="leading-icon"
       .fileName=${entity?.ProfilePictureCdnFileName || null}
-      size=${this.large ? '48' : '24'}
+      size=${this.large ? '48' : '32'}
     ></profile-picture>`;
   }
 

@@ -98,8 +98,8 @@ export class ProfilePictureMenu extends LitElement {
         position: relative;
       }
 
-      /* The toolbar avatar is a square with the control shape's corners, like the toolbar's other buttons. The larger
-         avatar inside the open menu stays round. */
+      /* The toolbar avatar is a square with the control shape's corners, like the toolbar's other buttons, and so is the
+         larger avatar inside the open menu. */
       #icon-button {
         --md-icon-button-state-layer-shape: var(--leavitt-control-shape, 8px);
         --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
@@ -274,7 +274,7 @@ export class ProfilePictureMenu extends LitElement {
               <md-icon-button aria-label="Close" @click=${() => (this.menu.open = false)}><md-icon>close</md-icon></md-icon-button>
             </header>
             <section identity>
-              <profile-picture shape="circle" .fileName=${this.profilePictureFileName} size="64"></profile-picture>
+              <profile-picture .fileName=${this.profilePictureFileName} size="64"></profile-picture>
               <div>
                 <h1 ellipsis>${this.name}</h1>
                 ${this.company ? html`<h2 ellipsis company>${this.company}</h2>` : ''}
