@@ -132,7 +132,9 @@ export class LeavittPersonCompanySelect extends TitaniumSingleSelectBase<Partial
         const searchFilter = searchTokens.map((token: string) => `(contains(Name, '${token}') OR (contains(Shortname, '${token}')))`).join(' and ');
         odataParts.push(`$filter=${searchFilter}`);
       }
-      const results = await this.apiService?.getAsync<Company>(`Companies?${odataParts.join('&')}`, { abortController: this.#abortController });
+      const results = await this.apiService?.getAsync<Company>(`${this.companyApiControllerName}?${odataParts.join('&')}`, {
+        abortController: this.#abortController,
+      });
       results?.entities.forEach((p) => (p.type = 'Company'));
       return results;
     } catch (error) {

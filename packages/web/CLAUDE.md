@@ -115,6 +115,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`: people's pictures are square, in the menu (40px, 8px corners) and in the field (24px, 6px corners; 8px when `large`), like chips and lists. The open `profile-picture-menu` keeps its round 64px picture.
 - `leavitt-file-explorer`: grid tiles (files and folders) have 12px corners (was 16px) with 11px image tops inside the 1px border, and the name fields in the file and folder dialogs have 8px top corners (was 16px).
 - `profile-picture-menu`: the open menu is a white card (`--leavitt-content-background-color`) with the card outline and 12px corners (was a 28px gray `surface-container` panel); the identity block and the Leavitt apps / Settings buttons use the field fill (`--leavitt-field-container-color`) with 8px corners (the identity block was 24px), and the name is bold.
+- `leavitt-person-company-select`: company searches now call `companyApiControllerName` (default `Companies`, so nothing changes unless it's set); the property was ignored and every company search went to `Companies`. Sites that set it, e.g. to a DTO function like `Companies/GetTestingCompanies()`, now get that endpoint.
 
 ### Unreleased
 
@@ -1448,11 +1449,11 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Import:** `import '@leavittsoftware/web/leavitt/person-company-select/person-company-select.js'`
 
-| Kind     | Name                       | Type / values | Notes        |
-| -------- | -------------------------- | ------------- | ------------ |
-| Property | `.apiService`              | `ApiService`  | **Required** |
-| Property | `peopleApiControllerName`  | `string`      |              |
-| Property | `companyApiControllerName` | `string`      |              |
+| Kind     | Name                       | Type / values | Notes                                              |
+| -------- | -------------------------- | ------------- | -------------------------------------------------- |
+| Property | `.apiService`              | `ApiService`  | **Required**                                       |
+| Property | `peopleApiControllerName`  | `string`      |                                                    |
+| Property | `companyApiControllerName` | `string`      | Default `Companies`; the company search's endpoint |
 
 **Usage notes / gotchas:** Combined people + companies in one autocomplete
 
