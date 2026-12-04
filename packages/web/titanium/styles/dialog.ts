@@ -3,7 +3,8 @@ import { css } from 'lit';
 /**
  * The Leavitt dialog look for `md-dialog`: a header with a bold title, an optional gray subtitle and a 44px outlined
  * close button; dividers under the header and above the footer; a body that scrolls between them; and a footer whose
- * actions sit on the right, with any marked `start` pushed to the left.
+ * actions sit together on the right (Cancel as an `md-text-button`, then the navy primary). An extra secondary action,
+ * such as Reset to defaults, can be marked `start` to sit on the left as an `md-outlined-button`; Cancel never goes there.
  *
  * Add `dialogStyles` to the `static styles` of the component that renders the `md-dialog` (the rules style the dialog's
  * slotted children, so they must live in the same shadow root). Every `md-dialog` in that component opts in.
@@ -28,6 +29,7 @@ import { css } from 'lit';
  *   </section>
  *   <div slot="actions">
  *     <md-outlined-button start>Reset to defaults</md-outlined-button>
+ *     <md-text-button>Cancel</md-text-button>
  *     <md-filled-tonal-button>Done</md-filled-tonal-button>
  *   </div>
  * </md-dialog>
@@ -117,7 +119,7 @@ export const dialogStyles = css`
     border-top: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
   }
 
-  /* Footer: actions on the right; an action marked start, and everything before it, on the left. */
+  /* Footer: Cancel and the primary action together on the right; an extra secondary action marked start on the left. */
   md-dialog > [slot='actions'] {
     display: flex;
     align-items: center;

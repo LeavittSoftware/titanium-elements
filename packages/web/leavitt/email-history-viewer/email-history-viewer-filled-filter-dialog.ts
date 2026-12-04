@@ -1,7 +1,7 @@
 import '../../titanium/date-range-selector/date-range-selector';
 
 import '@material/web/dialog/dialog';
-import '@material/web/button/outlined-button';
+import '@material/web/button/text-button';
 import '@material/web/button/filled-tonal-button';
 import '@material/web/icon/icon';
 import '@material/web/iconbutton/outlined-icon-button';
@@ -234,7 +234,7 @@ export class LeavittEmailHistoryViewerFilledFilterDialog extends LitElement {
           </md-filled-select>
         </form>
         <div slot="actions">
-          <md-outlined-button start @click=${() => this.dialog.close('cancel')}>Cancel</md-outlined-button>
+          <md-text-button @click=${() => this.dialog.close('cancel')}>Cancel</md-text-button>
           <md-filled-tonal-button
             @click=${() => {
               if (!this.hideTemplateFilter) {

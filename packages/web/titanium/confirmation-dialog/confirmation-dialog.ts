@@ -1,5 +1,5 @@
 import '@material/web/dialog/dialog';
-import '@material/web/button/outlined-button';
+import '@material/web/button/text-button';
 import '@material/web/button/filled-tonal-button';
 import '@material/web/icon/icon';
 import '@material/web/iconbutton/outlined-icon-button';
@@ -90,9 +90,7 @@ export default class TitaniumConfirmationDialog extends LitElement {
           <slot></slot>
         </main>
         <div slot="actions">
-          <md-outlined-button start ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}
-            >${this.cancelActionText}</md-outlined-button
-          >
+          <md-text-button ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}>${this.cancelActionText}</md-text-button>
           <md-filled-tonal-button ?disabled=${this.disableConfirmationAction} @click=${() => this.dialog.close('confirmed')}
             >${this.confirmActionText}</md-filled-tonal-button
           >

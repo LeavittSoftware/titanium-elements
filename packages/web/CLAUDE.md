@@ -56,7 +56,7 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - `leavitt-error-page` rules or code that set the inner content container's background (the page set it inline to gray `surface-container-highest` in light mode): it is now the content surface in both themes
 - Site rules that set `--md-*-active-indicator-height: 0` on filled fields, or `--md-menu-container-*` / `--md-menu-item-*` tokens to get white 8px menus with 40px rows: now the theme's defaults
 - Overrides of the shared `a` color, and site link-color rules that worked around the navy links: links now read `--leavitt-link-color`
-- Code that finds `titanium-confirmation-dialog`'s Cancel as an `md-text-button`, or reads the text of its `[slot=headline]` (tests, page objects): Cancel is now an `md-outlined-button`, and the headline also holds the close button, whose icon text is `close`. The same goes for the data table's sort and choose-columns dialogs and the email history filter dialog
+- Code that reads the text of `titanium-confirmation-dialog`'s `[slot=headline]` (tests, page objects): Cancel is still an `md-text-button` beside the confirm button, but the headline also holds the close button, whose icon text is `close`. The same goes for the data table's sort and choose-columns dialogs and the email history filter dialog
 - Site dialogs that hand-build a header with a close button, header and footer dividers, or left-aligned secondary actions: use `dialogStyles`
 - Subclasses of `titanium-single-select-base` that open the menu with `showMdMenu(this.menu)`: call the new protected `openMenu()` so the menu picks its direction and height
 
@@ -140,7 +140,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-email-history-viewer-filled`: **Filter** and **Refresh** are 40px square `md-outlined-icon-button`s (were round `md-icon-button`s), like other page actions.
 - `appShellStyles`: the hamburger's state layer and focus ring are 8px squares, like the other toolbar controls.
 - `leavitt-error-page`: the mark switches to the dark-theme mark in dark (the light mark was nearly invisible), and the message is weight 500 (was 300).
-- **Dialogs.** New `dialogStyles` (`titanium/styles/dialog`, see **Dialog styles**): a bold title with a gray subtitle and a 44px outlined close button, dividers under the header and over the footer, `[section-label]` headings and `<dialog-rows>`, and a footer with any `[start]` action on the left. `titanium-confirmation-dialog`, the data table's **Choose columns** and **Advanced sort** dialogs and the email history **Filter** dialog use it: each header has an X button, **Cancel** is an `md-outlined-button` on the left (was an `md-text-button` beside the confirm button), and each dialog has a subtitle (except the confirmation dialog, which shows `text` in the body).
+- **Dialogs.** New `dialogStyles` (`titanium/styles/dialog`, see **Dialog styles**): a bold title with a gray subtitle and a 44px outlined close button, dividers under the header and over the footer, `[section-label]` headings and `<dialog-rows>`, and a footer with Cancel (`md-text-button`) and the navy primary together on the right (an extra secondary action such as Reset to defaults can be `[start]`, an `md-outlined-button` on the left). `titanium-confirmation-dialog`, the data table's **Choose columns** and **Advanced sort** dialogs and the email history **Filter** dialog use it: each header has an X button, **Cancel** stays an `md-text-button` beside the primary action on the right, and each dialog has a subtitle (except the confirmation dialog, which shows `text` in the body).
 - `titanium-smart-attachment-input`'s delete confirmation and `leavitt-file-explorer`'s file and folder dialogs call `dialogZIndexHack`, so their backdrop dims the toolbar and a sticky `leavitt-app-navigation-header` (md-dialog's own scrim sits under anything with a higher z-index).
 
 ### Unreleased
@@ -525,23 +525,24 @@ Headings use `--titanium-styles-h<n>-font-family`, falling back to `--leavitt-br
   </section>
   <div slot="actions">
     <md-outlined-button start>Reset to defaults</md-outlined-button>
+    <md-text-button>Cancel</md-text-button>
     <md-filled-tonal-button>Done</md-filled-tonal-button>
   </div>
 </md-dialog>
 ```
 
-| Markup                            | Look                                                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `[slot=headline]`                 | Flex row, `24px 28px 20px` padding, card-outline divider under it                                      |
-| `[slot=headline] > :not([close])` | The title block (grows); put the title and an optional `[subtitle]` (16px, gray, weight 400) inside it |
-| `[slot=headline] [close]`         | A 44px `md-outlined-icon-button` with 8px corners and the card outline; you wire up the click          |
-| `[slot=content]`                  | `20px 28px` padding; md-dialog scrolls it between the dividers                                         |
-| `[section-label]`                 | 14px bold gray label with a divider under it; 24px above when it isn't first                           |
-| `<dialog-rows>`                   | A column of rows, 16px above and below each, divided by the card outline                               |
-| `[slot=actions]`                  | Flex row, 8px gap, `16px 28px` padding, card-outline divider over it; actions sit on the right         |
-| `[slot=actions] > [start]`        | Pushes itself and everything before it to the left (secondary actions such as Cancel or Reset)         |
+| Markup                            | Look                                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `[slot=headline]`                 | Flex row, `24px 28px 20px` padding, card-outline divider under it                                               |
+| `[slot=headline] > :not([close])` | The title block (grows); put the title and an optional `[subtitle]` (16px, gray, weight 400) inside it          |
+| `[slot=headline] [close]`         | A 44px `md-outlined-icon-button` with 8px corners and the card outline; you wire up the click                   |
+| `[slot=content]`                  | `20px 28px` padding; md-dialog scrolls it between the dividers                                                  |
+| `[section-label]`                 | 14px bold gray label with a divider under it; 24px above when it isn't first                                    |
+| `<dialog-rows>`                   | A column of rows, 16px above and below each, divided by the card outline                                        |
+| `[slot=actions]`                  | Flex row, 8px gap, `16px 28px` padding, card-outline divider over it; actions sit on the right                  |
+| `[slot=actions] > [start]`        | Pushes itself and everything before it to the left: an extra secondary action (Reset to defaults), never Cancel |
 
-Use `md-outlined-button` for secondary actions and `md-filled-tonal-button` (navy) for the primary one. Call `dialogZIndexHack(dialog)` on `open` so the backdrop dims the toolbar and sticky headers. The LeavittBook **Titanium styles** page shows a full example.
+Put **Cancel** (an `md-text-button`) and the primary action (`md-filled-tonal-button`, navy) together on the right. Only an extra secondary action that isn't Cancel, such as Reset to defaults, goes on the left as an `md-outlined-button start`. Call `dialogZIndexHack(dialog)` on `open` so the backdrop dims the toolbar and sticky headers. The LeavittBook **Titanium styles** page shows a full example.
 
 ### Status pills in data tables
 
@@ -1362,7 +1363,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 
 **Purpose:** Imperative promise-based confirm/cancel dialog.
 
-**Material Web:** Composes `md-dialog` (styled with `dialogStyles`) with an `md-outlined-icon-button` close button in the header and `md-outlined-button` (Cancel, left) / `md-filled-tonal-button` (Confirm, right) actions.
+**Material Web:** Composes `md-dialog` (styled with `dialogStyles`) with an `md-outlined-icon-button` close button in the header and `md-text-button` (Cancel) / `md-filled-tonal-button` (Confirm) actions together on the right.
 
 **Import:** `import '@leavittsoftware/web/titanium/confirmation-dialog/confirmation-dialog.js'`
 
@@ -1602,7 +1603,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Uses:** `titanium-page-control`, filter dialogs, `leavitt-view-sent-email-dialog`
 
-**Page actions:** **Filter** and **Refresh** are 40px `md-outlined-icon-button`s with `title`s. The Filter dialog uses `dialogStyles` (title, subtitle, X, outlined Cancel on the left).
+**Page actions:** **Filter** and **Refresh** are 40px `md-outlined-icon-button`s with `title`s. The Filter dialog uses `dialogStyles` (title, subtitle, X; Cancel and Apply on the right).
 
 **Usage notes / gotchas:**
 

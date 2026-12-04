@@ -6,7 +6,6 @@ import '@leavittsoftware/web/leavitt/app/app-width-limiter';
 import '@api-viewer/docs';
 
 import '@material/web/button/filled-tonal-button';
-import '@material/web/button/outlined-button';
 import '@material/web/iconbutton/outlined-icon-button';
 import '@material/web/button/text-button';
 import '@material/web/dialog/dialog';
@@ -283,7 +282,7 @@ export class TitaniumMultiSelectBaseDemo extends LitElement {
           <titanium-icon-picker validate required label="Team icon"></titanium-icon-picker>
         </form>
         <div slot="actions">
-          <md-outlined-button start @click=${() => this.dialog.close()}>Cancel</md-outlined-button>
+          <md-text-button @click=${() => this.dialog.close()}>Cancel</md-text-button>
           <md-filled-tonal-button @click=${() => this.#saveDialog()}>Save</md-filled-tonal-button>
         </div>
       </md-dialog>
