@@ -64,7 +64,7 @@ export function toPersonGroupSelectGroup<T extends Partial<PersonGroupSelectGrou
 /**
  *  Single select input that searches Leavitt Group users and user groups
  *
- *  @element leavitt-person-select
+ *  @element leavitt-person-group-select
  *
  */
 @customElement('leavitt-person-group-select')

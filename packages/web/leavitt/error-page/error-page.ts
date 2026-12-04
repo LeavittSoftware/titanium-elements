@@ -187,7 +187,7 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
       -webkit-font-smoothing: antialiased;
       font-size: 20px;
       line-height: 22px;
-      font-weight: 300;
+      font-weight: 500;
       letter-spacing: 0.3px;
 
       margin: 0;
@@ -256,7 +256,10 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
           <image-container>
             <div icon-container>
               <slot name="icon">
-                <img mark src="https://cdn01.leavitt.com/public/files/4/icons/lg-mark.svg" />
+                <img
+                  mark
+                  src=${this.themePreference === 'dark' ? 'https://cdn01.leavitt.com/public/files/4/logos/lg-mark-dark.svg' : 'https://cdn01.leavitt.com/public/files/4/icons/lg-mark.svg'}
+                />
               </slot>
             </div>
             <img planet src="https://cdn01.leavitt.com/public/files/4/icons/lg-planet.svg" />

@@ -20,7 +20,23 @@ import { Identifier } from '../types/identifier-interface';
 import { redispatchEvent } from '@material/web/internal/events/redispatch-event';
 import { ThemePreference } from '../../leavitt/theme/theme-preference';
 import { showMdMenu } from '../helpers/show-md-menu';
-import { getRunningAncestorAnimations } from '../helpers/ancestor-animations';
+import { getRunningAncestorAnimations, waitForAncestorAnimations } from '../helpers/ancestor-animations';
+
+/**
+ *  Free space below the field, in pixels, needed for the menu to open downward. Enough for a few rows; the menu
+ *  shrinks to fit the space it gets.
+ */
+const minSpaceBelow = 240;
+
+/**
+ *  Gap, in pixels, kept between the menu and the edge of the viewport.
+ */
+const viewportMargin = 8;
+
+/**
+ *  Tallest the menu gets when there is room.
+ */
+const menuMaxHeight = 500;
 
 @customElement('titanium-single-select-base')
 export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePreference(LitElement) {
@@ -141,6 +157,16 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
   @state() private accessor menuWidth: number | undefined;
 
+  /**
+   *  Set while the menu opens above the field (there was too little room below).
+   */
+  @property({ type: Boolean, attribute: 'opens-up', reflect: true }) private accessor opensUp: boolean = false;
+
+  /**
+   *  The room on the side the menu opens to, less a margin; the menu never runs past the viewport.
+   */
+  @state() private accessor menuRoom: number | undefined;
+
   #resizeObserver: ResizeObserver | null = null;
 
   @state() protected accessor count: number = 0;
@@ -180,16 +206,48 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
   }
 
   /**
-   *  `match-input-width` holds the menu to the field's width; `shaped` makes it at least the field's width.
+   *  `match-input-width` holds the menu to the field's width; `shaped` makes it at least the field's width. The height
+   *  is capped to the room on the side it opens to.
    */
-  #menuWidthStyle() {
-    if (!this.menuWidth) {
-      return '';
+  #menuStyle() {
+    const styles: Array<string> = [];
+    if (this.menuWidth && this.matchInputWidth) {
+      styles.push(`min-width: ${this.menuWidth}px`, `max-width: ${this.menuWidth}px`);
+    } else if (this.menuWidth && this.shaped) {
+      styles.push(`min-width: ${this.menuWidth}px`);
     }
-    if (this.matchInputWidth) {
-      return `min-width: ${this.menuWidth}px; max-width: ${this.menuWidth}px`;
+    styles.push(`max-height: ${Math.min(menuMaxHeight, this.menuRoom ?? menuMaxHeight)}px`);
+    return styles.join('; ');
+  }
+
+  /**
+   *  Opens downward whenever there is reasonable room below the field, and upward only near the bottom of the
+   *  viewport when there is more room above, and caps the menu to that room. md-menu's own flip logic ran the menu to
+   *  the window's edge (over the toolbar, or off the bottom). The menu renders with `no-vertical-flip` so the choice
+   *  holds while it is open.
+   */
+  #chooseDirection() {
+    const rect = this.getTextField()?.getBoundingClientRect();
+    if (!rect) {
+      return;
     }
-    return this.shaped ? `min-width: ${this.menuWidth}px` : '';
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    this.opensUp = spaceBelow < minSpaceBelow && spaceAbove > spaceBelow;
+    this.menuRoom = Math.max(0, Math.floor((this.opensUp ? spaceAbove : spaceBelow) - viewportMargin));
+  }
+
+  /**
+   *  Opens the suggestions menu: picks the side with room (once a moving dialog has settled) and opens it through
+   *  `showMdMenu`. Subclasses that open the menu themselves should call this.
+   */
+  protected async openMenu() {
+    if (!this.menuOpen) {
+      await waitForAncestorAnimations(this);
+      this.#chooseDirection();
+      await this.updateComplete;
+    }
+    await showMdMenu(this.menu);
   }
 
   #stopObservingInputWidth() {
@@ -353,7 +411,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
     this.count = totalSuggestionCount;
     this.awaitingResults = false;
     await this.updateComplete;
-    await showMdMenu(this.menu);
+    await this.openMenu();
   }
 
   async #onInput(searchTerm: string) {
@@ -394,8 +452,8 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
 
         --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
         --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
-        /* The menu is a white card on the content surface, with the card outline and 8px corners. */
-        --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
+        /* The menu is a white card (a raised surface in dark) with the card outline and 8px corners. */
+        --md-menu-container-color: var(--leavitt-menu-container-color, var(--leavitt-content-background-color, var(--md-sys-color-surface-container)));
         --md-menu-container-shape: var(--leavitt-control-shape, 8px);
 
         --md-filled-text-field-active-indicator-height: 0;
@@ -434,10 +492,6 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
       md-circular-progress {
         --md-circular-progress-size: 40px;
         margin-right: 6px;
-      }
-
-      md-menu {
-        max-height: 500px;
       }
 
       md-menu::part(elevation) {
@@ -482,12 +536,9 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         --profile-picture-shape: 6px;
       }
 
+      /* In the large select's pill the picture sits 10px in, clear of the curve. */
       :host([large]) md-filled-text-field:has(> profile-picture[slot='leading-icon']) {
-        --md-filled-text-field-with-leading-icon-leading-space: 12px;
-      }
-
-      :host([large]) profile-picture[slot='leading-icon'] {
-        --profile-picture-shape: var(--leavitt-control-shape, 8px);
+        --md-filled-text-field-with-leading-icon-leading-space: 10px;
       }
 
       img[company-mark] {
@@ -545,7 +596,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
       return;
     }
 
-    showMdMenu(this.menu);
+    this.openMenu();
   }
 
   #onClick(e: MouseEvent) {
@@ -555,7 +606,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
     }
 
     if (!this.menu?.open && this.#canOpenWithoutTyping()) {
-      showMdMenu(this.menu);
+      this.openMenu();
     }
   }
 
@@ -620,7 +671,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         @keydown=${(e: KeyboardEvent) => {
           if (this.suggestions.length > 0 && (e.key == 'Enter' || e.key == 'ArrowDown' || e.key == 'ArrowUp')) {
             if (!this.menu.open) {
-              showMdMenu(this.menu);
+              this.openMenu();
             }
             e.stopPropagation();
             this.menu?.activateNextItem();
@@ -640,7 +691,7 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
       <md-menu
         part="menu"
         suggestions
-        style=${this.#menuWidthStyle()}
+        style=${this.#menuStyle()}
         @opening=${(e) => {
           redispatchEvent(this, e);
           this.menuOpen = true;
@@ -654,7 +705,9 @@ export class TitaniumSingleSelectBase<T extends Identifier> extends ThemePrefere
         .positioning=${this.positioning}
         id="menu"
         anchor="menu-anchor"
-        anchor-corner="end-start"
+        anchor-corner=${this.opensUp ? 'start-start' : 'end-start'}
+        menu-corner=${this.opensUp ? 'end-start' : 'start-start'}
+        no-vertical-flip
         default-focus="list-root"
         skip-restore-focus
         @close-menu=${(e: CloseMenuEvent) => {

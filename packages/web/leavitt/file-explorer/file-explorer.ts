@@ -478,10 +478,11 @@ export class LeavittFileExplorer extends LitElement {
           'main' minmax(150px, 1fr)
           'footer' auto;
 
-        border: 1px solid var(--md-sys-color-outline-variant);
-        background-color: var(--md-sys-color-surface);
+        /* A card on the content surface with the card outline. */
+        border: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
+        background-color: var(--leavitt-content-background-color, var(--md-sys-color-surface));
         color: var(--md-sys-color-on-surface);
-        border-radius: 8px;
+        border-radius: var(--leavitt-control-shape, 8px);
 
         font-family: var(--leavitt-file-explorer-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
         -webkit-font-smoothing: antialiased;
@@ -496,7 +497,7 @@ export class LeavittFileExplorer extends LitElement {
 
         margin: 0;
         padding: 0 12px 0 12px;
-        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        border-bottom: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       header aside {
@@ -507,7 +508,7 @@ export class LeavittFileExplorer extends LitElement {
         font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
         font-size: 18px;
         letter-spacing: -0.264px;
-        font-weight: 400;
+        font-weight: 700;
         flex-direction: row;
         align-items: center;
         gap: 2px;
@@ -661,7 +662,7 @@ export class LeavittFileExplorer extends LitElement {
         gap: 12px;
         align-items: center;
         padding: 6px 8px 6px 24px;
-        border-top: 1px solid var(--md-sys-color-outline-variant);
+        border-top: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       footer span[counts] {

@@ -185,6 +185,17 @@ export class TitaniumChip extends LitElement {
         margin-left: 4px;
       }
 
+      /* Disabled chips fade to Material's disabled opacity and stop reacting. */
+      :host([disabled]) {
+        opacity: 0.38;
+      }
+
+      :host([disabled]) button,
+      :host([disabled]) a {
+        cursor: default;
+        pointer-events: none;
+      }
+
       :host([selected]) button {
         background: var(--titanium-chip-selected-container-color, var(--md-sys-color-secondary-container));
         color: var(--titanium-chip-selected-text-color, var(--md-sys-color-on-secondary-container));

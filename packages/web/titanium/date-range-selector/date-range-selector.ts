@@ -84,6 +84,8 @@ export class TitaniumDateRangeSelector extends LitElement {
   @state() private accessor proposedEndDate: string = '';
   @state() protected accessor open: boolean = false;
   @state() private accessor focused = false;
+  /** Height the menu may use on the side of the field it opens to, measured when it opens. */
+  @state() private accessor menuRoom: number | null = null;
 
   async updated(changedProps) {
     if (changedProps.has('range') || changedProps.has('open')) {
@@ -126,8 +128,8 @@ export class TitaniumDateRangeSelector extends LitElement {
     }
 
     :host {
-      /* The menu is a white card on the content surface, with the card outline and 8px corners. */
-      --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
+      /* The menu is a white card (a raised surface in dark) with the card outline and 8px corners. */
+      --md-menu-container-color: var(--leavitt-menu-container-color, var(--leavitt-content-background-color, var(--md-sys-color-surface-container)));
       --md-menu-container-shape: var(--leavitt-control-shape, 8px);
 
       --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
@@ -144,32 +146,28 @@ export class TitaniumDateRangeSelector extends LitElement {
       box-shadow: inset 0 0 0 1px var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
     }
 
+    /* The menu fits the room beside the field: the presets and dates scroll, the action row stays put. */
     main {
       display: flex;
       flex-direction: column;
+      max-height: var(--titanium-date-range-menu-room, none);
     }
 
     section {
       display: grid;
-      grid: 'list inputs'/ 220px minmax(300px, 1fr);
+      grid: 'list inputs'/ 200px minmax(260px, 1fr);
       gap: 0 24px;
       margin: 0;
-      padding-bottom: 57px;
+      flex: 1 1 auto;
+      min-height: 0;
 
       overflow-y: auto;
-
-      position: relative;
     }
 
     menu-actions {
       display: flex;
+      flex: none;
       background-color: var(--md-menu-container-color);
-      z-index: 1;
-
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
       border-top: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
 
       flex-direction: row;
@@ -194,15 +192,21 @@ export class TitaniumDateRangeSelector extends LitElement {
       width: 100%;
     }
 
-    md-filled-field md-icon {
-      margin: 0 12px;
+    /* Icon and text positions match md-filled-select: 16px from the start icon to the text, the arrow 12px from the edge. */
+    md-filled-field md-icon[slot='start'] {
+      margin-inline: 12px 16px;
+    }
+
+    md-filled-field md-icon[slot='end'] {
+      margin-inline: 16px 0;
     }
 
     md-list {
       grid-area: list;
       --md-list-container-color: transparent;
 
-      max-height: 260px;
+      /* One scroller at a time: the list shrinks with the menu instead of scrolling inside a scrolling section. */
+      max-height: min(260px, calc(var(--titanium-date-range-menu-room, 100vh) - 65px));
       overflow-y: auto;
       border-right: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
     }
@@ -243,6 +247,18 @@ export class TitaniumDateRangeSelector extends LitElement {
       }
     }
   `;
+
+  /** Opens the menu capped to the room below the field, or above it when there is more room there (md-menu flips up). */
+  #openMenu() {
+    const rect = this.shadowRoot?.querySelector('md-filled-field')?.getBoundingClientRect();
+    if (rect) {
+      const viewportMargin = 8;
+      const below = window.innerHeight - rect.bottom - viewportMargin;
+      const above = rect.top - viewportMargin;
+      this.menuRoom = Math.floor(below >= 360 || below >= above ? below : above);
+    }
+    this.open = true;
+  }
 
   #getRange(key: DateRangeKey | string) {
     if (this.customDateRanges) {
@@ -291,11 +307,11 @@ export class TitaniumDateRangeSelector extends LitElement {
           const isOpenKey = event.code === 'Space' || event.code === 'ArrowDown' || event.code === 'Enter';
           if (isOpenKey) {
             event.preventDefault();
-            this.open = true;
+            this.#openMenu();
             return;
           }
         }}
-        @click=${() => (this.open = true)}
+        @click=${() => this.#openMenu()}
         @focus=${() => (this.focused = true)}
         @blur=${() => (this.focused = false)}
       >
@@ -328,7 +344,7 @@ export class TitaniumDateRangeSelector extends LitElement {
           this.#scrollSelectedListItemIntoView();
         }}
       >
-        <main>
+        <main style=${this.menuRoom ? `--titanium-date-range-menu-room: ${this.menuRoom}px` : ''}>
           <section>
             <md-list>
               <!-- Recompute ranges on menu open -->

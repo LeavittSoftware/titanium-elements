@@ -359,7 +359,7 @@ export class TitaniumDrawer extends LitElement {
       font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       color: var(--md-sys-color-on-background);
       margin: 0px;
-      font-weight: 400;
+      font-weight: 700;
       padding: 12px 0px 4px 16px;
     }
 
@@ -368,14 +368,14 @@ export class TitaniumDrawer extends LitElement {
       overflow: hidden;
       text-overflow: ellipsis;
       color: var(--md-sys-color-on-background);
-      font-weight: 400;
+      font-weight: 700;
       margin: 0px;
       padding: 16px 16px 8px 16px;
       min-height: 24px;
     }
 
     ::slotted(h4[sub]) {
-      font-weight: 300;
+      font-weight: 600;
       font-size: 14px;
       padding: 4px 12px 2px 66px;
       cursor: inherit;

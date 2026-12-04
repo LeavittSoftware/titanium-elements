@@ -505,6 +505,8 @@ export const appShellStyles = css`
       background-color: var(--md-sys-color-secondary-container);
       --md-list-item-label-text-color: var(--md-sys-color-on-secondary-container);
       --md-list-item-leading-icon-color: var(--md-sys-color-on-secondary-container);
+      --md-list-item-trailing-icon-color: var(--md-sys-color-on-secondary-container);
+      --md-list-item-supporting-text-color: var(--md-sys-color-on-secondary-container);
       --md-list-item-hover-state-layer-color: var(--md-sys-color-on-secondary-container);
       --md-list-item-pressed-state-layer-color: var(--md-sys-color-on-secondary-container);
       --md-list-item-label-text-weight: 700;
@@ -567,9 +569,12 @@ export const appShellStyles = css`
       margin-right: 6px;
     }
 
+    /* The hamburger's state layer and focus ring are 8px squares, like the toolbar's other controls. */
     md-icon-button[hamburger] {
       grid-area: main-menu-button;
       margin: 0 4px 0 8px;
+      --md-icon-button-state-layer-shape: var(--leavitt-control-shape, 8px);
+      --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
     }
 
     md-circular-progress[root-loading] {

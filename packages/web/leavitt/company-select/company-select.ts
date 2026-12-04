@@ -146,7 +146,7 @@ export class LeavittCompanySelect extends TitaniumSingleSelectBase<Partial<Compa
   protected override renderSelectedLeadingInputSlot(entity: Partial<Company>) {
     return html` <img
       leading
-      style="width: ${this.large ? '40px' : '24px'}; height: ${this.large ? '40px' : '24px'}"
+      style="width: ${this.large ? '32px' : '24px'}; height: ${this.large ? '32px' : '24px'}"
       slot="leading-icon"
       src=${getCompanyMarkUrl(entity, this.themePreference)}
     />`;

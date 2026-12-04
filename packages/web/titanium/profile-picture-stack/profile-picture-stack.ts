@@ -116,7 +116,7 @@ export class TitaniumProfilePictureStack extends LitElement {
 
       profile-picture:hover {
         transform: translateY(-5px);
-        z-index: 1;
+        z-index: 2;
       }
 
       p[full-name] {
@@ -133,6 +133,8 @@ export class TitaniumProfilePictureStack extends LitElement {
         place-items: center;
         border: 2px solid transparent;
         cursor: default;
+        /* Above the picture beside it, so the overlap never covers the count. */
+        z-index: 1;
       }
 
       additional-users p {

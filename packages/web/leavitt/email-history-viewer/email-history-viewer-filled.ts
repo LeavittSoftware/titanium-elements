@@ -13,6 +13,7 @@ import '@material/web/button/filled-tonal-button';
 import '@material/web/button/filled-button';
 import '@material/web/icon/icon';
 import '@material/web/iconbutton/filled-tonal-icon-button';
+import '@material/web/iconbutton/outlined-icon-button';
 
 import { LitElement, PropertyValues, css, html } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
@@ -311,13 +312,13 @@ export default class LeavittEmailHistoryViewerFilled extends LitElement {
       <leavitt-app-main-content-container .pendingStateElement=${this}>
         <main>
           <leavitt-app-navigation-header level1Text="Email history">
-            <md-icon-button slot="trailing" @click=${async () => this.filterDialog.open()}>
+            <md-outlined-icon-button slot="trailing" title="Filter" @click=${async () => this.filterDialog.open()}>
               <md-icon>filter_list</md-icon>
-            </md-icon-button>
+            </md-outlined-icon-button>
 
-            <md-icon-button slot="trailing" @click=${async () => this.#reload()}>
+            <md-outlined-icon-button slot="trailing" title="Refresh" @click=${async () => this.#reload()}>
               <md-icon>refresh</md-icon>
-            </md-icon-button>
+            </md-outlined-icon-button>
 
             <titanium-data-table-action-bar slot="footer" .selected=${this.selected}>
               <leavitt-email-history-viewer-filled-filter-dialog

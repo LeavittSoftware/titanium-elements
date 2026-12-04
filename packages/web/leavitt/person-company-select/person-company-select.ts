@@ -19,7 +19,7 @@ export type Company = CoreCompany & { type: 'Company' };
 /**
  *  Single select input that searches Leavitt users and companies
  *
- *  @element leavitt-person-select
+ *  @element leavitt-person-company-select
  *
  */
 @customElement('leavitt-person-company-select')

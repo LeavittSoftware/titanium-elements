@@ -217,11 +217,7 @@ export class LeavittPersonSelect extends TitaniumSingleSelectBase<Partial<Person
   }
 
   protected override renderSelectedLeadingInputSlot(entity: Partial<Person>) {
-    return html` <profile-picture
-      slot="leading-icon"
-      .fileName=${entity?.ProfilePictureCdnFileName || null}
-      size=${this.large ? '48' : '32'}
-    ></profile-picture>`;
+    return html` <profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="32"></profile-picture>`;
   }
 
   protected override renderSuggestion(person: Partial<Person>) {

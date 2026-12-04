@@ -720,8 +720,11 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         --md-filled-field-focus-active-indicator-height: 0;
         --md-filled-field-disabled-active-indicator-height: 0;
 
-        /* The popover is a white card on the content surface, with the card outline and 8px corners. */
-        --md-menu-container-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container));
+        /* Chips in the field are on the content surface, so they stand out from the gray field. */
+        --titanium-chip-filled-background-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container-lowest));
+
+        /* The popover is a white card (a raised surface in dark) with the card outline and 8px corners. */
+        --md-menu-container-color: var(--leavitt-menu-container-color, var(--leavitt-content-background-color, var(--md-sys-color-surface-container)));
         --md-menu-container-shape: var(--leavitt-control-shape, 8px);
         --md-menu-top-space: 0;
       }
