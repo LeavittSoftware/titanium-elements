@@ -107,7 +107,7 @@ export class SimpleSnackbar extends LitElement {
         margin: 12px;
       }
 
-      /* The action: bold mint (light) on the navy surface. */
+      /* The action: bold, in --leavitt-snackbar-action-color (mint on navy in light, logo blue on light gray in dark). */
       md-text-button {
         --md-text-button-label-text-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
         --md-text-button-hover-label-text-color: var(--leavitt-snackbar-action-color, var(--md-sys-color-inverse-primary));
