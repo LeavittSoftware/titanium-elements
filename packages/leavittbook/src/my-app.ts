@@ -58,6 +58,10 @@ export class MyApp extends PendingStateCatcher(LitElement) {
 
   @query('titanium-drawer[main-menu]') private accessor drawer!: TitaniumDrawer;
 
+  get #isProfilePicturePage() {
+    return this.page === 'profile-picture' || this.page === 'profile-picture-menu';
+  }
+
   #mainMenu = new MainMenuController(this, { drawer: () => this.drawer, onPositionChange: (position) => (this.mainMenuPosition = position) });
 
   #routes: AppRoute[] = [
@@ -521,13 +525,19 @@ export class MyApp extends PendingStateCatcher(LitElement) {
             <md-icon slot="end">passkey</md-icon>
           </md-list-item>
 
-          <md-list-item ?selected=${this.page === 'profile-picture'} href="/profile-picture" type="link">
+          <!-- A parent item with sub pages: appShellStyles draws them on a tree rail (a boxed group in the slim menu), and the
+               group collapses when you leave them. -->
+          <md-list-item ?selected=${this.#isProfilePicturePage} href="/profile-picture" type="link" title="Profile picture">
             <md-icon slot="start">account_circle</md-icon> <span>Profile picture</span>
           </md-list-item>
-
-          <md-list-item ?selected=${this.page === 'profile-picture-menu'} href="/profile-picture-menu" type="link">
-            <md-icon slot="start">account_box</md-icon> <span>Profile picture menu</span>
-          </md-list-item>
+          <sub-menu-group ?open=${this.#isProfilePicturePage} ?inert=${!this.#isProfilePicturePage}>
+            <md-list-item sub ?selected=${this.page === 'profile-picture'} href="/profile-picture" type="link" title="Picture">
+              <md-icon slot="start">image</md-icon> <span>Picture</span>
+            </md-list-item>
+            <md-list-item sub ?selected=${this.page === 'profile-picture-menu'} href="/profile-picture-menu" type="link" title="Profile picture menu">
+              <md-icon slot="start">account_box</md-icon> <span>Menu</span>
+            </md-list-item>
+          </sub-menu-group>
         </section>
         <a
           slot="footer"

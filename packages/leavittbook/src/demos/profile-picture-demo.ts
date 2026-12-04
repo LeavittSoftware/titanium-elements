@@ -33,22 +33,22 @@ export class ProfilePictureDemo extends LitElement {
 
             <div>
               <h1>Default</h1>
-              <p>Default profile picture styles</p>
+              <p>Square with the control shape's 8px corners (<code>--profile-picture-shape</code>)</p>
               <profile-picture></profile-picture>
             </div>
 
             <div>
-              <h1>Square</h1>
-              <p>Square profile picture styles</p>
-              <profile-picture shape="square"></profile-picture>
+              <h1>Circle</h1>
+              <p><code>shape="circle"</code></p>
+              <profile-picture shape="circle"></profile-picture>
             </div>
 
             <div>
               <h1>Color ring</h1>
               <p>Color ring variant</p>
               <item-row>
-                <profile-picture shape="square" show-ring></profile-picture>
                 <profile-picture show-ring></profile-picture>
+                <profile-picture shape="circle" show-ring></profile-picture>
                 <profile-picture profile-picture-link-person-id="11056" show-ring style="--profile-picture-ring-color: purple"></profile-picture>
               </item-row>
             </div>

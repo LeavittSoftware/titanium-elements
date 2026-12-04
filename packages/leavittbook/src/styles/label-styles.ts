@@ -28,11 +28,13 @@ export const labelStyles = css`
     opacity: 0.3;
   }
 
+  /* The two lines sit together in the middle of the 48px row, instead of each taking half of it. */
   label:has(span[supporting-text]) {
     display: grid;
     grid:
       'check line1'
       'check line2' / auto 1fr;
+    align-content: center;
   }
 
   label > md-checkbox,

@@ -21,7 +21,9 @@ const StoryStyles = [
 
     p {
       margin-bottom: 24px;
-      font-size: 13px;
+      font-size: 14px;
+      line-height: 20px;
+      color: color-mix(in srgb, var(--md-sys-color-on-surface) 80%, transparent);
     }
 
     h1 + p {
@@ -32,8 +34,10 @@ const StoryStyles = [
       max-width: inherit;
       margin-bottom: 48px;
       margin-top: 48px;
-      background-color: var(--md-sys-color-surface-container-low);
-      border: none;
+      background-color: var(--leavitt-content-background-color);
+      border: 1px solid var(--leavitt-card-outline);
+      border-radius: 12px;
+      overflow: hidden;
       --ave-primary-color: var(--md-sys-color-primary);
       --ave-accent-color: var(--md-sys-color-primary);
       --ave-secondary-color: var(--md-sys-color-primary);
@@ -42,7 +46,8 @@ const StoryStyles = [
       --ave-tab-color: var(--md-sys-color-on-surface);
       --ave-tab-selected-color: var(--md-sys-color-primary);
       --ave-header-color: var(--md-sys-color-on-surface);
-      --ave-header-background: var(--md-sys-color-surface-variant);
+      --ave-header-background: var(--md-sys-color-surface-container);
+      --ave-border-color: var(--leavitt-card-outline);
       --ave-tab-indicator-size: 6px;
       font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       color: inherit;
@@ -53,7 +58,7 @@ const StoryStyles = [
     }
 
     api-docs::part(docs-value) {
-      font-family: var(--titanium-styles-p-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
+      font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
       font-size: 14px;
@@ -61,9 +66,9 @@ const StoryStyles = [
       letter-spacing: 0.2px;
       line-height: 20px;
       color: var(--md-sys-color-on-surface);
-      background: var(--md-sys-color-surface-container-high);
+      background: var(--md-sys-color-surface-container);
       border: none;
-      border-radius: 12px;
+      border-radius: var(--leavitt-control-shape);
       padding: 4px 12px;
       margin: 8px 0;
       min-height: 24px;
@@ -74,7 +79,7 @@ const StoryStyles = [
     }
 
     api-docs::part(docs-label) {
-      font-family: var(--titanium-styles-h2-font-family, var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif));
+      font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
       -webkit-font-smoothing: antialiased;
       font-size: 13px;
       line-height: 17px;
@@ -95,7 +100,7 @@ const StoryStyles = [
     }
 
     api-docs::part(md-p) {
-      font-family: var(--titanium-styles-p-font-family, var(--leavitt-brand-font-family, 'Manrope', sans-serif));
+      font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
       font-size: 14px;
@@ -111,7 +116,7 @@ const StoryStyles = [
     deprecation-notice {
       background: var(--md-sys-color-surface-container);
       padding: 12px;
-      border-radius: 12px;
+      border-radius: var(--leavitt-control-shape);
       margin-bottom: 24px;
       display: flex;
       place-items: center;
@@ -130,8 +135,8 @@ const StoryStyles = [
 
       kbd {
         background: var(--md-sys-color-surface-container-highest);
-        padding: 2px 4px;
-        border-radius: 28px;
+        padding: 2px 6px;
+        border-radius: 6px;
         font-size: 11px;
         font-weight: 600;
         color: var(--md-sys-color-on-surface);
@@ -148,11 +153,33 @@ const StoryStyles = [
       align-content: start;
     }
 
+    /* Each demo section is an outlined card on the content surface, like skeleton's cards and tiles: the filled (gray)
+       fields read clearly on it. A div inside a section, or one in a slot (dialog headlines and actions), stays plain. */
     leavitt-app-width-limiter {
-      div {
-        background: var(--md-sys-color-surface-container-low);
-        border-radius: 24px;
+      div:not([slot]) {
+        background: var(--leavitt-content-background-color);
+        border: 1px solid var(--leavitt-card-outline);
+        border-radius: 12px;
         padding: 24px;
+
+        h1 {
+          font-size: 20px;
+          line-height: 28px;
+          letter-spacing: -0.01em;
+          margin-bottom: 4px;
+        }
+
+        h1 + p {
+          margin-bottom: 16px;
+        }
+
+        div:not([slot]) {
+          background: none;
+          border: 0;
+          border-radius: 0;
+          padding: 0;
+          margin-top: 0;
+        }
 
         section[buttons] {
           display: flex;
