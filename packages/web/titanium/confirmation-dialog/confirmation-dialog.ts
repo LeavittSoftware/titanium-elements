@@ -55,8 +55,11 @@ export default class TitaniumConfirmationDialog extends LitElement {
         line-height: 22px;
       }
 
+      /* As wide as a size="medium" dialog (the window less 12px a side on phones), but as tall as its content: a short
+         message shouldn't leave an empty body. */
       md-dialog {
-        max-width: 550px;
+        width: min(560px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
         max-height: calc(100vh - 24px);
       }
 
