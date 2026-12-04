@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: 'Prerelease branch only: an explicit bump for the first prerelease of a major (premajor gives X.0.0-beta.0). Leave empty otherwise.'
+        description: 'Prerelease branch only: premajor starts the betas (X.0.0-beta.0). Pushes to that branch publish nothing until then. Leave empty otherwise.'
         required: false
         default: ''
 permissions:
@@ -82,6 +82,17 @@ jobs:
         run: |
           VERSION=$(node -p "require('./packages/web/package.json').version")
           if [ "$GITHUB_REF_NAME" = "rebrand-2027" ]; then
+            # The first prerelease of a major only comes from a manual run with bump = premajor. Until then, pushes
+            # to the branch publish nothing, so merges can't release an 11.x prerelease or start the major early.
+            if [[ "$VERSION" != *-* && -z "$BUMP" ]]; then
+              echo "::notice::$VERSION is not a prerelease yet; run Publish with bump = premajor to start the betas."
+              exit 0
+            fi
+            # Once the branch is on a prerelease, the bump comes from the commits; premajor would skip a major.
+            if [[ "$VERSION" == *-* && -n "$BUMP" ]]; then
+              echo "::error::$VERSION is already a prerelease; leave bump empty."
+              exit 1
+            fi
             npm run lerna:publish-beta -- $BUMP
           elif [[ "$VERSION" == *-* ]]; then
             npm run lerna:publish-graduate
