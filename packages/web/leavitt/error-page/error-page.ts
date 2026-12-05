@@ -25,9 +25,7 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
   @property() accessor message: string | TemplateResult<1> = "It looks like that page doesn't exist.";
 
   @query('canvas[particles]') private accessor canvas!: HTMLCanvasElement;
-  @query('leavitt-app-main-content-container') private accessor container!: HTMLElement;
 
-  #mdSysColorBackground!: string;
   #mdSysColorOnBackground!: string;
   #ctx: CanvasRenderingContext2D | null = null;
   #stars: Star[] = [];
@@ -37,21 +35,13 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
 
   #onThemeChange = (themePreference: ThemePreferenceOption) => {
     this.#setColors(themePreference);
-    this.#applyBackground();
     if (this.#reduceMotion) {
       this.#draw();
     }
   };
 
-  #applyBackground() {
-    if (this.container) {
-      this.container.style.backgroundColor = this.#mdSysColorBackground;
-    }
-  }
-
   firstUpdated() {
     this.#setColors(this.themePreference);
-    this.#applyBackground();
     themePreferenceEvent.subscribe('theme-preference', 'change', this.#onThemeChange);
 
     this.#reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -168,11 +158,7 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
   }
 
   #setColors(themePreference: ThemePreferenceOption) {
-    this.#mdSysColorBackground =
-      themePreference === 'dark'
-        ? getComputedStyle(document.body).getPropertyValue('--md-sys-color-surface-container-lowest')
-        : getComputedStyle(document.body).getPropertyValue('--md-sys-color-surface-container-highest');
-    this.#mdSysColorOnBackground = this.themePreference === 'dark' ? '#5c5959' : '#bfbbbb';
+    this.#mdSysColorOnBackground = themePreference === 'dark' ? '#5c5959' : '#bfbbbb';
   }
 
   static styles = css`
@@ -201,7 +187,7 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
       -webkit-font-smoothing: antialiased;
       font-size: 20px;
       line-height: 22px;
-      font-weight: 300;
+      font-weight: 500;
       letter-spacing: 0.3px;
 
       margin: 0;
@@ -270,7 +256,10 @@ export class LeavittErrorPage extends ThemePreference(LitElement) {
           <image-container>
             <div icon-container>
               <slot name="icon">
-                <img mark src="https://cdn01.leavitt.com/public/files/4/icons/lg-mark.svg" />
+                <img
+                  mark
+                  src=${this.themePreference === 'dark' ? 'https://cdn01.leavitt.com/public/files/4/logos/lg-mark-dark.svg' : 'https://cdn01.leavitt.com/public/files/4/icons/lg-mark.svg'}
+                />
               </slot>
             </div>
             <img planet src="https://cdn01.leavitt.com/public/files/4/icons/lg-planet.svg" />

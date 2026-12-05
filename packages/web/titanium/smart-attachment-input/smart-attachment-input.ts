@@ -5,7 +5,7 @@ import './image-preview-dialog';
 import '@material/web/dialog/dialog';
 import '@material/web/icon/icon';
 import '@material/web/button/text-button';
-import '@material/web/button/filled-tonal-button';
+import '@material/web/button/outlined-button';
 import '@material/web/chips/input-chip';
 
 import { css, LitElement } from 'lit';
@@ -21,6 +21,8 @@ import { getCdnDownloadUrl } from '../helpers/get-cdn-download-url';
 
 import { TitaniumChipMultiSelect } from '../../titanium/chip-multi-select/chip-multi-select';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { DOMEvent } from '../types/dom-event';
 import { getCdnInlineUrl } from '../helpers/get-cdn-Inline-url';
 import { p } from '../styles/p';
 import { html } from 'lit';
@@ -295,15 +297,12 @@ export class TitaniumSmartAttachmentInput extends LitElement {
         display: block;
       }
 
-      :host([is-over]:not([disabled])) drop-scrim {
-        background-color: var(--md-sys-color-outline-variant);
-        opacity: 0.08;
-      }
-
+      /* The drop zone is the filled field's surface (the theme's field fill, 8px corners); no outline. */
       titanium-chip-multi-select {
         position: relative;
       }
 
+      /* Slotted into the field, so it covers the field's box and not the supporting text below it. */
       drop-scrim {
         position: absolute;
         pointer-events: none;
@@ -311,6 +310,24 @@ export class TitaniumSmartAttachmentInput extends LitElement {
         right: 0;
         left: 0;
         bottom: 0;
+        border: 1px dashed transparent;
+        border-radius: var(--leavitt-control-shape, 8px);
+      }
+
+      /* Dragging files over it: a dashed teal outline and a faint teal wash. */
+      :host([is-over]:not([disabled])) drop-scrim {
+        border: 1px dashed var(--leavitt-accent-color-teal, var(--md-sys-color-primary));
+        background-color: color-mix(in srgb, var(--leavitt-accent-color-teal, var(--md-sys-color-primary)) 8%, transparent);
+      }
+
+      /* The add button matches the 32px chips beside it. */
+      md-outlined-button {
+        --md-outlined-button-container-height: 32px;
+        --md-outlined-button-container-shape: var(--leavitt-control-shape, 8px);
+        --md-outlined-button-leading-space: 16px;
+        --md-outlined-button-trailing-space: 16px;
+        --md-outlined-button-with-leading-icon-leading-space: 12px;
+        --md-outlined-button-with-leading-icon-trailing-space: 16px;
       }
 
       [hidden] {
@@ -350,7 +367,7 @@ export class TitaniumSmartAttachmentInput extends LitElement {
         .hasItems=${!!this.files.length}
       >
         <drop-scrim></drop-scrim>
-        <md-filled-tonal-button
+        <md-outlined-button
           ?hidden=${!this.multiple && !!this.files.length}
           .disabled=${this.disabled}
           @click=${() => {
@@ -360,7 +377,7 @@ export class TitaniumSmartAttachmentInput extends LitElement {
             }
           }}
           >${this.addButtonLabel} <md-icon slot="icon">add</md-icon>
-        </md-filled-tonal-button>
+        </md-outlined-button>
         ${repeat(
           this.files,
           (o) => o.file.name,
@@ -406,7 +423,7 @@ export class TitaniumSmartAttachmentInput extends LitElement {
       <crop-and-save-image-dialog .forcePNGOutput=${this.forcePNGOutput} .options=${this.options}></crop-and-save-image-dialog>
       <image-preview-dialog></image-preview-dialog>
 
-      <md-dialog confirm-delete>
+      <md-dialog confirm-delete @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
         <div slot="headline">${this.confirmDeleteHeader}</div>
         <div slot="content"><p>${this.confirmDeleteText}</p></div>
         <div slot="actions">

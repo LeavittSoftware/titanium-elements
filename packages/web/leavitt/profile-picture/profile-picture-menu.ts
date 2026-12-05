@@ -98,9 +98,23 @@ export class ProfilePictureMenu extends LitElement {
         position: relative;
       }
 
+      /* The toolbar avatar is a square with the control shape's corners, like the toolbar's other buttons, and so is the
+         larger avatar inside the open menu. */
+      #icon-button {
+        --md-icon-button-state-layer-shape: var(--leavitt-control-shape, 8px);
+        --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
+
+        > profile-picture {
+          border-radius: var(--leavitt-control-shape, 8px);
+          overflow: hidden;
+        }
+      }
+
+      /* The open menu is the menu surface (a white card in light, a raised surface in dark) with Material's shadow and
+         12px corners; no outline. */
       md-menu {
-        --md-menu-container-shape: 28px;
-        --md-menu-container-color: var(--md-sys-color-surface-container);
+        --md-menu-container-shape: 12px;
+        --md-menu-container-color: var(--leavitt-menu-container-color, var(--md-sys-color-surface-container));
         --md-menu-top-space: 0;
         --md-menu-bottom-space: 0;
 
@@ -132,8 +146,8 @@ export class ProfilePictureMenu extends LitElement {
         gap: 16px;
         align-items: center;
         padding: 16px;
-        border-radius: 24px;
-        background: var(--md-sys-color-surface-container-high);
+        border-radius: var(--leavitt-control-shape, 8px);
+        background: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
         color: var(--md-sys-color-on-surface);
       }
 
@@ -145,7 +159,7 @@ export class ProfilePictureMenu extends LitElement {
       md-menu h1 {
         font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
         font-size: 18px;
-        font-weight: 500;
+        font-weight: 700;
         line-height: 22px;
         margin: 0;
       }
@@ -177,7 +191,7 @@ export class ProfilePictureMenu extends LitElement {
 
       md-menu nav[actions] md-filled-button {
         --md-filled-button-container-height: 48px;
-        --md-filled-button-container-color: var(--md-sys-color-surface-container-high);
+        --md-filled-button-container-color: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
         --md-filled-button-container-elevation: 0;
         --md-filled-button-hover-container-elevation: 0;
         --md-filled-button-focus-container-elevation: 0;
@@ -247,7 +261,7 @@ export class ProfilePictureMenu extends LitElement {
           width: `${this.size}px`,
         })}
       >
-        <profile-picture shape="circle" .fileName=${this.profilePictureFileName} .size=${this.size}></profile-picture>
+        <profile-picture shape="square" .fileName=${this.profilePictureFileName} .size=${this.size}></profile-picture>
       </md-icon-button>
       <md-menu y-offset="4" anchor="icon-button" menu-corner="start-end" anchor-corner="end-end" .positioning=${this.positioning}>
         <main>
@@ -256,7 +270,7 @@ export class ProfilePictureMenu extends LitElement {
               <md-icon-button aria-label="Close" @click=${() => (this.menu.open = false)}><md-icon>close</md-icon></md-icon-button>
             </header>
             <section identity>
-              <profile-picture shape="circle" .fileName=${this.profilePictureFileName} size="64"></profile-picture>
+              <profile-picture .fileName=${this.profilePictureFileName} size="64"></profile-picture>
               <div>
                 <h1 ellipsis>${this.name}</h1>
                 ${this.company ? html`<h2 ellipsis company>${this.company}</h2>` : ''}

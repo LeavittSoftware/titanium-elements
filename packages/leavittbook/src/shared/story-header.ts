@@ -66,14 +66,26 @@ export default class StoryHeader extends LitElement {
         padding-bottom: 24px;
       }
 
+      h1 {
+        margin-bottom: 8px;
+      }
+
+      /* Class and tag names as small code pills. */
       [code] {
-        font-family: Consolas, monospace;
-        font-size: 16px;
+        font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+        font-size: 13px;
+        line-height: 20px;
+        margin: 0;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
       }
 
       info-container {
         display: flex;
-        gap: 6px;
+        flex-wrap: wrap;
+        gap: 8px;
       }
 
       chip-container {
@@ -81,19 +93,13 @@ export default class StoryHeader extends LitElement {
         margin-top: 12px;
         gap: 6px;
       }
-
-      @media (max-width: 1150px) {
-        info-container {
-          flex-direction: column;
-        }
-      }
     `,
   ];
   render() {
     return html`
       <h1>${this.name}</h1>
       <info-container>
-        <p code>${this.className}</p>
+        ${this.className ? html`<p code>${this.className}</p>` : nothing}
         ${this.customElementDeclaration?.tagName ? html`<p code>${'<'}${this.customElementDeclaration?.tagName}${'>'}</p>` : ''}
       </info-container>
       <chip-container>

@@ -2,6 +2,7 @@ import '@material/web/dialog/dialog';
 import '@material/web/button/text-button';
 import '@material/web/button/filled-tonal-button';
 import '@material/web/icon/icon';
+import '@material/web/iconbutton/outlined-icon-button';
 import '@material/web/menu/menu';
 import '@material/web/menu/menu-item';
 
@@ -12,6 +13,8 @@ import { customElement, property, query, state } from 'lit/decorators.js';
 import { TitaniumDataTableCoreMetaData, TitaniumDataTableCoreSortItem } from './data-table-core';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/dialog-navigation-hack';
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '../hacks/dialog-title-hack';
+import { focusFirstControl } from '../helpers/focus-first-control';
 import { DOMEvent } from '../types/dom-event';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { ItemDropEvent } from './draggable-item-base';
@@ -20,6 +23,7 @@ import { MdIconButton } from '@material/web/iconbutton/icon-button';
 import { MdMenu, CloseMenuEvent, MenuItem } from '@material/web/menu/menu';
 import { niceBadgeStyles } from '../styles/nice-badge';
 import { p } from '../styles/p';
+import { dialogStyles } from '../styles/dialog';
 
 export type CloseReason = 'apply' | 'cancel' | 'navigation-close';
 
@@ -52,15 +56,13 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
   static styles = [
     p,
     niceBadgeStyles,
+    dialogStyles,
     css`
       :host {
         display: grid;
       }
 
       md-dialog {
-        max-width: 450px;
-        width: calc(100dvw - 24px);
-
         scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
         scrollbar-width: thin;
       }
@@ -78,33 +80,9 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
         }
       }
 
-      div[slot='headline'] {
-        display: grid;
-        gap: 0px;
-
-        p {
-          font-size: 13px;
-          line-height: 14px;
-          opacity: 0.8;
-        }
-      }
-
       add-container {
         display: grid;
         position: relative;
-      }
-
-      md-menu-item {
-        --md-menu-item-top-space: 6px;
-        --md-menu-item-bottom-space: 6px;
-        --md-menu-item-one-line-container-height: 36px;
-        --md-menu-item-label-text-size: 14px;
-      }
-
-      div[slot='actions'] {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
       }
     `,
   ];
@@ -112,9 +90,14 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
   render() {
     const columnsNotInSort = this.tableMetaData?.itemMetaData.filter((item) => !item.disableSort && !this.sort.some((sort) => sort.key === item.key)) ?? [];
     return html` <md-dialog
+      size="medium"
       @open=${(e: DOMEvent<MdDialog>) => {
         dialogOpenNavigationHack(e.target);
         dialogZIndexHack(e.target);
+        dialogTitleHack(e.target);
+        // Start on the first sort column's direction, or on Cancel ([autofocus]) when there are none.
+        const content = e.target.querySelector('[slot="content"]');
+        queueMicrotask(() => focusFirstControl(content ? [content] : []));
       }}
       @close=${(e: DOMEvent<MdDialog>) => {
         if (e.target.returnValue === 'apply' || e.target.returnValue === 'cancel' || e.target.returnValue === 'navigation-close') {
@@ -125,8 +108,11 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
       }}
     >
       <div slot="headline">
-        <div>Advanced sort</div>
-        <p>Max ${this.tableMetaData?.maxCustomSortColumns ?? 4} sort columns</p>
+        <div>
+          <span>Advanced sort</span>
+          <span subtitle>Up to ${this.tableMetaData?.maxCustomSortColumns ?? 4} sort columns</span>
+        </div>
+        <md-outlined-icon-button close aria-label="Close" @click=${() => this.dialog?.close('cancel')}><md-icon>close</md-icon></md-outlined-icon-button>
       </div>
       <main slot="content">
         <form
@@ -173,7 +159,7 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
         </form>
       </main>
       <div slot="actions">
-        <add-container>
+        <add-container start>
           <md-text-button
             ?disabled=${this.sort.length >= (this.tableMetaData?.maxCustomSortColumns ?? 4)}
             id="menu-anchor"
@@ -218,17 +204,15 @@ export class TitaniumDataTableCoreSettingsSortDialog<T extends object> extends L
             )}
           </md-menu>
         </add-container>
-        <div>
-          <md-text-button @click=${() => this.dialog?.close('cancel')}>Cancel</md-text-button>
-          <md-filled-tonal-button
-            ?disabled=${!this.hasChanges(this.sort, this.#originalSort)}
-            @click=${() => {
-              this.dialog?.close('apply');
-              this.dispatchEvent(new Event('sort-changed'));
-            }}
-            >Apply</md-filled-tonal-button
-          >
-        </div>
+        <md-text-button autofocus @click=${() => this.dialog?.close('cancel')}>Cancel</md-text-button>
+        <md-filled-tonal-button
+          ?disabled=${!this.hasChanges(this.sort, this.#originalSort)}
+          @click=${() => {
+            this.dialog?.close('apply');
+            this.dispatchEvent(new Event('sort-changed'));
+          }}
+          >Apply</md-filled-tonal-button
+        >
       </div>
     </md-dialog>`;
   }

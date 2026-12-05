@@ -1,6 +1,7 @@
 import '@material/web/dialog/dialog';
-import '@material/web/textfield/outlined-text-field';
+import '@material/web/textfield/filled-text-field';
 import '@material/web/button/text-button';
+import '@material/web/button/filled-tonal-button';
 
 import '@leavittsoftware/web/titanium/snackbar/snackbar-stack';
 
@@ -11,7 +12,7 @@ import { PendingStateEvent } from '../../titanium/types/pending-state-event';
 import { h1, p } from '../../titanium/styles/styles';
 import { IssueDto } from '@leavittsoftware/lg-core-typescript';
 import ApiService from '../api-service/api-service';
-import { MdOutlinedTextField } from '@material/web/textfield/outlined-text-field';
+import { MdFilledTextField } from '@material/web/textfield/filled-text-field';
 import { ShowSnackbarEvent } from '../../titanium/snackbar/show-snackbar-event';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { dialogZIndexHack } from '../../titanium/hacks/dialog-zindex-hack';
@@ -31,7 +32,7 @@ export class ProvideFeedbackDialog extends LitElement {
   @property({ type: Object }) accessor userManager!: AuthZeroLgUserManager;
   @query('md-dialog') private accessor dialog!: MdDialog;
   @query('titanium-snackbar-stack') private accessor snackbar!: SnackbarStack;
-  @query('md-outlined-text-field') private accessor textArea!: MdOutlinedTextField;
+  @query('md-filled-text-field') private accessor textArea!: MdFilledTextField;
 
   show() {
     this.reset();
@@ -94,8 +95,15 @@ export class ProvideFeedbackDialog extends LitElement {
         gap: 24px;
       }
 
-      md-outlined-text-field {
+      /* A filled textarea with 8px corners and no underline, like every other field. */
+      md-filled-text-field {
         resize: none;
+        --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
+        --md-filled-text-field-active-indicator-height: 0;
+        --md-filled-text-field-error-active-indicator-height: 0;
+        --md-filled-text-field-hover-active-indicator-height: 0;
+        --md-filled-text-field-focus-active-indicator-height: 0;
+        --md-filled-text-field-disabled-active-indicator-height: 0;
       }
 
       [hidden] {
@@ -131,13 +139,13 @@ export class ProvideFeedbackDialog extends LitElement {
             Please be specific and provide as much detail as possible in your feedback. Your feedback goes directly to our development teams so it can be
             carefully reviewed and planned into the next development cycle.
           </p>
-          <md-outlined-text-field ?disabled=${this.isLoading} type="textarea" feedback label="Feedback" rows="5" required outlined></md-outlined-text-field>
+          <md-filled-text-field ?disabled=${this.isLoading} type="textarea" feedback label="Feedback" rows="5" required></md-filled-text-field>
         </form>
         <titanium-snackbar-stack slot="content" .eventListenerTarget=${this}></titanium-snackbar-stack>
 
         <div slot="actions">
           <md-text-button ?disabled=${this.isLoading} @click=${() => this.dialog.close('cancel')}> Cancel </md-text-button>
-          <md-text-button ?disabled=${this.isLoading} @click=${() => this.#submit()}>Submit</md-text-button>
+          <md-filled-tonal-button ?disabled=${this.isLoading} @click=${() => this.#submit()}>Submit</md-filled-tonal-button>
         </div>
       </md-dialog>
     `;

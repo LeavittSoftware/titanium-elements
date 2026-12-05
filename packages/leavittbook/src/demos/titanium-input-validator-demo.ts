@@ -33,7 +33,6 @@ export class TitaniumInputValidatorDemo extends LitElement {
 
       titanium-filled-input-validator {
         width: 299px;
-        --md-filled-field-container-shape: 16px;
 
         --md-filled-field-active-indicator-height: 0;
         --md-filled-field-error-active-indicator-height: 0;

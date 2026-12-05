@@ -7,7 +7,7 @@ import '@api-viewer/docs';
 import '@material/web/button/filled-tonal-button';
 import '@leavittsoftware/web/leavitt/company-select/company-select';
 
-import { html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { LeavittCompanySelect } from '@leavittsoftware/web/leavitt/company-select/company-select';
 import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
@@ -15,7 +15,7 @@ import { Company } from '@leavittsoftware/lg-core-typescript';
 import { getCompanyMarkUrl } from '@leavittsoftware/web/titanium/helpers/get-company-mark-url';
 import { ThemePreference } from '@leavittsoftware/web/leavitt/theme/theme-preference';
 
-import api3UserService from '../services/api3-user-service';
+import api4UserService from '../services/api4-user-service';
 import StoryStyles from '../styles/story-styles';
 import { AuthIdentityController } from '../services/auth-identity-controller';
 
@@ -26,7 +26,17 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
 
   #auth = new AuthIdentityController(this);
 
-  static styles = [StoryStyles];
+  static styles = [
+    StoryStyles,
+    css`
+      /* Equal columns, so a field with a picture or suffix text is as wide as the rest. */
+      leavitt-app-width-limiter div:not([slot]) item-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+        align-items: start;
+      }
+    `,
+  ];
 
   render() {
     return html`
@@ -46,7 +56,7 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
                 style="width: 400px;"
                 required
                 ?disable-menu-open-on-focus=${this.disableMenuOpenOnFocus}
-                .apiService=${api3UserService}
+                apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
               ></leavitt-company-select>
             </div>
             <div>
@@ -60,7 +70,7 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
                 large
                 required
                 ?disable-menu-open-on-focus=${this.disableMenuOpenOnFocus}
-                .apiService=${api3UserService}
+                apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
               ></leavitt-company-select>
             </div>
 
@@ -72,7 +82,7 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
                 methods-demo
                 required
                 ?disable-menu-open-on-focus=${this.disableMenuOpenOnFocus}
-                .apiService=${api3UserService}
+                apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
               ></leavitt-company-select>
               <section buttons>
                 <md-filled-tonal-button @click=${() => this.methodsSelect.reset()}>reset()</md-filled-tonal-button>
@@ -89,13 +99,13 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
             <div>
               <h1>Default</h1>
               <item-row>
-                <leavitt-company-select disableAutoLoad label="default" .apiService=${api3UserService}></leavitt-company-select>
-                <leavitt-company-select disableAutoLoad label="shaped" shaped .apiService=${api3UserService}></leavitt-company-select>
+                <leavitt-company-select disableAutoLoad label="default" apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}></leavitt-company-select>
+                <leavitt-company-select disableAutoLoad label="shaped" shaped apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}></leavitt-company-select>
                 <leavitt-company-select
                   disableAutoLoad
                   label="pre-selected"
                   .selected=${{ Id: 57, Name: 'Leavitt Group Enterprises' } as never}
-                  .apiService=${api3UserService}
+                  apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-company-select>
                 <leavitt-company-select
                   disableAutoLoad
@@ -107,20 +117,20 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
                     } as never
                   }
                   disabled
-                  .apiService=${api3UserService}
+                  apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-company-select>
                 <leavitt-company-select
                   disableAutoLoad
                   label="placeholder"
                   placeholder="placeholder text"
-                  .apiService=${api3UserService}
+                  apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-company-select>
                 <leavitt-company-select
                   disableAutoLoad
                   label="required"
                   required
                   validationMessage="required"
-                  .apiService=${api3UserService}
+                  apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
                 ></leavitt-company-select>
               </item-row>
             </div>
@@ -135,12 +145,12 @@ export class LeavittCompanySelectDemo extends ThemePreference(LitElement) {
                     <span slot="supporting-text">${company.ShortName || '-'}</span>
                     <img
                       loading="lazy"
-                      style="max-width: 100px;width:100%;background:white;border-radius:8px"
+                      style="max-width: 100px;width:100%;border-radius:8px"
                       slot="start"
                       src=${getCompanyMarkUrl(company, this.themePreference)}
                     />
                   </md-menu-item>`}
-                .apiService=${api3UserService}
+                apiControllerName="Companies/GetTestingCompanies()" .apiService=${api4UserService}
               ></leavitt-company-select>
             </div>
 

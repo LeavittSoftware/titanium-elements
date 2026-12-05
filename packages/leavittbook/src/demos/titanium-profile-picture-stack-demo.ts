@@ -61,7 +61,7 @@ export class TitaniumProfilePictureStackDemo extends LitElement {
             <story-header name="Titanium profile picture stack" className="TitaniumProfilePictureStack"></story-header>
 
             <div>
-              <h1>Default size (24px)</h1>
+              <h1>Default size (30px)</h1>
               <item-row>
                 <titanium-profile-picture-stack .people=${this.people}></titanium-profile-picture-stack>
                 <p>${this.people.length} people</p>
@@ -95,7 +95,7 @@ export class TitaniumProfilePictureStackDemo extends LitElement {
             <div>
               <h1>With max display limit</h1>
               <stack-container>
-                <titanium-profile-picture-stack max-display="3" .people=${this.manyPeople}></titanium-profile-picture-stack>
+                <titanium-profile-picture-stack .max=${3} .people=${this.manyPeople}></titanium-profile-picture-stack>
                 <p>Showing 3 of ${this.manyPeople.length} people</p>
               </stack-container>
             </div>

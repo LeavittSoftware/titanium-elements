@@ -50,13 +50,14 @@ Use `connectedCallback` / `disconnectedCallback` for per-visit setup and teardow
 
 **Intentional differences from skeleton `my-app.ts`** (do not re-flag in drift checks):
 
-| Leavittbook                                                                                    | Why                                                                                 |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `#getActivePageElement` (`${page}-demo` lookup) + `await this.updateComplete` in `#changePage` | Demos mount only after render, so the element exists only once the update completes |
-| `UserManager.initialize()` in `connectedCallback`, no auth gate before `#route`                | The gallery is public; demos gate themselves (see Auth)                             |
-| No `#clearRouteScopedState()`                                                                  | No route-scoped `@state` ids (no middleware or param routes)                        |
-| `'navigation' in window` guard in `disconnectedCallback`                                       | Avoids a throw on unsupported browsers                                              |
-| `drawer` field name (skeleton: `mainMenuDrawer`)                                               | Cosmetic                                                                            |
+| Leavittbook                                                                                         | Why                                                                                 |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `#getActivePageElement` (`${page}-demo` lookup) + `await this.updateComplete` in `#changePage`      | Demos mount only after render, so the element exists only once the update completes |
+| `UserManager.initialize()` in `connectedCallback`, no auth gate before `#route`                     | The gallery is public; demos gate themselves (see Auth)                             |
+| No `#clearRouteScopedState()`                                                                       | No route-scoped `@state` ids (no middleware or param routes)                        |
+| `'navigation' in window` guard in `disconnectedCallback`                                            | Avoids a throw on unsupported browsers                                              |
+| `drawer` field name (skeleton: `mainMenuDrawer`)                                                    | Cosmetic                                                                            |
+| `appShellStyles` + `MainMenuController` from the package instead of copied shell CSS and menu logic | The package owns the shell; `my-app-styles.ts` keeps only the text home link        |
 
 ## Auth
 
@@ -89,6 +90,7 @@ After each route change, `my-app` sets `showSearch` from the active page’s `se
 - Pair `background` / accent tokens with matching `on-*` foreground tokens
 - Use `labelStyles` for checkbox/radio/switch labels when present
 - Minimum 13px font-size in component-local CSS
+- Each top-level `<div>` in a demo's `leavitt-app-width-limiter` is a section: a card filled with `--leavitt-card-color` (no outline, `story-styles.ts`) with an `h1` title (20px there) and a muted `p`. Fields in a section use `--leavitt-card-field-container-color` (set on the section). A block inside a section that needs to stand apart, such as a list page or the file explorer's page, is white (`--leavitt-content-background-color`), never outlined. Outlines are only for outlined buttons and app tiles
 - `@property()` / `@state()` use `accessor` (Lit 3)
 - `promiseTracking` + `PendingStateEvent` for async work; `ShowSnackbarEvent` for errors
 
@@ -100,9 +102,9 @@ LeavittBook uses the package theme, `packages/web/leavitt/theme/theme.css`, link
 
 When drift-checking against [skeleton.leavitt.com](https://github.com/LeavittSoftware/skeleton.leavitt.com) `develop`:
 
-| Skeleton                                                                                                                        | Leavittbook                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `src/styles/my-app-styles.ts`, `form-styles.ts`, `hero-styles.ts`, `input-styles.ts`, `label-styles.ts`, `nice-badge-styles.ts` | `packages/leavittbook/src/styles/` (keep `story-styles.ts`) |
-| `.editorconfig`, `.vscode/settings.json`                                                                                        | monorepo root                                               |
+| Skeleton                                                                                                                                                                           | Leavittbook                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `src/styles/my-app-styles.ts`, `form-styles.ts`, `hero-styles.ts`, `input-styles.ts`, `label-styles.ts` (skeleton’s `nice-badge-styles.ts` is the package’s `niceBadgeStyles` now) | `packages/leavittbook/src/styles/` (keep `story-styles.ts`) |
+| `.editorconfig`, `.vscode/settings.json`                                                                                                                                           | monorepo root                                               |
 
 Do **not** copy skeleton’s `my-app.ts` routing model wholesale — see routing section above.

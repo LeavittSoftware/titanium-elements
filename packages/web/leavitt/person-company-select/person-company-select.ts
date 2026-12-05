@@ -19,7 +19,7 @@ export type Company = CoreCompany & { type: 'Company' };
 /**
  *  Single select input that searches Leavitt users and companies
  *
- *  @element leavitt-person-select
+ *  @element leavitt-person-company-select
  *
  */
 @customElement('leavitt-person-company-select')
@@ -132,7 +132,9 @@ export class LeavittPersonCompanySelect extends TitaniumSingleSelectBase<Partial
         const searchFilter = searchTokens.map((token: string) => `(contains(Name, '${token}') OR (contains(Shortname, '${token}')))`).join(' and ');
         odataParts.push(`$filter=${searchFilter}`);
       }
-      const results = await this.apiService?.getAsync<Company>(`Companies?${odataParts.join('&')}`, { abortController: this.#abortController });
+      const results = await this.apiService?.getAsync<Company>(`${this.companyApiControllerName}?${odataParts.join('&')}`, {
+        abortController: this.#abortController,
+      });
       results?.entities.forEach((p) => (p.type = 'Company'));
       return results;
     } catch (error) {
@@ -161,7 +163,7 @@ export class LeavittPersonCompanySelect extends TitaniumSingleSelectBase<Partial
 
   protected override renderSelectedLeadingInputSlot(entity: Partial<Partial<Person | Company>>) {
     return entity.type === 'Person'
-      ? html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} shape="circle" size="24"></profile-picture>`
+      ? html`<profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="32"></profile-picture>`
       : entity.type === 'Company'
         ? html`<img leading slot="leading-icon" src=${getCompanyMarkUrl(entity, this.themePreference)} />`
         : html``;
@@ -170,7 +172,7 @@ export class LeavittPersonCompanySelect extends TitaniumSingleSelectBase<Partial
   protected override renderSuggestion(entity: Partial<Partial<Person | Company>>) {
     return entity.type === 'Person'
       ? html`<md-menu-item .item=${entity} ?selected=${this.selected?.Id === entity.Id}>
-          <profile-picture slot="start" .fileName=${entity?.ProfilePictureCdnFileName ?? null} shape="circle" size="40"></profile-picture>
+          <profile-picture slot="start" .fileName=${entity?.ProfilePictureCdnFileName ?? null} size="40"></profile-picture>
           <span slot="headline">${entity.Name}</span>
           <span slot="supporting-text">${entity.CompanyName}</span>
         </md-menu-item>`

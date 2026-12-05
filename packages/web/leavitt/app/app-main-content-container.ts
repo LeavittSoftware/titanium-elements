@@ -17,9 +17,10 @@ export class LeavittAppContentContainer extends LitElement {
     css`
       :host {
         display: grid;
-        border-radius: 28px;
+        border-radius: var(--leavitt-control-shape, 8px);
         background-color: var(--md-sys-color-surface-container-lowest);
-        height: calc(100dvh - (64px + 12px));
+        /* The toolbar's height comes from the app shell (--leavitt-toolbar-height), with 12px of space under the card. */
+        height: calc(100dvh - var(--leavitt-toolbar-height, 64px) - 12px);
         box-sizing: border-box;
         overflow: hidden;
 
@@ -30,7 +31,7 @@ export class LeavittAppContentContainer extends LitElement {
 
       :host([main-menu-position='drawer']) {
         border-radius: 0;
-        height: calc(100dvh - (54px + 12px));
+        height: calc(100dvh - var(--leavitt-toolbar-height, 64px));
         margin-right: 0;
       }
 
@@ -39,7 +40,7 @@ export class LeavittAppContentContainer extends LitElement {
         overflow-y: auto;
 
         scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
-        border-radius: 28px;
+        border-radius: var(--leavitt-control-shape, 8px);
       }
 
       /* The host squares off in drawer mode, so the scroller has to as well — its

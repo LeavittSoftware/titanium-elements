@@ -134,6 +134,8 @@
 }
 
 :root {
+  color-scheme: light;
+
   /* Brand tokens: light */
   /* Every button is 40px tall, Material's default, so outlined buttons line up with filled ones. */
   --leavitt-button-height: 40px;
@@ -147,6 +149,11 @@
   --md-filled-button-container-shape: var(--leavitt-control-shape);
   --md-filled-tonal-button-container-shape: var(--leavitt-control-shape);
   --md-outlined-button-container-shape: var(--leavitt-control-shape);
+
+  /* Filled fields have the same corners as buttons, all four (Material rounds only the top). */
+  --md-filled-text-field-container-shape: var(--leavitt-control-shape);
+  --md-filled-select-text-field-container-shape: var(--leavitt-control-shape);
+  --md-filled-field-container-shape: var(--leavitt-control-shape);
 
   /* Button labels are Manrope Bold at 15px (Material's default is 14px Medium). */
   --leavitt-button-label-size: 15px;
@@ -220,6 +227,41 @@
   --md-filled-select-text-field-container-color: var(--leavitt-field-container-color);
   --md-filled-field-container-color: var(--leavitt-field-container-color);
 
+  /* Filled fields have no underline (active indicator) in any state, like the titanium inputs. */
+  --md-filled-text-field-active-indicator-height: 0;
+  --md-filled-text-field-hover-active-indicator-height: 0;
+  --md-filled-text-field-focus-active-indicator-height: 0;
+  --md-filled-text-field-disabled-active-indicator-height: 0;
+  --md-filled-select-text-field-active-indicator-height: 0;
+  --md-filled-select-text-field-hover-active-indicator-height: 0;
+  --md-filled-select-text-field-focus-active-indicator-height: 0;
+  --md-filled-select-text-field-disabled-active-indicator-height: 0;
+  --md-filled-field-active-indicator-height: 0;
+  --md-filled-field-hover-active-indicator-height: 0;
+  --md-filled-field-focus-active-indicator-height: 0;
+  --md-filled-field-disabled-active-indicator-height: 0;
+
+  /* Menus (md-menu, and md-filled-select's options) are a white card with 8px corners in light and a raised surface in
+     dark, with 40px rows (56px with a second line), 15px labels and a mint selected row. The selects add the card
+     outline, which a page-level token can't reach. */
+  --leavitt-menu-container-color-light: var(--md-sys-color-surface-container-lowest);
+  --leavitt-menu-container-color-dark: var(--md-sys-color-surface-container-high);
+  --leavitt-menu-container-color: var(--leavitt-menu-container-color-light);
+  --md-menu-container-color: var(--leavitt-menu-container-color);
+  --md-menu-container-shape: var(--leavitt-control-shape);
+  --md-menu-item-top-space: 6px;
+  --md-menu-item-bottom-space: 6px;
+  --md-menu-item-one-line-container-height: 40px;
+  --md-menu-item-two-line-container-height: 56px;
+  --md-menu-item-label-text-size: 15px;
+  --md-menu-item-selected-container-color: var(--md-sys-color-secondary-container);
+  --md-menu-item-selected-label-text-color: var(--md-sys-color-on-secondary-container);
+
+  /* Links are the logo blue in light and the light primary blue in dark, so they stand out from body text. */
+  --leavitt-link-color-light: var(--leavitt-brand-logo-light);
+  --leavitt-link-color-dark: rgb(173 200 240);
+  --leavitt-link-color: var(--leavitt-link-color-light);
+
   /* Dialogs are white in the light theme (dark keeps Material's raised surface) with 16px corners and a 26px Manrope
      Bold headline. */
   --leavitt-dialog-background-color-light: var(--md-sys-color-surface-container-lowest);
@@ -245,6 +287,14 @@
   --md-outlined-icon-button-pressed-icon-color: var(--leavitt-brand-navy);
   --md-outlined-icon-button-hover-state-layer-color: var(--leavitt-brand-navy);
   --md-outlined-icon-button-pressed-state-layer-color: var(--leavitt-brand-navy);
+  /* A selected toggle icon button is mint with a navy icon, like other selected items (Material's is a charcoal block). */
+  --md-outlined-icon-button-selected-container-color: var(--md-sys-color-secondary-container);
+  --md-outlined-icon-button-selected-icon-color: var(--md-sys-color-on-secondary-container);
+  --md-outlined-icon-button-selected-hover-icon-color: var(--md-sys-color-on-secondary-container);
+  --md-outlined-icon-button-selected-focus-icon-color: var(--md-sys-color-on-secondary-container);
+  --md-outlined-icon-button-selected-pressed-icon-color: var(--md-sys-color-on-secondary-container);
+  --md-outlined-icon-button-selected-hover-state-layer-color: var(--md-sys-color-on-secondary-container);
+  --md-outlined-icon-button-selected-pressed-state-layer-color: var(--md-sys-color-on-secondary-container);
 
   --md-filled-button-container-color: var(--leavitt-accent-color-teal);
   --md-filled-button-label-text-color: var(--leavitt-accent-color-on-teal);
@@ -287,7 +337,8 @@
   --leavitt-accent-color-violet-dark: #cfbdff;
   --leavitt-accent-color-on-violet-dark: #38197c;
 
-  /* Warm callout (announcements, deadlines): a pale ochre surface with a deeper ochre outline. Text on it uses on-surface. */
+  /* Warm callout (announcements, deadlines): a pale ochre surface. Text on it uses on-surface. The deeper ochre -outline is
+     kept for sites that already draw it; containers are set apart by their surface, not an outline. */
   --leavitt-callout-container-light: #fcefd4;
   --leavitt-callout-outline-light: #e7c472;
   --leavitt-callout-container-dark: #3a2d14;
@@ -330,7 +381,22 @@
   --leavitt-background-color: var(--md-sys-color-surface-container-low);
   --leavitt-content-background-color: var(--md-sys-color-surface-container-lowest);
 
-  /* Card outline: a cool gray in light, the theme's dark outline gray in dark. */
+  /* Containers are set apart by a surface, not an outline. A card, panel or other container placed on the content card
+     uses --leavitt-card-color: the shell's cool gray (surface-container-low) in light, a step above the near-black
+     content card (surface-container) in dark. Outlines are for buttons and app tiles. */
+  --leavitt-card-color-light: var(--md-sys-color-surface-container-low);
+  --leavitt-card-color-dark: var(--md-sys-color-surface-container);
+  --leavitt-card-color: var(--leavitt-card-color-light);
+  /* A field on such a card needs a step darker fill than the normal field (surface-container in light, which is too close
+     to the card's gray). The field tokens resolve on :root, so a card sets them itself:
+       --leavitt-field-container-color, --md-filled-text-field-container-color,
+       --md-filled-select-text-field-container-color and --md-filled-field-container-color
+     all to var(--leavitt-card-field-container-color). */
+  --leavitt-card-field-container-color-light: var(--md-sys-color-surface-container-highest);
+  --leavitt-card-field-container-color-dark: var(--md-sys-color-surface-container-highest);
+  --leavitt-card-field-container-color: var(--leavitt-card-field-container-color-light);
+
+  /* Card outline (outlined buttons, app tiles and row dividers): a cool gray in light, the dark outline gray in dark. */
   --leavitt-card-outline-light: #e0e6ec;
   --leavitt-card-outline-dark: #43474a;
   --leavitt-card-outline: var(--leavitt-card-outline-light);
@@ -338,6 +404,18 @@
   --leavitt-brand-logo: var(--leavitt-brand-logo-light);
   --leavitt-brand-navy: var(--leavitt-brand-navy-light);
   --leavitt-brand-on-navy: var(--leavitt-brand-on-navy-light);
+
+  /* Snackbars: brand navy with white text and a mint action in light; light gray with near-black text and a logo-blue
+     action in dark, so they stand out from the dark page the way the navy one does from the light page. */
+  --leavitt-snackbar-container-color-light: var(--leavitt-brand-navy-light);
+  --leavitt-snackbar-text-color-light: var(--leavitt-brand-on-navy-light);
+  --leavitt-snackbar-action-color-light: var(--md-sys-color-secondary-container);
+  --leavitt-snackbar-container-color-dark: #e3e3e3;
+  --leavitt-snackbar-text-color-dark: #1b1b1b;
+  --leavitt-snackbar-action-color-dark: var(--leavitt-brand-logo-light);
+  --leavitt-snackbar-action-color: var(--leavitt-snackbar-action-color-light);
+  --leavitt-snackbar-container-color: var(--leavitt-snackbar-container-color-light);
+  --leavitt-snackbar-text-color: var(--leavitt-snackbar-text-color-light);
 
   /* Leavitt brand colors. Each one has a readable on- color and a dark mode pair. */
   --leavitt-brand-midnight-light: #0e0005;
@@ -447,6 +525,9 @@
 /* Brand tokens: dark */
 @media screen {
   [data-theme='dark'] {
+    /* Native scrollbars, form controls and the canvas follow the theme. */
+    color-scheme: dark;
+
     --leavitt-callout-container: var(--leavitt-callout-container-dark);
     --leavitt-callout-outline: var(--leavitt-callout-outline-dark);
 
@@ -467,14 +548,21 @@
 
     /* Surfaces */
     --leavitt-card-outline: var(--leavitt-card-outline-dark);
+    --leavitt-card-color: var(--leavitt-card-color-dark);
+    --leavitt-card-field-container-color: var(--leavitt-card-field-container-color-dark);
     --leavitt-dialog-background-color: var(--leavitt-dialog-background-color-dark);
     --leavitt-field-container-color: var(--leavitt-field-container-color-dark);
+    --leavitt-menu-container-color: var(--leavitt-menu-container-color-dark);
+    --leavitt-link-color: var(--leavitt-link-color-dark);
     --leavitt-background-color: var(--md-sys-color-surface-container-low);
     --leavitt-content-background-color: var(--md-sys-color-surface-container-lowest);
 
     --leavitt-brand-logo: var(--leavitt-brand-logo-dark);
     --leavitt-brand-navy: var(--leavitt-brand-navy-dark);
     --leavitt-brand-on-navy: var(--leavitt-brand-on-navy-dark);
+    --leavitt-snackbar-container-color: var(--leavitt-snackbar-container-color-dark);
+    --leavitt-snackbar-text-color: var(--leavitt-snackbar-text-color-dark);
+    --leavitt-snackbar-action-color: var(--leavitt-snackbar-action-color-dark);
 
     /* Leavitt brand dark */
     --leavitt-brand-midnight: var(--leavitt-brand-midnight-dark);

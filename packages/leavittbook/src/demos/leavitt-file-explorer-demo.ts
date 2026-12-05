@@ -7,7 +7,7 @@ import '@api-viewer/docs';
 import '@leavittsoftware/web/titanium/snackbar/snackbar-stack';
 import '@leavittsoftware/web/leavitt/file-explorer/file-explorer';
 
-import { html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import StoryStyles from '../styles/story-styles';
@@ -30,7 +30,18 @@ export class LeavittFileExplorerDemo extends LitElement {
     }
   }
 
-  static styles = [StoryStyles];
+  static styles = [
+    StoryStyles,
+    css`
+      /* The white content card a site's page puts the explorer on; the explorer's panel is the gray card surface on it. */
+      explorer-page {
+        display: block;
+        padding: 16px;
+        border-radius: var(--leavitt-control-shape, 8px);
+        background: var(--leavitt-content-background-color);
+      }
+    `,
+  ];
 
   render() {
     return html`
@@ -47,7 +58,7 @@ export class LeavittFileExplorerDemo extends LitElement {
                     <div>
                       <h1>File Explorer</h1>
                       <p>File explorer component with API integration</p>
-                      <leavitt-file-explorer file-explorer-id="1" .apiService=${api3UserService}></leavitt-file-explorer>
+                      <explorer-page><leavitt-file-explorer file-explorer-id="1" .apiService=${api3UserService}></leavitt-file-explorer></explorer-page>
                     </div>
                   `
                 : nothing

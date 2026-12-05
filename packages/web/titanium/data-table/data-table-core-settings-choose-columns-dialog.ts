@@ -1,5 +1,7 @@
 import '@material/web/dialog/dialog';
 import '@material/web/button/filled-tonal-button';
+import '@material/web/icon/icon';
+import '@material/web/iconbutton/outlined-icon-button';
 
 import './data-table-core-settings-choose-columns-item';
 
@@ -8,8 +10,11 @@ import { customElement, property, query, state } from 'lit/decorators.js';
 import { TitaniumDataTableCoreMetaData } from './data-table-core';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/dialog-navigation-hack';
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '../hacks/dialog-title-hack';
+import { focusFirstControl } from '../helpers/focus-first-control';
 import { DOMEvent } from '../types/dom-event';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogStyles } from '../styles/dialog';
 import { ItemDropEvent } from './draggable-item-base';
 import { repeat } from 'lit/directives/repeat.js';
 import { TitaniumDataTableCoreSettingsChooseColumnsItem } from './data-table-core-settings-choose-columns-item';
@@ -92,15 +97,13 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
 
   #resolve!: (value: 'done') => void;
   static styles = [
+    dialogStyles,
     css`
       :host {
         display: grid;
       }
 
       md-dialog {
-        max-width: 450px;
-        width: calc(100dvw - 24px);
-
         scrollbar-color: var(--md-sys-color-surface-container-highest) transparent;
         scrollbar-width: thin;
       }
@@ -113,9 +116,14 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
 
   render() {
     return html` <md-dialog
+      size="medium"
       @open=${(e: DOMEvent<MdDialog>) => {
         dialogOpenNavigationHack(e.target);
         dialogZIndexHack(e.target);
+        dialogTitleHack(e.target);
+        // Start on the first column's switch, or on Done ([autofocus]).
+        const content = e.target.querySelector('[slot="content"]');
+        queueMicrotask(() => focusFirstControl(content ? [content] : []));
       }}
       @close=${(e: DOMEvent<MdDialog>) => {
         if (e.target.returnValue === 'done' || e.target.returnValue === 'navigation-close') {
@@ -125,7 +133,13 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
         e.preventDefault();
       }}
     >
-      <div slot="headline">Choose columns</div>
+      <div slot="headline">
+        <div>
+          <span>Choose columns</span>
+          <span subtitle>Show, hide and drag to reorder</span>
+        </div>
+        <md-outlined-icon-button close aria-label="Close" @click=${() => this.dialog?.close('done')}><md-icon>close</md-icon></md-outlined-icon-button>
+      </div>
 
       <form
         slot="content"
@@ -166,7 +180,7 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
         )}
       </form>
       <div slot="actions">
-        <md-filled-tonal-button @click=${() => this.dialog?.close('done')}>Done</md-filled-tonal-button>
+        <md-filled-tonal-button autofocus @click=${() => this.dialog?.close('done')}>Done</md-filled-tonal-button>
       </div>
     </md-dialog>`;
   }

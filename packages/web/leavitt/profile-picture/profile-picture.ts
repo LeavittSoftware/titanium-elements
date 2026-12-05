@@ -10,6 +10,8 @@ import { customElement, property } from 'lit/decorators.js';
  *
  * @element profile-picture
  *
+ * @cssprop [--profile-picture-shape=var(--leavitt-control-shape, 8px)] Corner radius of a square picture
+ * @cssprop [--profile-picture-ring-color] Color of the ring when `show-ring` is set
  */
 @customElement('profile-picture')
 export class ProfilePicture extends LitElement {
@@ -19,9 +21,9 @@ export class ProfilePicture extends LitElement {
   @property({ reflect: true, type: String }) accessor fileName: string | null = null;
 
   /**
-   * Shape of profile picture
+   * Shape of profile picture. `square` has `--profile-picture-shape` corners (default `--leavitt-control-shape`, 8px).
    */
-  @property({ reflect: true, type: String }) accessor shape: 'circle' | 'square' = 'circle';
+  @property({ reflect: true, type: String }) accessor shape: 'circle' | 'square' = 'square';
 
   /**
    * Shows a colored ring around the picture
@@ -107,6 +109,15 @@ export class ProfilePicture extends LitElement {
     :host([shape='circle']) a:after,
     :host([shape='circle']) img {
       border-radius: 50%;
+    }
+
+    :host([shape='square']) a:after,
+    :host([shape='square']) img {
+      border-radius: var(--profile-picture-shape, var(--leavitt-control-shape, 8px));
+    }
+
+    :host([show-ring][shape='square']) {
+      border-radius: calc(var(--profile-picture-shape, var(--leavitt-control-shape, 8px)) + 6px);
     }
 
     :host([show-ring]) {

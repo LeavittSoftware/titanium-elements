@@ -60,12 +60,11 @@ export class LeavittCompanySelect extends TitaniumSingleSelectBase<Partial<Compa
   @property({ reflect: true, type: Boolean }) accessor spellcheck: boolean = false;
 
   @property({ type: Object }) accessor renderMenuItemContentTemplate = (company: Partial<Company>) => {
-    const theme = !this.shaped ? this.themePreference : this.shaped && this.themePreference === 'dark' ? 'light' : 'dark';
     return html`<md-menu-item .item=${company}>
       <slot name="trailing-icon" slot="trailing-icon"></slot>
       <span slot="headline">${company.Name}</span>
       <span slot="supporting-text">${company.ShortName || '-'}</span>
-      <img loading="lazy" company-mark slot="start" src=${getCompanyMarkUrl(company, theme)} />
+      <img loading="lazy" company-mark slot="start" src=${getCompanyMarkUrl(company, this.themePreference)} />
     </md-menu-item> `;
   };
 
@@ -147,7 +146,7 @@ export class LeavittCompanySelect extends TitaniumSingleSelectBase<Partial<Compa
   protected override renderSelectedLeadingInputSlot(entity: Partial<Company>) {
     return html` <img
       leading
-      style="width: ${this.large ? '40px' : '24px'}; height: ${this.large ? '40px' : '24px'}"
+      style="width: ${this.large ? '32px' : '24px'}; height: ${this.large ? '32px' : '24px'}"
       slot="leading-icon"
       src=${getCompanyMarkUrl(entity, this.themePreference)}
     />`;

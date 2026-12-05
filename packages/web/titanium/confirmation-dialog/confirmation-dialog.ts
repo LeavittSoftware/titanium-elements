@@ -1,13 +1,18 @@
 import '@material/web/dialog/dialog';
 import '@material/web/button/text-button';
 import '@material/web/button/filled-tonal-button';
+import '@material/web/icon/icon';
+import '@material/web/iconbutton/outlined-icon-button';
 
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { MdDialog } from '@material/web/dialog/dialog';
 import { DOMEvent } from '../types/dom-event';
 import { p } from '../styles/p';
+import { dialogStyles } from '../styles/dialog';
 import { dialogZIndexHack } from '../hacks/dialog-zindex-hack';
+import { dialogTitleHack } from '../hacks/dialog-title-hack';
+import { focusFirstControl } from '../helpers/focus-first-control';
 import { dialogCloseNavigationHack, dialogOpenNavigationHack } from '../hacks/dialog-navigation-hack';
 
 @customElement('titanium-confirmation-dialog')
@@ -20,6 +25,7 @@ export default class TitaniumConfirmationDialog extends LitElement {
   @property({ type: Boolean, attribute: 'disable-cancel-action' }) accessor disableCancelAction: boolean = false;
 
   @query('md-dialog') protected accessor dialog!: MdDialog;
+  @query('main slot') private accessor contentSlot!: HTMLSlotElement;
 
   #resolve!: (value: 'confirmed' | 'cancel') => void;
 
@@ -36,15 +42,24 @@ export default class TitaniumConfirmationDialog extends LitElement {
 
   static styles = [
     p,
+    dialogStyles,
     css`
       main {
         display: grid;
-        padding: 6px 24px 0 24px;
         gap: 12px;
       }
 
+      main p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 22px;
+      }
+
+      /* As wide as a size="medium" dialog (the window less 12px a side on phones), but as tall as its content: a short
+         message shouldn't leave an empty body. */
       md-dialog {
-        max-width: 550px;
+        width: min(560px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
         max-height: calc(100vh - 24px);
       }
 
@@ -60,7 +75,11 @@ export default class TitaniumConfirmationDialog extends LitElement {
       <md-dialog
         @open=${(e: DOMEvent<MdDialog>) => {
           dialogZIndexHack(e.target);
+          dialogTitleHack(e.target);
           dialogOpenNavigationHack(e.target);
+          // Start on the first control a page slotted in (a text field, a select); md-dialog has already focused the
+          // [autofocus] action by the time this runs.
+          queueMicrotask(() => focusFirstControl(this.contentSlot?.assignedElements({ flatten: true }) ?? []));
         }}
         @close=${(e: DOMEvent<MdDialog>) => {
           dialogCloseNavigationHack(e.target);
@@ -70,14 +89,24 @@ export default class TitaniumConfirmationDialog extends LitElement {
           return this.#resolve('cancel');
         }}
       >
-        <div slot="headline">${this.headline}</div>
+        <div slot="headline">
+          <div>${this.headline}</div>
+          <md-outlined-icon-button close aria-label="Close" ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}>
+            <md-icon>close</md-icon>
+          </md-outlined-icon-button>
+        </div>
         <main slot="content" part="content-container">
           ${this.text ? html`<p>${this.text}</p>` : nothing}
           <slot></slot>
         </main>
         <div slot="actions">
-          <md-text-button ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}>${this.cancelActionText}</md-text-button>
-          <md-filled-tonal-button ?disabled=${this.disableConfirmationAction} @click=${() => this.dialog.close('confirmed')}
+          <md-text-button ?autofocus=${!this.disableCancelAction} ?disabled=${this.disableCancelAction} @click=${() => this.dialog.close('cancel')}
+            >${this.cancelActionText}</md-text-button
+          >
+          <md-filled-tonal-button
+            ?autofocus=${this.disableCancelAction}
+            ?disabled=${this.disableConfirmationAction}
+            @click=${() => this.dialog.close('confirmed')}
             >${this.confirmActionText}</md-filled-tonal-button
           >
         </div>

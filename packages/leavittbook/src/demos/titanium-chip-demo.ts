@@ -68,12 +68,12 @@ export class TitaniumChipDemo extends LitElement {
                 <md-icon slot="icon">money</md-icon>
               </titanium-chip>
 
-              <titanium-chip selected label="Selected" @click=${(e) => (e.target.selected = !e.target.selected)}>
-                <profile-picture slot="icon" inert size="24"></profile-picture>
+              <titanium-chip label="With avatar" @click=${(e) => (e.target.selected = !e.target.selected)}>
+                <profile-picture slot="icon" inert size="32"></profile-picture>
               </titanium-chip>
 
-              <titanium-chip selected label="Selected" @click=${(e) => (e.target.selected = !e.target.selected)}>
-                <profile-picture slot="icon" inert size="24"></profile-picture>
+              <titanium-chip label="Avatar input chip" input-chip @remove=${() => alert('remove!')}>
+                <profile-picture slot="icon" inert size="32"></profile-picture>
               </titanium-chip>
 
               <titanium-chip non-interactive label="Non-interactive" title="This is a non-interactive chip"> </titanium-chip>

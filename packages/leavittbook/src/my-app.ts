@@ -1,5 +1,4 @@
 import '@leavittsoftware/web/leavitt/service-worker-notifier/service-worker-notifier';
-import '@leavittsoftware/web/leavitt/app/app-logo';
 import '@leavittsoftware/web/titanium/search-input/filled-search-input';
 import '@leavittsoftware/web/titanium/toolbar/toolbar';
 import '@leavittsoftware/web/titanium/snackbar/snackbar-stack';
@@ -11,17 +10,21 @@ import '@leavittsoftware/web/leavitt/error-page/error-page';
 
 import '@material/web/icon/icon';
 import '@material/web/iconbutton/icon-button';
+import '@material/web/iconbutton/outlined-icon-button';
 import '@material/web/list/list';
 import '@material/web/list/list-item';
 import '@material/web/progress/circular-progress';
 
 import './shared/npm-stats';
+import './shared/api-docs-tabs-fix';
 
 import { SiteErrorEvent } from './events';
 import { LitElement, css, html, nothing } from 'lit';
 import { PendingStateEvent } from '@leavittsoftware/web/titanium/types/pending-state-event';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { customElement, query, state } from 'lit/decorators.js';
 import { myAppStyles } from './styles/my-app-styles';
+import { appShellStyles } from '@leavittsoftware/web/leavitt/app/styles/app-shell-styles';
+import { MainMenuController, type MainMenuPosition } from '@leavittsoftware/web/leavitt/app/main-menu-controller';
 import { TitaniumDrawer } from '@leavittsoftware/web/titanium/drawer/drawer';
 import { h4, p } from '@leavittsoftware/web/titanium/styles/styles';
 import { ReportAProblemDialog } from '@leavittsoftware/web/leavitt/user-feedback/report-a-problem-dialog';
@@ -33,6 +36,7 @@ import { HttpError } from '@leavittsoftware/web/leavitt/api-service/HttpError';
 import UserManager from './services/user-manager-service';
 import { PendingStateCatcher } from '@leavittsoftware/web/titanium/helpers/pending-state-catcher';
 import { mainMenuPositionContext } from '@leavittsoftware/web/leavitt/app/contexts/main-menu-position-context';
+import { siteNameContext } from '@leavittsoftware/web/leavitt/app/contexts/site-name-context';
 import { provide } from '@lit/context';
 import { siteSearchTextFieldContext } from './contexts/site-search-text-field-context';
 import { MdFilledTextField } from '@material/web/textfield/filled-text-field';
@@ -45,13 +49,21 @@ export class MyApp extends PendingStateCatcher(LitElement) {
   @state() private accessor fatalErrorHeading: string | null = null;
   @state() private accessor showSearch: boolean = false;
 
+  // MainMenuController reflects main-menu-position and menu-animating on this element; this copy feeds the context.
   @provide({ context: mainMenuPositionContext })
-  @property({ type: String, reflect: true, attribute: 'main-menu-position' })
-  private mainMenuPosition: 'slim' | 'full' | 'drawer' = 'full';
+  @state()
+  private mainMenuPosition: MainMenuPosition = 'full';
 
-  @query('titanium-drawer') private accessor drawer!: TitaniumDrawer;
+  /** The first crumb in every page's leavitt-app-navigation-header. */
+  @provide({ context: siteNameContext }) siteName = 'LeavittBook';
 
-  #resizeObserver: ResizeObserver | null = null;
+  @query('titanium-drawer[main-menu]') private accessor drawer!: TitaniumDrawer;
+
+  get #isProfilePicturePage() {
+    return this.page === 'profile-picture' || this.page === 'profile-picture-menu';
+  }
+
+  #mainMenu = new MainMenuController(this, { drawer: () => this.drawer, onPositionChange: (position) => (this.mainMenuPosition = position) });
 
   #routes: AppRoute[] = [
     { pattern: new URLPattern({ pathname: '/getting-started' }), page: 'getting-started', import: () => import('./getting-started.js') },
@@ -236,15 +248,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
     localStorage.setItem('theme-preference', val);
     this.#applyTheme();
   }
-  get prefersCollapsedMenu() {
-    return JSON.parse(localStorage.getItem('prefers-collapsed-menu') || 'false');
-  }
-
-  @state()
-  set prefersCollapsedMenu(val: boolean) {
-    localStorage.setItem('prefers-collapsed-menu', val.toString());
-  }
-
   #applyTheme() {
     document.firstElementChild?.setAttribute('data-theme', this.themePreference);
     themePreferenceEvent.dispatch('theme-preference', 'change', this.themePreference);
@@ -269,26 +272,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
       this.#applyTheme();
     });
 
-    this.#resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const width = entry.contentRect.width;
-        if (width < 600) {
-          this.drawer.mode = 'flyover';
-          this.mainMenuPosition = 'drawer';
-        } else if (width >= 600 && width < 920) {
-          this.drawer.mode = 'inline';
-          this.drawer.open();
-          this.mainMenuPosition = 'slim';
-        } else {
-          this.drawer.mode = 'inline';
-          this.drawer.open();
-          this.mainMenuPosition = this.prefersCollapsedMenu ? 'slim' : 'full';
-        }
-      }
-    });
-
-    this.#resizeObserver.observe(this);
-
     this.addEventListener(SiteErrorEvent.eventName, ((event: SiteErrorEvent) => {
       this.#showErrorPage(event.detail);
     }) as EventListener);
@@ -299,7 +282,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
 
   async disconnectedCallback() {
     await super.disconnectedCallback();
-    this.#resizeObserver?.disconnect();
     if ('navigation' in window) {
       window.navigation.removeEventListener('navigate', this.#onNavigate);
     }
@@ -333,9 +315,10 @@ export class MyApp extends PendingStateCatcher(LitElement) {
   }
 
   static styles = [
-    myAppStyles,
     p,
     h4,
+    appShellStyles,
+    myAppStyles,
     css`
       titanium-drawer {
         --titanium-drawer-width: 310px;
@@ -344,24 +327,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
           margin: 0 12px 12px 24px;
           gap: 12px;
         }
-
-        md-icon {
-          height: 16px;
-          width: 16px;
-          font-size: 16px;
-        }
-      }
-
-      titanium-drawer[main-menu] {
-        md-list-item {
-          --md-list-item-one-line-container-height: 36px;
-          --md-list-item-top-space: 2px;
-          --md-list-item-bottom-space: 2px;
-        }
-
-        & h4[menu-category] {
-          padding: 12px 16px 5px 24px;
-        }
       }
 
       titanium-drawer details {
@@ -369,10 +334,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
       }
 
       :host([main-menu-position='slim']) titanium-drawer[main-menu] {
-        md-list-item {
-          width: 36px;
-        }
-
         npm-stats {
           margin-left: 0;
           margin-right: 0;
@@ -393,51 +354,38 @@ export class MyApp extends PendingStateCatcher(LitElement) {
   render() {
     return html`<titanium-toolbar>
         <md-circular-progress ?hidden=${!this.stateIsPending} root-loading ?indeterminate=${this.stateIsPending}></md-circular-progress>
-        <md-icon-button
-          hamburger
-          title="Main menu"
-          ?hidden=${this.stateIsPending}
-          @click=${() => {
-            const currentPosition = this.mainMenuPosition;
-            if (this.mainMenuPosition === 'drawer') {
-              this.drawer?.open();
-            } else {
-              this.mainMenuPosition = currentPosition === 'slim' ? 'full' : 'slim';
-              this.prefersCollapsedMenu = this.mainMenuPosition === 'slim';
-            }
-          }}
-        >
+        <md-icon-button hamburger title="Main menu" ?hidden=${this.stateIsPending} @click=${() => this.#mainMenu.toggle()}>
           <md-icon>menu</md-icon>
         </md-icon-button>
 
-        <leavitt-app-logo app-name="Titanium Elements"></leavitt-app-logo>
+        <a home-link href="/" title="Back to home">LeavittBook</a>
 
         <titanium-filled-search-input ?hidden=${!this.showSearch}></titanium-filled-search-input>
 
         <page-actions>
-          <md-icon-button
+          <md-outlined-icon-button
             title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme "
             themePref
             @click=${() => (this.themePreference = this.themePreference === 'light' ? 'dark' : 'light')}
           >
             <md-icon>${this.themePreference === 'light' ? 'dark_mode' : 'light_mode'}</md-icon>
-          </md-icon-button>
-          <profile-picture-menu size="36" .userManager=${UserManager}></profile-picture-menu>
+          </md-outlined-icon-button>
+          <profile-picture-menu size="40" .userManager=${UserManager}></profile-picture-menu>
         </page-actions>
       </titanium-toolbar>
 
       <titanium-drawer main-menu>
         <header slot="header">
-          <leavitt-app-logo app-name="Titanium Elements"></leavitt-app-logo>
+          <a home-link href="/" title="Back to home">LeavittBook</a>
           <page-actions>
-            <md-icon-button
+            <md-outlined-icon-button
               title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme "
               themePref
               @click=${() => (this.themePreference = this.themePreference === 'light' ? 'dark' : 'light')}
             >
               <md-icon>${this.themePreference === 'light' ? 'dark_mode' : 'light_mode'}</md-icon>
-            </md-icon-button>
-            <profile-picture-menu size="36" .userManager=${UserManager}></profile-picture-menu>
+            </md-outlined-icon-button>
+            <profile-picture-menu size="40" .userManager=${UserManager}></profile-picture-menu>
           </page-actions>
         </header>
         <npm-stats ?hide-downloads=${this.mainMenuPosition === 'slim'}></npm-stats>
@@ -578,13 +526,19 @@ export class MyApp extends PendingStateCatcher(LitElement) {
             <md-icon slot="end">passkey</md-icon>
           </md-list-item>
 
-          <md-list-item ?selected=${this.page === 'profile-picture'} href="/profile-picture" type="link">
+          <!-- A parent item with sub pages: appShellStyles draws them on a tree rail (a boxed group in the slim menu), and the
+               group collapses when you leave them. -->
+          <md-list-item ?selected=${this.#isProfilePicturePage} href="/profile-picture" type="link" title="Profile picture">
             <md-icon slot="start">account_circle</md-icon> <span>Profile picture</span>
           </md-list-item>
-
-          <md-list-item ?selected=${this.page === 'profile-picture-menu'} href="/profile-picture-menu" type="link">
-            <md-icon slot="start">account_box</md-icon> <span>Profile picture menu</span>
-          </md-list-item>
+          <sub-menu-group ?open=${this.#isProfilePicturePage} ?inert=${!this.#isProfilePicturePage}>
+            <md-list-item sub ?selected=${this.page === 'profile-picture'} href="/profile-picture" type="link" title="Picture">
+              <md-icon slot="start">image</md-icon> <span>Picture</span>
+            </md-list-item>
+            <md-list-item sub ?selected=${this.page === 'profile-picture-menu'} href="/profile-picture-menu" type="link" title="Profile picture menu">
+              <md-icon slot="start">account_box</md-icon> <span>Menu</span>
+            </md-list-item>
+          </sub-menu-group>
         </section>
         <a
           slot="footer"

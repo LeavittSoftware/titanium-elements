@@ -93,7 +93,7 @@ export class LeavittPersonSelect extends TitaniumSingleSelectBase<Partial<Person
     context: PersonSuggestionContext = { hasDuplicateName: false }
   ) =>
     html`<md-menu-item .item=${person}>
-      <profile-picture slot="start" .fileName=${person?.ProfilePictureCdnFileName ?? null} shape="circle" size="40"></profile-picture>
+      <profile-picture slot="start" .fileName=${person?.ProfilePictureCdnFileName ?? null} size="40"></profile-picture>
       <span slot="headline">${person.FullName}</span>
       <span slot="supporting-text">${getPersonSupportingText(person, context)}</span>
     </md-menu-item>`;
@@ -217,12 +217,7 @@ export class LeavittPersonSelect extends TitaniumSingleSelectBase<Partial<Person
   }
 
   protected override renderSelectedLeadingInputSlot(entity: Partial<Person>) {
-    return html` <profile-picture
-      slot="leading-icon"
-      .fileName=${entity?.ProfilePictureCdnFileName || null}
-      shape="circle"
-      size=${this.large ? '48' : '24'}
-    ></profile-picture>`;
+    return html` <profile-picture slot="leading-icon" .fileName=${entity?.ProfilePictureCdnFileName || null} size="32"></profile-picture>`;
   }
 
   protected override renderSuggestion(person: Partial<Person>) {

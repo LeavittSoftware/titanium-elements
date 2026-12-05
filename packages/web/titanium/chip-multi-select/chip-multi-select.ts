@@ -97,13 +97,16 @@ export class TitaniumChipMultiSelect extends LitElement {
         display: block;
         width: 100%;
 
-        --md-filled-field-container-shape: 16px;
+        --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
 
         --md-filled-field-active-indicator-height: 0;
         --md-filled-field-error-active-indicator-height: 0;
         --md-filled-field-hover-active-indicator-height: 0;
         --md-filled-field-focus-active-indicator-height: 0;
         --md-filled-field-disabled-active-indicator-height: 0;
+
+        /* Chips in the field are on the content surface, so they stand out from the gray field. */
+        --titanium-chip-filled-background-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container-lowest));
       }
 
       titanium-filled-input-validator {
@@ -143,7 +146,7 @@ export class TitaniumChipMultiSelect extends LitElement {
       }
 
       ::slotted(md-input-chip) {
-        background: var(--md-sys-color-surface-container);
+        background: var(--leavitt-content-background-color, var(--md-sys-color-surface-container-lowest));
         --md-sys-color-outline: transparent;
       }
     `,

@@ -3,7 +3,8 @@ import { property, customElement, queryAsync } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { MdFilledSelect } from '@material/web/select/filled-select.js';
 
-import '@material/web/iconbutton/icon-button';
+import '@material/web/icon/icon';
+import '@material/web/iconbutton/outlined-icon-button';
 import '@material/web/select/filled-select.js';
 import '@material/web/select/select-option.js';
 
@@ -132,23 +133,43 @@ export class TitaniumPageControl extends LitElement {
 
     table-paging {
       display: flex;
+      gap: 8px;
     }
 
     md-filled-select {
       min-width: 100px;
       overflow: hidden;
       border-radius: 8px;
-      --md-filled-select-text-field-container-color: var(--md-sys-color-surface-container-high);
-      --md-filled-select-text-field-container-shape: 8px;
-      --md-menu-container-shape: 8px;
+      --md-filled-select-text-field-container-color: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
+      --md-filled-select-text-field-container-shape: var(--leavitt-control-shape, 8px);
+      --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
+      --md-menu-container-shape: var(--leavitt-control-shape, 8px);
 
       --md-filled-select-text-field-active-indicator-height: 0;
       --md-filled-select-text-field-error-active-indicator-height: 0;
       --md-filled-select-text-field-hover-active-indicator-height: 0;
       --md-filled-select-text-field-disabled-active-indicator-height: 0;
 
-      --md-filled-field-top-space: 4px;
-      --md-filled-field-bottom-space: 4px;
+      /* 40px tall: 8px above and below the 24px line. */
+      --md-filled-field-top-space: 8px;
+      --md-filled-field-bottom-space: 8px;
+    }
+
+    /* The range (1-10 of 52): small, bold and muted. */
+    span[page-stats] {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface-variant);
+      white-space: nowrap;
+    }
+
+    /* Previous and next: outlined squares as tall as the 40px select, with 8px corners. */
+    md-outlined-icon-button {
+      --md-outlined-icon-button-container-width: 40px;
+      --md-outlined-icon-button-container-height: 40px;
+      --md-outlined-icon-button-container-shape: var(--leavitt-control-shape, 8px);
+      --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
+      margin: 0;
     }
 
     [hidden] {
@@ -177,14 +198,24 @@ export class TitaniumPageControl extends LitElement {
               </md-select-option>`
           )}
         </md-filled-select>
-        ${this.#getPageStats(this.page, this.count)}
+        <span page-stats>${this.#getPageStats(this.page, this.count)}</span>
         <table-paging>
-          <md-icon-button @click=${this.#handleLastPageClick} ?disabled=${this.page === 0 || !this.count || this.disabled}>
+          <md-outlined-icon-button
+            aria-label="Previous page"
+            title="Previous page"
+            @click=${this.#handleLastPageClick}
+            ?disabled=${this.page === 0 || !this.count || this.disabled}
+          >
             <md-icon>keyboard_arrow_left</md-icon>
-          </md-icon-button>
-          <md-icon-button @click=${this.#handleNextPageClick} ?disabled=${!this.count || (this.page + 1) * this.take >= this.count || this.disabled}>
+          </md-outlined-icon-button>
+          <md-outlined-icon-button
+            aria-label="Next page"
+            title="Next page"
+            @click=${this.#handleNextPageClick}
+            ?disabled=${!this.count || (this.page + 1) * this.take >= this.count || this.disabled}
+          >
             <md-icon>keyboard_arrow_right</md-icon>
-          </md-icon-button>
+          </md-outlined-icon-button>
         </table-paging>
       </table-controls>
     `;

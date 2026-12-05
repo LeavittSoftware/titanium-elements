@@ -254,6 +254,9 @@ export class TitaniumDataTableCore<T extends object> extends LitElement {
 
             content-container {
               nice-badge {
+                position: absolute;
+                top: -1px;
+                right: -1px;
                 transition: opacity 250ms ease;
               }
               md-icon-button {
@@ -289,11 +292,6 @@ export class TitaniumDataTableCore<T extends object> extends LitElement {
               }
 
               md-menu-item {
-                --md-menu-item-top-space: 6px;
-                --md-menu-item-bottom-space: 6px;
-                --md-menu-item-one-line-container-height: 36px;
-                --md-menu-item-two-line-container-height: 36px;
-                --md-menu-item-label-text-size: 14px;
                 text-align: left;
 
                 [small] {
@@ -465,9 +463,24 @@ export class TitaniumDataTableCore<T extends object> extends LitElement {
           }
         }
 
+        /* Selected rows are mint with navy text and a navy checkbox in both themes. */
         tr[selected] content-container,
         tr[selected] td {
           background-color: var(--md-sys-color-secondary-container);
+          color: var(--md-sys-color-on-secondary-container);
+        }
+
+        tr[selected] md-checkbox {
+          --md-checkbox-selected-container-color: var(--md-sys-color-on-secondary-container);
+          --md-checkbox-selected-hover-container-color: var(--md-sys-color-on-secondary-container);
+          --md-checkbox-selected-focus-container-color: var(--md-sys-color-on-secondary-container);
+          --md-checkbox-selected-pressed-container-color: var(--md-sys-color-on-secondary-container);
+          --md-checkbox-selected-icon-color: var(--md-sys-color-secondary-container);
+          --md-checkbox-selected-hover-icon-color: var(--md-sys-color-secondary-container);
+          --md-checkbox-selected-focus-icon-color: var(--md-sys-color-secondary-container);
+          --md-checkbox-selected-pressed-icon-color: var(--md-sys-color-secondary-container);
+          --md-checkbox-selected-hover-state-layer-color: var(--md-sys-color-on-secondary-container);
+          --md-checkbox-selected-pressed-state-layer-color: var(--md-sys-color-on-secondary-container);
         }
 
         tr[link-url] {

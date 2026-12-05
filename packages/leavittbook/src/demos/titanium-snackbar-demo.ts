@@ -37,7 +37,7 @@ export class TitaniumSnackbarDemo extends LitElement {
           <leavitt-app-navigation-header level1Text="Titanium snackbar" level1Href="/titanium-snackbar" sticky-top> </leavitt-app-navigation-header>
 
           <leavitt-app-width-limiter max-width="1000px">
-            <story-header name="Titanium snackbar" className="TitaniumSnackbar"></story-header>
+            <story-header name="Titanium snackbar" className="SnackbarStack"></story-header>
 
             <div>
               <h1>Snackbar stack</h1>
@@ -84,13 +84,13 @@ export class TitaniumSnackbarDemo extends LitElement {
                 >
 
                 <md-filled-tonal-button
-                  @click=${() => this.dispatchEvent(new ShowSnackbarEvent('', { overrideTemplate: html`<h1 style="color:red">ALERT!</h1>` }))}
+                  @click=${() => this.dispatchEvent(new ShowSnackbarEvent('', { overrideTemplate: html`<h1 style="margin: 0; color: var(--md-sys-color-inverse-primary)">ALERT!</h1>` }))}
                   >Template literal</md-filled-tonal-button
                 >
               </section>
             </div>
 
-            <api-docs src="./custom-elements.json" selected="titanium-snackbar"></api-docs>
+            <api-docs src="./custom-elements.json" selected="titanium-snackbar-stack"></api-docs>
           </leavitt-app-width-limiter>
         </main>
       </leavitt-app-main-content-container>

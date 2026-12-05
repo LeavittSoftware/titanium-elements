@@ -24,9 +24,10 @@ export default class TitaniumFilledSearchInput extends LitElement {
       max-width: 640px;
       width: 100%;
 
-      --md-filled-text-field-container-color: var(--md-sys-color-surface-container-high);
-      --md-filled-text-field-container-shape: 24px;
-      --md-filled-field-container-shape: 24px;
+      /* The normal field fill and 8px corners; the app shell gives the toolbar's box the content card's surface. */
+      --md-filled-text-field-container-color: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
+      --md-filled-text-field-container-shape: var(--leavitt-control-shape, 8px);
+      --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
 
       --md-filled-text-field-active-indicator-height: 0;
       --md-filled-text-field-error-active-indicator-height: 0;
@@ -34,8 +35,9 @@ export default class TitaniumFilledSearchInput extends LitElement {
       --md-filled-text-field-focus-active-indicator-height: 0;
       --md-filled-text-field-disabled-active-indicator-height: 0;
 
-      --md-filled-text-field-bottom-space: 12px;
-      --md-filled-text-field-top-space: 12px;
+      /* 44px tall: 10px above and below the 24px line. */
+      --md-filled-text-field-bottom-space: 10px;
+      --md-filled-text-field-top-space: 10px;
     }
 
     md-filled-text-field {

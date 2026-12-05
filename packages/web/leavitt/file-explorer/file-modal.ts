@@ -17,6 +17,7 @@ import { getCdnInlineUrl } from '../../titanium/helpers/get-cdn-Inline-url';
 import { middleEllipsis } from '../../titanium/helpers/middle-ellipsis';
 import fileExplorerEvents from './events/file-explorer-events';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogZIndexHack } from '../../titanium/hacks/dialog-zindex-hack';
 import { DOMEvent } from '../../titanium/types/dom-event';
 import { MdOutlinedTextField } from '@material/web/textfield/outlined-text-field';
 import ApiService from '../api-service/api-service';
@@ -116,8 +117,8 @@ export class FileModal extends LitElement {
 
       header md-filled-text-field {
         width: 100%;
-        --md-filled-text-field-container-shape-start-start: 16px;
-        --md-filled-text-field-container-shape-start-end: 16px;
+        --md-filled-text-field-container-shape-start-start: var(--leavitt-control-shape, 8px);
+        --md-filled-text-field-container-shape-start-end: var(--leavitt-control-shape, 8px);
       }
 
       main {
@@ -208,7 +209,7 @@ export class FileModal extends LitElement {
 
   render() {
     return html`
-      <md-dialog>
+      <md-dialog @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
         <header slot="headline">
           ${
             this.state === 'view'

@@ -12,6 +12,8 @@ import '@material/web/dialog/dialog';
 import { html, LitElement } from 'lit';
 import { customElement, query } from 'lit/decorators.js';
 import { MdDialog } from '@material/web/dialog/dialog';
+import { dialogZIndexHack } from '@leavittsoftware/web/titanium/hacks/dialog-zindex-hack';
+import { DOMEvent } from '@leavittsoftware/web/titanium/types/dom-event';
 import '@leavittsoftware/web/titanium/icon-picker/icon-picker';
 import { TitaniumIconPicker } from '@leavittsoftware/web/titanium/icon-picker/icon-picker';
 
@@ -88,7 +90,7 @@ export class TitaniumIconPickerDemo extends LitElement {
         </main>
       </leavitt-app-main-content-container>
 
-      <md-dialog>
+      <md-dialog @open=${(e: DOMEvent<MdDialog>) => dialogZIndexHack(e.target)}>
         <div slot="headline">Pick an icon</div>
         <form slot="content" method="dialog">
           <titanium-icon-picker label="Icon"></titanium-icon-picker>

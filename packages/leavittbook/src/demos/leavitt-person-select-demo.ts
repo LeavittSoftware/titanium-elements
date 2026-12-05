@@ -8,13 +8,13 @@ import '@material/web/button/filled-tonal-button';
 import '@leavittsoftware/web/leavitt/profile-picture/profile-picture';
 import '@leavittsoftware/web/leavitt/person-select/person-select';
 
-import { html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, query } from 'lit/decorators.js';
 import { LeavittPersonSelect } from '@leavittsoftware/web/leavitt/person-select/person-select';
 import { Person } from '@leavittsoftware/lg-core-typescript';
 
 import StoryStyles from '../styles/story-styles';
-import api3UserService from '../services/api3-user-service';
+import api4UserService from '../services/api4-user-service';
 import { AuthIdentityController } from '../services/auth-identity-controller';
 
 @customElement('leavitt-person-select-demo')
@@ -23,7 +23,17 @@ export class LeavittPersonSelectDemo extends LitElement {
 
   #auth = new AuthIdentityController(this);
 
-  static styles = [StoryStyles];
+  static styles = [
+    StoryStyles,
+    css`
+      /* Equal columns, so a field with a picture or suffix text is as wide as the rest. */
+      leavitt-app-width-limiter div:not([slot]) item-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+        align-items: start;
+      }
+    `,
+  ];
 
   render() {
     return html`
@@ -39,7 +49,7 @@ export class LeavittPersonSelectDemo extends LitElement {
                 ? html`
             <div>
               <h1>Methods</h1>
-              <leavitt-person-select required methods-demo .apiService=${api3UserService}></leavitt-person-select>
+              <leavitt-person-select required methods-demo apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
               <section buttons>
                 <md-filled-tonal-button @click=${() => this.methodsSelect.reset()}>reset()</md-filled-tonal-button>
                 <md-filled-tonal-button @click=${() => this.methodsSelect.focus()}>focus()</md-filled-tonal-button>
@@ -51,8 +61,6 @@ export class LeavittPersonSelectDemo extends LitElement {
               <h1>Pre-load people - match input width</h1>
               <leavitt-person-select
                 match-input-width
-                shaped
-                large
                 label=""
                 .odataParts=${[
                   'top=15',
@@ -62,7 +70,7 @@ export class LeavittPersonSelectDemo extends LitElement {
                   'count=true',
                 ]}
                 enable-people-preloading
-                .apiService=${api3UserService}
+                apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}
               ></leavitt-person-select>
             </div>
 
@@ -122,7 +130,7 @@ export class LeavittPersonSelectDemo extends LitElement {
             <div>
               <h1>Attributes</h1>
               <item-row>
-                <leavitt-person-select label="default" .apiService=${api3UserService}></leavitt-person-select>
+                <leavitt-person-select label="default" apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
 
                 <leavitt-person-select
                   label="prefilled"
@@ -134,15 +142,15 @@ export class LeavittPersonSelectDemo extends LitElement {
                       ProfilePictureCdnFileName: 'zP6DJ9lM6HmkTAaku8ZIzQQdUBHYrX5pCCANvFxtpnagBhJPp7CGXOl-16xe',
                     } as never
                   }
-                  .apiService=${api3UserService}
+                  apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}
                 ></leavitt-person-select>
 
-                <leavitt-person-select label="shaped" shaped .apiService=${api3UserService}></leavitt-person-select>
-                <leavitt-person-select label="placeholder" placeholder="My placeholder" .apiService=${api3UserService}></leavitt-person-select>
-                <leavitt-person-select label="Supporting text" supportingText="supporting text" .apiService=${api3UserService}></leavitt-person-select>
-                <leavitt-person-select label="required" required validationMessage="required" .apiService=${api3UserService}></leavitt-person-select>
-                <leavitt-person-select label="disabled" disabled .apiService=${api3UserService}></leavitt-person-select>
-                <leavitt-person-select label="Suffix text" suffixText="Admin" .apiService=${api3UserService}></leavitt-person-select>
+                <leavitt-person-select label="shaped" shaped apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
+                <leavitt-person-select label="placeholder" placeholder="My placeholder" apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
+                <leavitt-person-select label="Supporting text" supportingText="supporting text" apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
+                <leavitt-person-select label="required" required validationMessage="required" apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
+                <leavitt-person-select label="disabled" disabled apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
+                <leavitt-person-select label="Suffix text" suffixText="Admin" apiControllerName="People/GetTestingPeople()" .apiService=${api4UserService}></leavitt-person-select>
               </item-row>
             </div>
 

@@ -712,7 +712,7 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         position: relative;
         width: 100%;
 
-        --md-filled-field-container-shape: 16px;
+        --md-filled-field-container-shape: var(--leavitt-control-shape, 8px);
 
         --md-filled-field-active-indicator-height: 0;
         --md-filled-field-error-active-indicator-height: 0;
@@ -720,7 +720,12 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         --md-filled-field-focus-active-indicator-height: 0;
         --md-filled-field-disabled-active-indicator-height: 0;
 
-        --md-menu-container-shape: 16px;
+        /* Chips in the field are on the content surface, so they stand out from the gray field. */
+        --titanium-chip-filled-background-color: var(--leavitt-content-background-color, var(--md-sys-color-surface-container-lowest));
+
+        /* The popover is a white card (a raised surface in dark) with the card outline and 8px corners. */
+        --md-menu-container-color: var(--leavitt-menu-container-color, var(--leavitt-content-background-color, var(--md-sys-color-surface-container)));
+        --md-menu-container-shape: var(--leavitt-control-shape, 8px);
         --md-menu-top-space: 0;
       }
 
@@ -795,7 +800,7 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         z-index: 2;
 
         background-color: var(--md-menu-container-color, var(--md-sys-color-surface-container));
-        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        border-bottom: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       search-container md-icon {
@@ -813,7 +818,7 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         top: auto;
         bottom: 0;
         border-bottom: none;
-        border-top: 1px solid var(--md-sys-color-outline-variant);
+        border-top: 1px solid var(--leavitt-card-outline, var(--md-sys-color-outline-variant));
       }
 
       :host([opens-up]) div[section-header] {
@@ -843,6 +848,13 @@ export class TitaniumMultiSelectBase<T extends Identifier = Identifier> extends 
         font-size: 14px;
         line-height: 20px;
         color: var(--md-sys-color-on-surface);
+      }
+
+      /* iOS Safari zooms the page when a field under 16px gets focus, so touch screens type at 16px. */
+      @media (pointer: coarse) {
+        input[search] {
+          font-size: 16px;
+        }
       }
 
       input[search]::placeholder {

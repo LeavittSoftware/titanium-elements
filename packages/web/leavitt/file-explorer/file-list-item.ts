@@ -51,7 +51,8 @@ export class FileListItem extends LitElement {
     :host([display='grid']) button {
       cursor: pointer;
       border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: 16px;
+      /* A card: 12px corners like the theme's other tiles. */
+      border-radius: 12px;
       padding: 0;
       max-height: 166px;
       grid:
@@ -72,7 +73,7 @@ export class FileListItem extends LitElement {
     }
 
     :host([display='grid']) md-focus-ring {
-      --md-focus-ring-shape: 16px;
+      --md-focus-ring-shape: 12px;
     }
 
     /* icon button */
@@ -105,7 +106,8 @@ export class FileListItem extends LitElement {
     image-wrapper {
       display: block;
       grid-area: preview;
-      border-radius: 16px 16px 0 0;
+      /* 1px inside the tile's 12px corners. */
+      border-radius: 11px 11px 0 0;
       background-color: var(--md-sys-color-secondary-container);
     }
 

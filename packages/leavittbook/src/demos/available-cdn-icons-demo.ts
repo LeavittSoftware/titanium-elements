@@ -114,6 +114,8 @@ export class AvailableCdnIconsDemo extends LitElement {
 
       button {
         cursor: pointer;
+        font: inherit;
+        font-size: 13px;
         color: inherit;
         background-color: inherit;
         border: none;
@@ -124,8 +126,8 @@ export class AvailableCdnIconsDemo extends LitElement {
         gap: 12px;
         background-color: var(--md-sys-color-surface-container-low);
         padding: 24px;
-        border-radius: 28px;
-        --md-focus-ring-shape: 28px;
+        border-radius: 12px;
+        --md-focus-ring-shape: 12px;
         text-align: center;
       }
     `,
@@ -150,7 +152,7 @@ export class AvailableCdnIconsDemo extends LitElement {
                     <md-ripple></md-ripple>
                     <md-focus-ring></md-focus-ring>
                     <img src="https://cdn01.leavitt.com/public/files/4/icons/${o}" height="92" />
-                    <div>${o}</div>
+                    <span>${o}</span>
                   </button>`
               )}
             </all-icons>

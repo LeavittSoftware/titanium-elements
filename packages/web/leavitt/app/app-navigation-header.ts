@@ -1,15 +1,26 @@
-import '@material/web/icon/icon';
-
 import { LitElement, PropertyValues, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 
-import { ellipsis, h1 } from '@leavittsoftware/web/titanium/styles/styles';
+import { ellipsis } from '../../titanium/styles/ellipsis';
+import { consume } from '@lit/context';
+import { siteNameContext } from './contexts/site-name-context';
 import { findScrollableParent } from '../../titanium/helpers/find-scrollable-parent';
 
 @customElement('leavitt-app-navigation-header')
 export class LeavittAppNavigationHeader extends LitElement {
   @property({ type: Boolean, reflect: true, attribute: 'sticky-top' }) accessor stickyTop: boolean = false;
   @property({ type: Object, attribute: 'scrollable-parent' }) accessor scrollableParent: Element | null = null;
+
+  /**
+   * The site's name, shown as the first crumb on every page. Set it only to override the name the app shell provides
+   * through `siteNameContext`.
+   */
+  @property({ type: String, attribute: 'site-name' }) accessor siteName: string | null = null;
+
+  /** The site's name from `siteNameContext`; `siteName` wins when it's set. */
+  @consume({ context: siteNameContext, subscribe: true })
+  @state()
+  private contextSiteName: string | null = null;
 
   @property({ type: String }) accessor level1Text: string | null = null;
   @property({ type: String }) accessor level1Href: string | null = null;
@@ -30,7 +41,6 @@ export class LeavittAppNavigationHeader extends LitElement {
   #scrollableParent: Element | null = null;
 
   static styles = [
-    h1,
     ellipsis,
     css`
       :host {
@@ -38,10 +48,9 @@ export class LeavittAppNavigationHeader extends LitElement {
         grid:
           'main gap trailing'
           'footer footer footer'
-          / auto 1fr auto;
+          / minmax(0, 1fr) 0 auto;
         align-items: start;
 
-        min-height: 64px;
         background-color: var(--md-sys-color-surface-container-lowest);
         box-sizing: border-box;
         z-index: 2;
@@ -62,13 +71,14 @@ export class LeavittAppNavigationHeader extends LitElement {
         border-bottom: 1px solid var(--md-sys-color-outline-variant);
       }
 
+      /* The trailing buttons sit in the card's top right corner. */
       aside {
         grid-area: trailing;
         display: flex;
         flex-direction: row;
-        gap: 4px;
+        gap: 8px;
         align-items: center;
-        padding: 8px 16px 0 0;
+        padding: 12px 12px 12px 0;
       }
 
       footer {
@@ -78,67 +88,130 @@ export class LeavittAppNavigationHeader extends LitElement {
 
       main {
         grid-area: main;
-        display: flex;
-        flex-direction: row;
+        display: grid;
+        min-width: 0;
+        overflow: hidden;
+        padding: 12px 8px 12px 16px;
 
-        padding: 20px 8px 0 16px;
-
-        /* position: sticky;
-        left: 16px; */
-        align-items: center;
-
-        gap: 4px;
-      }
-      /*
-       * Earlier crumbs start at zero width and grow, up to their full text, to share the free space.
-       * Flexbox hands the space out evenly and stops growing a crumb once its text fits, so short
-       * crumbs stay whole and only the longest ones are cut. Each keeps at least a letter and an
-       * ellipsis. The current page keeps its full width and only shrinks when it alone is wider than
-       * the row.
-       */
-      h1 {
-        opacity: 0.8;
-        flex: 1 1 0;
-        min-width: 2.5em;
-        max-width: max-content;
+        --leavitt-breadcrumb-muted: color-mix(in srgb, var(--md-sys-color-on-surface) 60%, transparent);
       }
 
-      h1[current] {
-        opacity: 1;
-        flex: 0 1 auto;
+      /* Lets a long crumb truncate rather than widen the header past its buttons. */
+      nav {
         min-width: 0;
       }
 
-      md-icon {
-        flex: none;
-      }
+      ol {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
 
-      h1 > a:visited,
-      h1 > a {
-        text-decoration: none;
-        color: var(--md-sys-color-on-surface);
-      }
+        font-family: var(--leavitt-brand-font-family, 'Manrope', sans-serif);
+        font-size: 16px;
+        line-height: 24px;
+        -webkit-font-smoothing: antialiased;
 
-      h1 > a:hover {
-        text-decoration: underline;
-      }
+        /*
+         * Earlier crumbs start at zero width and grow, up to their full text, to share the free space, so short crumbs
+         * stay whole and only the longest ones are cut. Each keeps at least a letter and an ellipsis. The current page
+         * keeps its full width and only shrinks when it alone is wider than the row.
+         */
+        li:not([separator]) {
+          flex: 1 1 0;
+          min-width: 2.5em;
+          max-width: max-content;
+          font-weight: 500;
+          color: var(--leavitt-breadcrumb-muted);
 
-      md-icon {
-        opacity: 0.8;
+          &[current] {
+            flex: 0 1 auto;
+            min-width: 0;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface);
+          }
+
+          /* The current page is the page's heading; it looks like the rest of the trail. */
+          h1 {
+            display: inline;
+            margin: 0;
+            font: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+          }
+
+          a {
+            color: inherit;
+            text-decoration: none;
+
+            &:hover {
+              text-decoration: underline;
+            }
+          }
+        }
+
+        /* The site's name, in the logo color and a tighter bold. */
+        li[site] {
+          font-weight: 700;
+          letter-spacing: -0.04em;
+          color: var(--leavitt-brand-logo, var(--md-sys-color-primary));
+        }
+
+        li[separator] {
+          flex: none;
+          padding: 0 6px;
+          color: var(--leavitt-breadcrumb-muted);
+        }
       }
 
       @container (width < 920px) {
-        :host {
-          min-height: 54px;
-        }
-
         main {
-          padding: 16px 8px 0 16px;
+          padding: 8px 8px 8px 16px;
         }
 
-        h1 {
-          font-size: 16px;
-          line-height: 18px;
+        aside {
+          padding: 8px 8px 8px 0;
+        }
+      }
+
+      /* Phones: the site's name takes its own line, and the rest of the trail wraps instead of truncating. Each "/" is
+         drawn in front of its crumb, so a line never starts or ends with a stray separator. */
+      @container (width < 600px) {
+        ol {
+          flex-wrap: wrap;
+          row-gap: 2px;
+
+          li:not([separator]) {
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 100%;
+          }
+
+          li[site] {
+            flex-basis: 100%;
+          }
+
+          li[separator] {
+            display: none;
+          }
+
+          /* Every crumb after the first one under the site's name. */
+          li[separator] + li:not(:nth-child(3))::before {
+            content: '/' / '';
+            padding: 0 6px;
+            font-weight: 400;
+            color: var(--leavitt-breadcrumb-muted);
+          }
+        }
+
+        /* Without a site name, every crumb after the first gets its "/". */
+        ol:not([has-site]) li[separator] + li::before {
+          content: '/' / '';
+          padding: 0 6px;
+          font-weight: 400;
+          color: var(--leavitt-breadcrumb-muted);
         }
       }
     `,
@@ -150,53 +223,69 @@ export class LeavittAppNavigationHeader extends LitElement {
     const fallbackScrollableParent = await findScrollableParent(this);
     this.#scrollableParent = this.scrollableParent || fallbackScrollableParent;
     if (this.#scrollableParent) {
-      this.#scrollableParent.addEventListener('scroll', this.#onScroll.bind(this), false);
+      this.#scrollableParent.addEventListener('scroll', this.#onScroll, false);
     }
   }
 
   async disconnectedCallback() {
     if (this.#scrollableParent) {
-      this.#scrollableParent.removeEventListener('scroll', this.#onScroll.bind(this), false);
+      this.#scrollableParent.removeEventListener('scroll', this.#onScroll, false);
     }
     super.disconnectedCallback();
   }
 
   async updated(changedProps: PropertyValues<this>) {
     if (changedProps.has('scrollableParent')) {
-      this.#scrollableParent?.removeEventListener('scroll', this.#onScroll.bind(this), false);
+      this.#scrollableParent?.removeEventListener('scroll', this.#onScroll, false);
 
       const fallbackScrollableParent = await findScrollableParent(this);
       this.#scrollableParent = this.scrollableParent || fallbackScrollableParent;
       if (this.#scrollableParent) {
-        this.#scrollableParent.addEventListener('scroll', this.#onScroll.bind(this), false);
+        this.#scrollableParent.addEventListener('scroll', this.#onScroll, false);
       }
     }
   }
 
   #getCrumbs() {
     return [
-      { text: this.level1Text, href: this.level1Href },
-      { text: this.level2Text, href: this.level2Href },
-      { text: this.level3Text, href: this.level3Href },
-      { text: this.level4Text, href: this.level4Href },
-      { text: this.level5Text, href: this.level5Href },
-    ].filter((crumb): crumb is { text: string; href: string | null } => !!crumb.text);
+      { text: this.#siteName, href: null, site: true },
+      { text: this.level1Text, href: this.level1Href, site: false },
+      { text: this.level2Text, href: this.level2Href, site: false },
+      { text: this.level3Text, href: this.level3Href, site: false },
+      { text: this.level4Text, href: this.level4Href, site: false },
+      { text: this.level5Text, href: this.level5Href, site: false },
+    ].filter((crumb): crumb is { text: string; href: string | null; site: boolean } => !!crumb.text);
   }
 
-  #onScroll() {
-    this.isScrolled = (this.#scrollableParent?.scrollTop || 0) > 0;
+  get #siteName() {
+    return this.siteName ?? this.contextSiteName;
   }
+
+  #onScroll = () => {
+    this.isScrolled = (this.#scrollableParent?.scrollTop || 0) > 0;
+  };
 
   render() {
+    const crumbs = this.#getCrumbs();
     return html`
-      <main ellipsis part="main">
-        ${this.#getCrumbs().map(
-          (crumb, index, crumbs) =>
-            html`${index > 0 ? html`<md-icon>chevron_right</md-icon>` : nothing}
-              <h1 ellipsis title=${crumb.text} ?current=${index === crumbs.length - 1}>
-                ${crumb.href ? html`<a href=${crumb.href}>${crumb.text}</a>` : crumb.text}
-              </h1>`
-        )}
+      <main part="main">
+        <nav aria-label="Breadcrumb">
+          <ol ?has-site=${!!this.#siteName}>
+            ${crumbs.map((crumb, index) => {
+              const isCurrent = index === crumbs.length - 1;
+              return html`${index > 0 ? html`<li separator aria-hidden="true">/</li>` : nothing}
+                <li ellipsis title=${crumb.text} ?site=${crumb.site} ?current=${isCurrent} aria-current=${isCurrent ? 'page' : 'false'}>
+                  ${
+                    isCurrent
+                      ? html`<h1>${crumb.href ? html`<a href=${crumb.href}>${crumb.text}</a>` : crumb.text}</h1>`
+                      : crumb.href
+                        ? html`<a href=${crumb.href}>${crumb.text}</a>`
+                        : crumb.text
+                  }
+                </li>`;
+            })}
+          </ol>
+        </nav>
       </main>
       <aside part="trailing"><slot name="trailing"></slot></aside>
       <footer part="footer"><slot name="footer"></slot></footer>

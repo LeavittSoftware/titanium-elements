@@ -14,8 +14,9 @@ export const inputStyles = css`
     --md-menu-container-shape: 16px;
   }
 
+  /* Fields have the same 8px corners as buttons (--leavitt-control-shape). The package's own inputs set it themselves. */
   md-filled-select {
-    --md-filled-select-text-field-container-shape: 16px;
+    --md-filled-select-text-field-container-shape: var(--leavitt-control-shape);
     --md-filled-select-text-field-active-indicator-height: 0;
     --md-filled-select-text-field-error-active-indicator-height: 0;
     --md-filled-select-text-field-hover-active-indicator-height: 0;
@@ -24,7 +25,7 @@ export const inputStyles = css`
   }
 
   md-filled-text-field {
-    --md-filled-text-field-container-shape: 16px;
+    --md-filled-text-field-container-shape: var(--leavitt-control-shape);
 
     --md-filled-text-field-active-indicator-height: 0;
     --md-filled-text-field-error-active-indicator-height: 0;
