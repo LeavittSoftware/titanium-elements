@@ -3,6 +3,56 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [12.0.0-beta.1](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4012.0.0-beta.0...%40leavittsoftware%2Fweb%4012.0.0-beta.1) (2026-12-05)
+
+* feat(single-select-base)!: shaped selects open the standard light menu ([d4259b2](https://github.com/LeavittSoftware/titanium-elements/commit/d4259b23d12fb1ae181c8c8353e484de212a3c5d))
+* feat(inputs)!: compact single selects, white outlined popovers, navy snackbars and restyled feedback dialogs ([0cd2ed0](https://github.com/LeavittSoftware/titanium-elements/commit/0cd2ed068933dfcf9a656e1190e924168fb5a020))
+* feat(inputs)!: 8px field corners, rebranded nice badge, compact person-group select, chip avatars and square profile pictures ([1df8728](https://github.com/LeavittSoftware/titanium-elements/commit/1df87286a0fe8b428c6622328868e9122121c287))
+* feat(app)!: breadcrumb page header, content card shape and square toolbar avatar; remove leavitt-app-logo ([04e479f](https://github.com/LeavittSoftware/titanium-elements/commit/04e479f9b9b75f99960b7a19f4651308cce0b7b7))
+
+### Bug Fixes
+
+* **app:** header heading, shell styles and menu controller fixes ([030818f](https://github.com/LeavittSoftware/titanium-elements/commit/030818fdaedb8967fea27d0e7d6a1fa84c860609))
+* **components:** chip, selects, drawer and theme preference fixes ([eaadb67](https://github.com/LeavittSoftware/titanium-elements/commit/eaadb679413beba69adc4dee9cd4dff6d8a3607d))
+* **components:** selects, date range, data table, chips, drawer, file explorer and error page visual pass ([80978f9](https://github.com/LeavittSoftware/titanium-elements/commit/80978f908076951b784dba24beb21c5c91752567))
+* **dialogs:** keep Cancel a text button beside the primary action ([86ca212](https://github.com/LeavittSoftware/titanium-elements/commit/86ca212fc6795b3939c2dd318a54de2c9c6e72bd))
+* **dialogs:** name dialogs by their title and start focus on the first control ([3715712](https://github.com/LeavittSoftware/titanium-elements/commit/3715712cb5d512378b31495861eb755c74a21159))
+* **drawer:** keep the scrolling content column to the drawer's width ([2689ab1](https://github.com/LeavittSoftware/titanium-elements/commit/2689ab15297043c73793a7447dada2ef796f46f8))
+* **person-company-select:** search companies through companyApiControllerName ([376f17c](https://github.com/LeavittSoftware/titanium-elements/commit/376f17c75d0c6c3197be5e7d69665bf7ba639900))
+
+### Features
+
+* **app:** app shell styles, MainMenuController and card drawer animations ([4506564](https://github.com/LeavittSoftware/titanium-elements/commit/450656475f8daae736c39d767dc2c6519ac138c3))
+* **app:** error page on the content surface, square pictures in person selects, 12px file explorer tiles ([c39ffcb](https://github.com/LeavittSoftware/titanium-elements/commit/c39ffcba33bbc6687b989dffe2e6aa07674b21ac))
+* **confirmation-dialog:** as wide as the medium dialogs ([76fd200](https://github.com/LeavittSoftware/titanium-elements/commit/76fd200035549b38139be6bf33dfb1e1ca1b817b))
+* **dialogs:** size="medium" for roomier filter and form dialogs ([a9a4e3f](https://github.com/LeavittSoftware/titanium-elements/commit/a9a4e3f91dd86c0555cd90b2bbac01820146ed70))
+* **page-control:** outlined square previous and next buttons ([f8afbca](https://github.com/LeavittSoftware/titanium-elements/commit/f8afbcadd9a4b830ce0231ae2f554016211803be))
+* **profile-picture:** open profile menu as a white outlined card with 8px inner corners ([8eefce6](https://github.com/LeavittSoftware/titanium-elements/commit/8eefce608f97c167d98eefb212cbd18fab97752d))
+* **selects:** 32px selected picture, 56px two-line menu rows, square profile menu picture ([b9ce106](https://github.com/LeavittSoftware/titanium-elements/commit/b9ce106997167333a09cabd197395bd146bbcd0a))
+* **theme:** set containers apart with surfaces instead of outlines ([34b78a5](https://github.com/LeavittSoftware/titanium-elements/commit/34b78a54155e29dcf968b693a62be877e380a6f1))
+
+### BREAKING CHANGES
+
+* `shaped` no longer opens an inverse-surface menu joined to
+  the field. It opens the same white card (normal dark surface in dark mode)
+  with compact rows as every other single select, at least the field's width.
+  The field keeps its own corners and colors while open.
+
+  - Remove the shaped inverse-surface menu, field, section-header and summary
+    styles and the open-state corner change; every menu gets the card outline.
+  - `shaped` keeps the menu at least as wide as the field.
+  - leavitt-company-select marks follow the page theme in a shaped menu.
+  - Menu rows use 6px top/bottom space, so two-line rows really are 56px (they
+    measured 60px with 8px).
+* every single select is 44px (56px with a label) with 15px text instead of 56px with 18px text; titanium-filled-search-input is 44px with 8px corners instead of a 48px pill. See the 12.0.0 upgrade changelog in packages/web/CLAUDE.md.
+* leavitt-app-logo is removed; the header no longer uses the h1
+  style or chevrons and needs siteNameContext for its first crumb; the content
+  container reads --leavitt-toolbar-height (was --app-toolbar-height in sites).
+* profile-picture defaults to shape="square" (8px corners via
+  --profile-picture-shape); set shape="circle" for round pictures. nice-badge is
+  no longer position: absolute.
+
+
 # [12.0.0-beta.0](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.5...%40leavittsoftware%2Fweb%4012.0.0-beta.0) (2026-12-04)
 
 * feat(data-table)!: bold column headers and square-cornered status pills ([458ad50](https://github.com/LeavittSoftware/titanium-elements/commit/458ad50fce1149bd09c868cfffb79912de4773e6))
