@@ -137,7 +137,7 @@ export class TitaniumPageControl extends LitElement {
     }
 
     md-filled-select {
-      min-width: 100px;
+      min-width: 84px;
       overflow: hidden;
       border-radius: 8px;
       --md-filled-select-text-field-container-color: var(--leavitt-field-container-color, var(--md-sys-color-surface-container-high));
@@ -150,9 +150,13 @@ export class TitaniumPageControl extends LitElement {
       --md-filled-select-text-field-hover-active-indicator-height: 0;
       --md-filled-select-text-field-disabled-active-indicator-height: 0;
 
-      /* 40px tall: 8px above and below the 24px line. */
-      --md-filled-field-top-space: 8px;
-      --md-filled-field-bottom-space: 8px;
+      /* 32px tall, like the header tool buttons: 4px above and below the 24px line. */
+      --md-filled-field-top-space: 4px;
+      --md-filled-field-bottom-space: 4px;
+      --md-filled-select-text-field-input-text-size: 14px;
+      --md-filled-select-text-field-trailing-icon-size: 20px;
+      --md-filled-field-trailing-space: 8px;
+      --md-filled-field-leading-space: 12px;
     }
 
     /* The range (1-10 of 52): small, bold and muted. */
@@ -163,10 +167,13 @@ export class TitaniumPageControl extends LitElement {
       white-space: nowrap;
     }
 
-    /* Previous and next: outlined squares as tall as the 40px select, with 8px corners. */
+    /* Previous and next: 32px outlined squares, as tall as the select and the header tool buttons, with 8px corners. */
     md-outlined-icon-button {
-      --md-outlined-icon-button-container-width: 40px;
-      --md-outlined-icon-button-container-height: 40px;
+      --md-outlined-icon-button-container-width: 32px;
+      --md-outlined-icon-button-container-height: 32px;
+      --md-outlined-icon-button-icon-size: 20px;
+      width: 32px;
+      height: 32px;
       --md-outlined-icon-button-container-shape: var(--leavitt-control-shape, 8px);
       --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
       margin: 0;
