@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [12.0.0-beta.3](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4012.0.0-beta.2...%40leavittsoftware%2Fweb%4012.0.0-beta.3) (2026-12-07)
+
+### Bug Fixes
+
+* **navigation-header:** keep each / at the end of a wrapped line on phones ([7e0c9d7](https://github.com/LeavittSoftware/titanium-elements/commit/7e0c9d7fb0cf22e915098edebcee5ea7b1c18474))
+
+
 # [12.0.0-beta.2](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4012.0.0-beta.1...%40leavittsoftware%2Fweb%4012.0.0-beta.2) (2026-12-07)
 
 ### Features
