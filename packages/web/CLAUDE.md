@@ -68,6 +68,7 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - Site dialogs that use `dialogStyles`: add `dialogTitleHack(e.target)` to the `open` handler and `autofocus` on the control to start on (see **Dialog styles**)
 - A theme toggle in the toolbar's `page-actions` without the `themePref` attribute: add it, or the toggle now stays in the toolbar on phones (any `md-outlined-icon-button` there used to hide). Other outlined icon buttons there no longer hide on phones
 - Tests and page objects that query `md-icon-button` inside `titanium-page-control`, and site rules aimed at its arrows: they are now `md-outlined-icon-button[aria-label='Previous page' | 'Next page']`
+- Site rules that size or line things up around `titanium-page-control`'s height (e.g. a 40px row or neighbors sized to the 40px arrows): the select and the previous / next buttons are now 32px tall (no API change; 12.0.0-beta.1 had them at 40px)
 - `@click` / `@pointer…` listeners on `titanium-chip` that check `disabled` themselves, or code that relies on hovering a disabled chip (e.g. a `title` tooltip): a disabled chip's host now ignores the pointer
 
 **Adopt when upgrading to this version:**
@@ -128,7 +129,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `provide-feedback-dialog` and `report-a-problem-dialog`: the textarea is a filled field with 8px corners and no underline (was a 4px outlined field), and **Submit** is a navy `md-filled-tonal-button`.
 - `titanium-filled-search-input`: 44px tall with 8px corners and the normal field fill (`--leavitt-field-container-color`) by default (was 48px, a 24px-corner pill on `surface-container-high`). `appShellStyles` only sets the toolbar box's fill to the content surface.
 - `titanium-smart-attachment-input`: the drop zone is the filled field's surface with 8px corners and no outline, turns dashed teal with a faint teal wash while files are dragged over it, and the add button is a 32px outlined button.
-- `titanium-page-control`: the rows-per-page select is 40px with the theme's field fill and 8px corners, the range text (`1-10 of 52`) is 13px bold and muted, and previous / next are 40px square `md-outlined-icon-button`s with 8px corners, as tall as the select and 8px apart (were round `md-icon-button`s). They have `aria-label`s and titles ("Previous page", "Next page"; they had none), and a disabled arrow is grayed out with its outline kept.
+- `titanium-page-control`: compact, like the 32px header tool buttons (Refresh, Filter) sites put in `leavitt-app-navigation-header`. The rows-per-page select is 32px with the theme's field fill, 8px corners, 14px text, a 20px arrow and 12px / 8px side spacing (84px minimum width, was 100px), the range text (`1-10 of 52`) is 13px bold and muted, and previous / next are 32px square `md-outlined-icon-button`s with 20px icons and 8px corners, as tall as the select and 8px apart (were 40px round `md-icon-button`s; 12.0.0-beta.1 had made the select and arrows 40px). They have `aria-label`s and titles ("Previous page", "Next page"; they had none), and a disabled arrow is grayed out with its outline kept.
 - `leavitt-error-page`: the panel is the content card's surface (white in light, `surface-container-lowest` in dark) instead of a gray `surface-container-highest` box in light mode; the page no longer sets an inline background. The stars' color now follows a theme change right away (it read the previous theme).
 - `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`: people's pictures are square, in the menu (40px, 8px corners) and in the field (32px with 6px corners, inset 6px in the 44px field and 12px from the name; also 32px, inset 10px, when `large`, which had a 48px picture that spilled out of the field), like chips and lists. The selected picture was 24px.
 - `leavitt-file-explorer`: grid tiles (files and folders) have 12px corners (was 16px) with 11px image tops inside the 1px border, and the name fields in the file and folder dialogs have 8px top corners (was 16px).
@@ -1039,7 +1040,7 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 - Unknown `take` values are added to `pageSizes`
 - Next disabled when `(page+1)*take >= count`
 - Use `local-storage-key` attribute (kebab-case), not `localStorageKey`
-- Styling: a 40px rows-per-page select with 8px corners, the range text in `span[page-stats]` (13px, bold, muted), and previous / next as 40px square `md-outlined-icon-button`s (8px corners, `aria-label` "Previous page" / "Next page"), disabled on the first and last page
+- Styling: compact, since it's a secondary control: 32px tall, the same as the header tool buttons (Refresh, Filter) in `leavitt-app-navigation-header`. A 32px rows-per-page select (8px corners, 14px text, 20px arrow, 84px minimum width), the range text in `span[page-stats]` (13px, bold, muted), and previous / next as 32px square `md-outlined-icon-button`s (20px icons, 8px corners, `aria-label` "Previous page" / "Next page"), disabled on the first and last page
 
 ---
 
