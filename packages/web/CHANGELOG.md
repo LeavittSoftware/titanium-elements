@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [12.0.0-beta.2](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4012.0.0-beta.1...%40leavittsoftware%2Fweb%4012.0.0-beta.2) (2026-12-07)
+
+### Features
+
+* **page-control:** 32px select and arrows, like the header tool buttons ([d4f8a1b](https://github.com/LeavittSoftware/titanium-elements/commit/d4f8a1ba756f7119942872a04b01881035ead214))
+
+
 # [12.0.0-beta.1](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4012.0.0-beta.0...%40leavittsoftware%2Fweb%4012.0.0-beta.1) (2026-12-05)
 
 * feat(single-select-base)!: shaped selects open the standard light menu ([d4259b2](https://github.com/LeavittSoftware/titanium-elements/commit/d4259b23d12fb1ae181c8c8353e484de212a3c5d))
