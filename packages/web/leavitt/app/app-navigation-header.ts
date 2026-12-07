@@ -177,16 +177,20 @@ export class LeavittAppNavigationHeader extends LitElement {
       }
 
       /* Phones: the site's name takes its own line, and the rest of the trail wraps instead of truncating. Each "/" is
-         drawn in front of its crumb, so a line never starts or ends with a stray separator. */
+         drawn at the end of the crumb before it, so it stays at the end of a line and a line never starts with one. A
+         crumb moves to the next line whole when it doesn't fit; one longer than the line wraps inside itself. */
       @container (width < 600px) {
         ol {
           flex-wrap: wrap;
           row-gap: 2px;
+          column-gap: 6px;
 
           li:not([separator]) {
             flex: 0 1 auto;
             min-width: 0;
             max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
           }
 
           li[site] {
@@ -197,21 +201,13 @@ export class LeavittAppNavigationHeader extends LitElement {
             display: none;
           }
 
-          /* Every crumb after the first one under the site's name. */
-          li[separator] + li:not(:nth-child(3))::before {
+          /* Every crumb but the site's name and the current page ends with its "/". */
+          span[crumb]::after {
             content: '/' / '';
-            padding: 0 6px;
+            padding-left: 6px;
             font-weight: 400;
             color: var(--leavitt-breadcrumb-muted);
           }
-        }
-
-        /* Without a site name, every crumb after the first gets its "/". */
-        ol:not([has-site]) li[separator] + li::before {
-          content: '/' / '';
-          padding: 0 6px;
-          font-weight: 400;
-          color: var(--leavitt-breadcrumb-muted);
         }
       }
     `,
@@ -273,16 +269,12 @@ export class LeavittAppNavigationHeader extends LitElement {
           <ol ?has-site=${!!this.#siteName}>
             ${crumbs.map((crumb, index) => {
               const isCurrent = index === crumbs.length - 1;
+              const label = crumb.href ? html`<a href=${crumb.href}>${crumb.text}</a>` : crumb.text;
+              // On phones a crumb's "/" is drawn after its text in span[crumb], with no white space between them, so
+              // the "/" can't wrap away from the crumb.
+              const content = isCurrent ? html`<h1>${label}</h1>` : crumb.site ? label : html`<span crumb>${label}</span>`;
               return html`${index > 0 ? html`<li separator aria-hidden="true">/</li>` : nothing}
-                <li ellipsis title=${crumb.text} ?site=${crumb.site} ?current=${isCurrent} aria-current=${isCurrent ? 'page' : 'false'}>
-                  ${
-                    isCurrent
-                      ? html`<h1>${crumb.href ? html`<a href=${crumb.href}>${crumb.text}</a>` : crumb.text}</h1>`
-                      : crumb.href
-                        ? html`<a href=${crumb.href}>${crumb.text}</a>`
-                        : crumb.text
-                  }
-                </li>`;
+                <li ellipsis title=${crumb.text} ?site=${crumb.site} ?current=${isCurrent} aria-current=${isCurrent ? 'page' : 'false'}>${content}</li>`;
             })}
           </ol>
         </nav>
