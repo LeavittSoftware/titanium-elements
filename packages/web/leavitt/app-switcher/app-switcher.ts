@@ -584,6 +584,12 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
       }
     }
 
+    /* App logos (Okta's and Leavitt's) are drawn for a light page (navy and black wordmarks), so in dark they sit on a
+       white tile. Initials keep their accent colors. */
+    :host([theme-preference='dark']) a[part~='tile'] tile-icon:not([initials]) {
+      background: #fff;
+    }
+
     tile-name {
       display: -webkit-box;
       -webkit-box-orient: vertical;
