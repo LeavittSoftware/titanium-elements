@@ -22,6 +22,11 @@ export type ToAppSwitcherAppsOptions = {
   currentOrigin?: string;
   /** How many of the user's Okta dashboard apps lead the list, in their dashboard order. Default 5. */
   topOktaCount?: number;
+  /**
+   * The user signed in as a Leavitt employee (`AuthZeroLgUserManager.isEmployee`). Every Leavitt app link then gets
+   * `?lge=true`. Without it, a user with Okta apps (or `OktaAppsUnavailable`) counts as an employee.
+   */
+  isEmployee?: boolean;
 };
 
 /** The user's first five Okta dashboard apps lead the list; the rest follow A–Z. */
@@ -72,7 +77,7 @@ function originOf(url: string) {
   }
 }
 
-function leavittApp(application: Partial<MyApplicationDto>, isOktaUser: boolean, currentOrigin: string | undefined): AppSwitcherApp | null {
+function leavittApp(application: Partial<MyApplicationDto>, isEmployee: boolean, currentOrigin: string | undefined): AppSwitcherApp | null {
   const name = application.Name?.trim();
   const url = application.Url?.trim();
   if (!name || !url) {
@@ -83,9 +88,9 @@ function leavittApp(application: Partial<MyApplicationDto>, isOktaUser: boolean,
     key: `leavitt:${application.Id}`,
     name,
     description: application.Description?.trim() || null,
-    // A signed-in Okta user is an employee: the hint saves them the Auth0 prompt on the next site. This site is already
-    // signed in, so its own link stays clean.
-    href: isOktaUser && !sameOrigin ? withEmployeeLoginHint(url) : url,
+    // For an employee the hint saves the Auth0 prompt on the next site. This site is already signed in, so its own link
+    // stays clean.
+    href: isEmployee && !sameOrigin ? withEmployeeLoginHint(url) : url,
     logoUrl: getCdnInlineUrl(application.Logo as CdnAttachment | null | undefined, appSwitcherLogoSize) ?? null,
     source: 'leavitt',
     sameOrigin,
@@ -120,9 +125,9 @@ function oktaApp(app: Partial<MyOktaAppDto>): AppSwitcherApp | null {
 export function toAppSwitcherApps(dto: Partial<MyApplicationsDto> | null | undefined, options: ToAppSwitcherAppsOptions = {}): AppSwitcherApp[] {
   const topOktaCount = options.topOktaCount ?? appSwitcherTopOktaCount;
   const oktaDtos = dto?.OktaApps ?? [];
-  const isOktaUser = oktaDtos.length > 0 || !!dto?.OktaAppsUnavailable;
+  const isEmployee = !!options.isEmployee || oktaDtos.length > 0 || !!dto?.OktaAppsUnavailable;
 
-  const leavittApps = (dto?.Applications ?? []).map((o) => leavittApp(o, isOktaUser, options.currentOrigin)).filter((o): o is AppSwitcherApp => !!o);
+  const leavittApps = (dto?.Applications ?? []).map((o) => leavittApp(o, isEmployee, options.currentOrigin)).filter((o): o is AppSwitcherApp => !!o);
   const leavittByName = new Map<string, AppSwitcherApp>();
   for (const app of leavittApps) {
     if (!leavittByName.has(appNameKey(app.name))) {

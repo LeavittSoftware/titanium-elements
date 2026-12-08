@@ -195,7 +195,7 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
   };
 
   #setData(data: AppSwitcherData) {
-    this.apps = toAppSwitcherApps(data, { currentOrigin: location.origin });
+    this.apps = toAppSwitcherApps(data, { currentOrigin: location.origin, isEmployee: this.userManager?.isEmployee });
     this.oktaUnavailable = !!data.OktaAppsUnavailable;
     this.brokenLogos = new Set();
     this.status = 'loaded';

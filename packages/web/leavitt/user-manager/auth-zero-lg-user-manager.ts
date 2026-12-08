@@ -38,6 +38,16 @@ export class AuthZeroLgUserManager implements BearerTokenProvider {
     return `https://${isDevelopment ? 'dev' : ''}${this.#apiVersion}.leavitt.com`;
   }
 
+  /**
+   * True when the signed-in user came through the Leavitt employee Okta connection (`Prod-Auth0-Connector`, read from
+   * the token's `sub`, `strategy|connection|id`). Links to other Leavitt sites can then carry `?lge=true` so their login
+   * goes straight to Okta.
+   */
+  public get isEmployee(): boolean {
+    const [, connection, id] = this.identity?.uniqueIdentifier?.split('|') ?? [];
+    return connection === this.#employeeConnection && !!id;
+  }
+
   public get apiVersion() {
     return this.#apiVersion;
   }

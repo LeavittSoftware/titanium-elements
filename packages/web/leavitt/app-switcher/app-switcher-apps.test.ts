@@ -93,6 +93,19 @@ describe('toAppSwitcherApps', () => {
     expect(toAppSwitcherApps({ Applications: [app], OktaApps: [] })[0].href).toBe('https://expenses.leavitt.com/reports?year=2026#top');
   });
 
+  it('adds lge=true to every Leavitt link for an employee, even one without Okta apps', () => {
+    const apps = toAppSwitcherApps(
+      { Applications: [leavitt(1, 'Expenses'), leavitt(2, 'Directory'), leavitt(3, 'Skeleton', 'https://skeleton.leavitt.com/')] },
+      { isEmployee: true, currentOrigin: 'https://skeleton.leavitt.com' }
+    );
+    expect(apps.map((o) => o.href)).toEqual([
+      'https://directory.leavitt.com/?lge=true',
+      'https://expenses.leavitt.com/?lge=true',
+      'https://skeleton.leavitt.com/',
+    ]);
+    expect(toAppSwitcherApps({ Applications: [leavitt(1, 'Expenses')] }, { isEmployee: false })[0].href).toBe('https://expenses.leavitt.com');
+  });
+
   it('marks this site’s own tile same-origin and leaves its link alone', () => {
     const apps = toAppSwitcherApps(
       { Applications: [leavitt(1, 'Skeleton', 'https://skeleton.leavitt.com/'), leavitt(2, 'Other')], OktaApps: [okta('a', 'Zoom', 1)] },
