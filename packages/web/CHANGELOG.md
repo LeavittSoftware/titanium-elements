@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [12.0.0-beta.4](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4012.0.0-beta.3...%40leavittsoftware%2Fweb%4012.0.0-beta.4) (2026-12-08)
+
+### Bug Fixes
+
+* **app-switcher:** address review findings ([713823c](https://github.com/LeavittSoftware/titanium-elements/commit/713823c85b2121da57d02f2c0217e06d4e5bff9d))
+
+### Features
+
+* **app-switcher:** add leavitt-app-switcher with leavittbook demo ([b03ff22](https://github.com/LeavittSoftware/titanium-elements/commit/b03ff22f56fe34527f7069d97c78ba7fc337c467))
+* **app-switcher:** give employees ?lge=true on every Leavitt app link ([9499ad7](https://github.com/LeavittSoftware/titanium-elements/commit/9499ad7f0b0db2b7538cf0b28c032b790f39605f))
+* **app-switcher:** put app logos on a white tile in dark ([5a0d43a](https://github.com/LeavittSoftware/titanium-elements/commit/5a0d43a29ecfae2b727af9a3139096d7bd1c0256))
+* **app-switcher:** title the panel "Your apps" with the Leavitt mark ([ce20017](https://github.com/LeavittSoftware/titanium-elements/commit/ce2001778e5d4c5e3e933724890ac2f4d7c3b1b0))
+* **app-switcher:** widen the panel to 480px (4 columns) ([9e79872](https://github.com/LeavittSoftware/titanium-elements/commit/9e79872e9aa7811d38288b439ca5823352f54152))
+* **profile-picture-menu:** replace the Leavitt apps button with a light/dark toggle ([34b0095](https://github.com/LeavittSoftware/titanium-elements/commit/34b009553d0a3ddfb9f3e1d88bec5e6b0eda61a4))
+
+
 # [12.0.0-beta.3](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4012.0.0-beta.2...%40leavittsoftware%2Fweb%4012.0.0-beta.3) (2026-12-07)
 
 ### Bug Fixes
