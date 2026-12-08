@@ -822,7 +822,7 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 **CSS parts:** `button`, `panel`, `search`, `grid`, `tile`
 
-**CSS custom properties:** `--leavitt-app-switcher-panel-width` (360px), `--leavitt-app-switcher-panel-max-height` (560px)
+**CSS custom properties:** `--leavitt-app-switcher-panel-width` (480px), `--leavitt-app-switcher-panel-max-height` (560px)
 
 **Data:** `GET {api-base-url}GetMyApplications()` with its own `ApiService` (`X-LGAppName: General`, whatever app name the site's services send). Returns `{ Applications, OktaApps, OktaAppsUnavailable }` (types in `@leavittsoftware/lg-core-typescript/api4.leavitt.com`, 6.119.0+).
 
@@ -834,7 +834,7 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 - **Logos:** a Leavitt logo is `getCdnInlineUrl(Logo, 64)` (signed with its file token); Okta's own placeholder logo and any logo that fails to load become the app's initials on an accent color (`--leavitt-accent-color-{teal,violet,ochre,terracotta}`, fixed per name)
 - **States:** skeleton tiles while loading; "We couldn't load your apps" with **Try again**; "You don't have any apps yet"; "No apps match …"; with `OktaAppsUnavailable`, a "Some apps from Okta couldn't load" note with **Try again** above the Leavitt tiles. A polite live region announces loading, counts and matches
 - **Keyboard:** the button is `aria-haspopup="dialog"` with `aria-expanded`; the panel is a native `popover="auto"` `role="dialog"` named "Apps" (Esc and outside clicks close it). Search gets focus on open (the panel itself on `pointer: coarse`, so the phone keyboard doesn't cover the tiles). ↓ moves from search to the first tile, Enter in search opens the first result, arrows move through the grid (↑ from the top row returns to search), Home / End jump to the ends; the grid is one Tab stop (roving `tabindex`). Esc clears a search first, then closes; closing returns focus to the button. Tabbing out of the panel closes it
-- **Look:** the button matches the toolbar's 40px outlined page actions and turns mint while open. The panel is the menu surface (`--leavitt-menu-container-color`, Material's shadow, 12px corners), 360px wide under the button's right edge, and the window less 8px a side below 600px. It opens above the button instead when there is less than 240px below and more room above (like the selects), capped to the room on that side Tiles are compact 2027 app tiles: outlined (`--leavitt-card-outline`), 12px corners, a 48px icon over a two-line 13px name, 3 columns at 360px (`repeat(auto-fill, minmax(96px, 1fr))`)
+- **Look:** the button matches the toolbar's 40px outlined page actions and turns mint while open. The panel is the menu surface (`--leavitt-menu-container-color`, Material's shadow, 12px corners), 480px wide under the button's right edge, and the window less 8px a side below 600px. It opens above the button instead when there is less than 240px below and more room above (like the selects), capped to the room on that side Tiles are compact 2027 app tiles: outlined (`--leavitt-card-outline`), 12px corners, a 48px icon over a two-line 13px name, 4 columns at 480px (`repeat(auto-fill, minmax(96px, 1fr))`)
 - The package's `appShellStyles` rule for `page-actions md-outlined-icon-button` doesn't reach the button inside the element's shadow root; the element styles it itself
 
 **Pairs with:** `profile-picture-menu` (put the switcher just before it in `page-actions`), `appShellStyles`

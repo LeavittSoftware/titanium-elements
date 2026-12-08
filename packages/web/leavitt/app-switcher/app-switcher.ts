@@ -41,7 +41,7 @@ const customLoaders = new WeakMap<() => Promise<AppSwitcherData>, AppSwitcherLoa
  * @csspart grid - The list of tiles
  * @csspart tile - Each app's link
  *
- * @cssprop --leavitt-app-switcher-panel-width - The panel's width (default 360px; the window less 16px on phones)
+ * @cssprop --leavitt-app-switcher-panel-width - The panel's width (default 480px; the window less 16px on phones)
  * @cssprop --leavitt-app-switcher-panel-max-height - The panel's tallest height (default 560px)
  */
 @customElement('leavitt-app-switcher')
@@ -257,7 +257,7 @@ export class LeavittAppSwitcher extends LitElement {
 
   #panelWidth() {
     const value = parseFloat(getComputedStyle(this).getPropertyValue('--leavitt-app-switcher-panel-width'));
-    return Number.isFinite(value) && value > 0 ? value : 360;
+    return Number.isFinite(value) && value > 0 ? value : 480;
   }
 
   #panelMaxHeight() {
@@ -417,7 +417,7 @@ export class LeavittAppSwitcher extends LitElement {
   static styles = css`
     :host {
       display: block;
-      --_panel-width: var(--leavitt-app-switcher-panel-width, 360px);
+      --_panel-width: var(--leavitt-app-switcher-panel-width, 480px);
     }
 
     :host([signed-out]) {
