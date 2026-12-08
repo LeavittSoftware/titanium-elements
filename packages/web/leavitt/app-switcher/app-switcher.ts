@@ -20,6 +20,13 @@ import TitaniumFilledSearchInput from '../../titanium/search-input/filled-search
 import { appAccent, appInitials, AppSwitcherApp, filterAppSwitcherApps, gridMove, placeAppSwitcherPanel, toAppSwitcherApps } from './app-switcher-apps.js';
 import { AppSwitcherData, AppSwitcherLoader, appSwitcherLoader } from './app-switcher-cache.js';
 import { AppSwitcherLaunchEvent } from './app-switcher-launch-event.js';
+import { ThemePreference } from '../theme/theme-preference';
+
+/** The Leavitt Group mark on the CDN (the same files `leavitt-error-page` shows), for the panel's title. */
+const leavittMarkUrl = {
+  light: 'https://cdn01.leavitt.com/public/files/4/logos/lg-mark.svg',
+  dark: 'https://cdn01.leavitt.com/public/files/4/logos/lg-mark-dark.svg',
+} as const;
 
 type Status = 'idle' | 'loading' | 'loaded' | 'error';
 
@@ -37,6 +44,7 @@ const customLoaders = new WeakMap<() => Promise<AppSwitcherData>, AppSwitcherLoa
  *
  * @csspart button - The apps button
  * @csspart panel - The popover panel
+ * @csspart header - The panel's title row (the Leavitt mark and "Your apps")
  * @csspart search - The search field
  * @csspart grid - The list of tiles
  * @csspart tile - Each app's link
@@ -45,7 +53,7 @@ const customLoaders = new WeakMap<() => Promise<AppSwitcherData>, AppSwitcherLoa
  * @cssprop --leavitt-app-switcher-panel-max-height - The panel's tallest height (default 560px)
  */
 @customElement('leavitt-app-switcher')
-export class LeavittAppSwitcher extends LitElement {
+export class LeavittAppSwitcher extends ThemePreference(LitElement) {
   /** Supplies the bearer token and the signed-in person. The switcher hides until someone is signed in. */
   @property({ attribute: false }) accessor userManager: AuthZeroLgUserManager | null = null;
 
@@ -470,13 +478,37 @@ export class LeavittAppSwitcher extends LitElement {
 
       &:popover-open {
         display: grid;
-        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+      }
+    }
+
+    /* The title row: a small Leavitt mark beside a bold "Your apps", lined up with the search field below. */
+    panel-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 16px 0;
+
+      img {
+        display: block;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      h2 {
+        margin: 0;
+        font-family: var(--leavitt-brand-heading-font-family, 'Manrope', sans-serif);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 24px;
+        color: var(--md-sys-color-on-surface);
       }
     }
 
     panel-search {
       display: block;
-      padding: 12px 12px 8px;
+      padding: 10px 12px 8px;
     }
 
     titanium-filled-search-input {
@@ -776,7 +808,7 @@ export class LeavittAppSwitcher extends LitElement {
         part="panel"
         popover="auto"
         role="dialog"
-        aria-label="Apps"
+        aria-labelledby="title"
         tabindex="-1"
         @beforetoggle=${this.#onBeforeToggle}
         @toggle=${this.#onToggle}
@@ -784,6 +816,10 @@ export class LeavittAppSwitcher extends LitElement {
         @focusout=${this.#onFocusOut}
       >
         <md-elevation></md-elevation>
+        <panel-header part="header">
+          <img src=${leavittMarkUrl[this.themePreference]} alt="" width="20" height="20" />
+          <h2 id="title">Your apps</h2>
+        </panel-header>
         <panel-search>
           <titanium-filled-search-input
             part="search"

@@ -678,14 +678,14 @@ tableMetaData: TitaniumDataTableCoreMetaData<MyItem> = {
 
 Titanium class inheritance (in addition to Material Web extend/compose — see **Material Web foundation**):
 
-| Base                       | Path                                             | Used by                                                                                                        |
-| -------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                                              |
-| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                                              |
-| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                                         |
-| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                                        |
-| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                                                       |
-| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base`, `profile-picture-menu` |
+| Base                       | Path                                             | Used by                                                                                                                                |
+| -------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                                                                      |
+| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                                                                      |
+| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                                                                 |
+| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                                                                |
+| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                                                                               |
+| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base`, `profile-picture-menu`, `leavitt-app-switcher` |
 
 ---
 
@@ -823,7 +823,7 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 **Events:** `app-switcher-launch` — `AppSwitcherLaunchEvent` (`leavitt/app-switcher/app-switcher-launch-event`), `detail: AppSwitcherApp` (`key`, `name`, `description`, `href`, `logoUrl`, `source: 'leavitt' | 'okta'`, `sameOrigin`); bubbles, composed; fired when a tile is activated, before the browser follows the link (for analytics)
 
-**CSS parts:** `button`, `panel`, `search`, `grid`, `tile`
+**CSS parts:** `button`, `panel`, `header`, `search`, `grid`, `tile`
 
 **CSS custom properties:** `--leavitt-app-switcher-panel-width` (480px), `--leavitt-app-switcher-panel-max-height` (560px)
 
@@ -836,8 +836,8 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 - **Links:** every tile is a real `<a>`. Other apps open in a new tab (Okta tiles use Okta's launch URL, which signs the user in); the tile for the current site (same origin) opens in the same tab. For Okta users (any Okta apps, or `OktaAppsUnavailable`), Leavitt links get `?lge=true` so the next site's login goes straight to Okta
 - **Logos:** a Leavitt logo is `getCdnInlineUrl(Logo, 64)` (signed with its file token); Okta's own placeholder logo and any logo that fails to load become the app's initials on an accent color (`--leavitt-accent-color-{teal,violet,ochre,terracotta}`, fixed per name)
 - **States:** skeleton tiles while loading; "We couldn't load your apps" with **Try again**; "You don't have any apps yet"; "No apps match …"; with `OktaAppsUnavailable`, a "Some apps from Okta couldn't load" note with **Try again** above the Leavitt tiles. A polite live region announces loading, counts and matches
-- **Keyboard:** the button is `aria-haspopup="dialog"` with `aria-expanded`; the panel is a native `popover="auto"` `role="dialog"` named "Apps" (Esc and outside clicks close it). Search gets focus on open (the panel itself on `pointer: coarse`, so the phone keyboard doesn't cover the tiles). ↓ moves from search to the first tile, Enter in search opens the first result, arrows move through the grid (↑ from the top row returns to search), Home / End jump to the ends; the grid is one Tab stop (roving `tabindex`). Esc clears a search first, then closes; closing returns focus to the button. Tabbing out of the panel closes it
-- **Look:** the button matches the toolbar's 40px outlined page actions and turns mint while open. The panel is the menu surface (`--leavitt-menu-container-color`, Material's shadow, 12px corners), 480px wide under the button's right edge, and the window less 8px a side below 600px. It opens above the button instead when there is less than 240px below and more room above (like the selects), capped to the room on that side Tiles are compact 2027 app tiles: outlined (`--leavitt-card-outline`), 12px corners, a 48px icon over a two-line 13px name, 4 columns at 480px (`repeat(auto-fill, minmax(96px, 1fr))`)
+- **Keyboard:** the button is `aria-haspopup="dialog"` with `aria-expanded`; the panel is a native `popover="auto"` `role="dialog"` named by its title, "Your apps" (Esc and outside clicks close it). Search gets focus on open (the panel itself on `pointer: coarse`, so the phone keyboard doesn't cover the tiles). ↓ moves from search to the first tile, Enter in search opens the first result, arrows move through the grid (↑ from the top row returns to search), Home / End jump to the ends; the grid is one Tab stop (roving `tabindex`). Esc clears a search first, then closes; closing returns focus to the button. Tabbing out of the panel closes it
+- **Look:** the button matches the toolbar's 40px outlined page actions and turns mint while open. The panel is the menu surface (`--leavitt-menu-container-color`, Material's shadow, 12px corners), headed by a 20px Leavitt mark and a bold 16px "Your apps" (the CDN's `lg-mark.svg`, `lg-mark-dark.svg` in dark, the same files `leavitt-error-page` shows; the host reflects `theme-preference` from the `ThemePreference` mixin), 480px wide under the button's right edge, and the window less 8px a side below 600px. It opens above the button instead when there is less than 240px below and more room above (like the selects), capped to the room on that side Tiles are compact 2027 app tiles: outlined (`--leavitt-card-outline`), 12px corners, a 48px icon over a two-line 13px name, 4 columns at 480px (`repeat(auto-fill, minmax(96px, 1fr))`)
 - The package's `appShellStyles` rule for `page-actions md-outlined-icon-button` doesn't reach the button inside the element's shadow root; the element styles it itself
 
 **Pairs with:** `profile-picture-menu` (put the switcher just before it in `page-actions`), `appShellStyles`
