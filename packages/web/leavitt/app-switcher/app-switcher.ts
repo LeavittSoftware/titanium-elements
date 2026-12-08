@@ -87,8 +87,6 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
 
   #personId = 0;
   #observedUserManager: AuthZeroLgUserManager | null = null;
-  /** A background refresh that arrived while a tile had focus; shown on the next open. */
-  #pendingData: AppSwitcherData | null = null;
 
   /** Whether the panel was open when the pointer went down on the button (its light dismiss closes it before the click). */
   #openAtPointerDown: boolean | null = null;
@@ -106,6 +104,10 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
       }
       this.#syncIdentity();
     }
+    // Another source (a different loader or api4 address) means a different list: never show the old one meanwhile.
+    if (this.hasUpdated && (changed.has('loadApps') || changed.has('apiBaseUrl'))) {
+      this.#resetList();
+    }
   }
 
   connectedCallback() {
@@ -118,19 +120,33 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
   disconnectedCallback() {
     this.#observedUserManager?.removeOnIdentityUpdated(this.#onIdentityUpdated);
     window.removeEventListener('resize', this.#onResize);
+    // Removing a showing popover hides it without a toggle event; reset so the button works after a re-mount.
+    this.open = false;
+    this.searchTerm = '';
+    this.activeIndex = 0;
+    this.#openAtPointerDown = null;
     super.disconnectedCallback();
+  }
+
+  /** Clears the list, and loads the new one at once if the panel is open. */
+  #resetList() {
+    this.apps = [];
+    this.oktaUnavailable = false;
+    this.status = 'idle';
+    if (this.open && !this.signedOut) {
+      this.#loadApps();
+    }
   }
 
   #syncIdentity() {
     const personId = this.userManager?.identity?.coreid ?? 0;
-    if (personId !== this.#personId) {
-      // Another person signed in on this page: never show them the last person's apps.
-      this.#personId = personId;
-      this.apps = [];
-      this.status = 'idle';
-      this.#pendingData = null;
-    }
+    const personChanged = personId !== this.#personId;
+    this.#personId = personId;
     this.signedOut = !this.loadApps && !personId;
+    if (personChanged) {
+      // Another person signed in on this page: never show them the last person's apps.
+      this.#resetList();
+    }
     if (this.signedOut && this.open) {
       this.close();
     }
@@ -159,7 +175,7 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
     }
   }
 
-  /** Drops the cached list and loads it again. */
+  /** Fetches the list again, skipping the cache (it replaces the cached list once it arrives). */
   async refresh() {
     await this.#loadApps({ force: true });
   }
@@ -212,21 +228,18 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
   async #loadApps(options: { force?: boolean } = {}) {
     const loader = this.#loader;
     const key = this.#cacheKey;
+    // A result is shown only if it belongs to the list this switcher shows now (not an old loader, person or address).
+    const isCurrent = () => this.#loader === loader && this.#cacheKey === key;
     const cached = options.force ? null : loader.peek(key);
     if (cached) {
-      this.#setData(this.#pendingData ?? cached);
-      this.#pendingData = null;
+      this.#setData(cached);
       if (loader.isStale(key) && !loader.isLoading(key)) {
-        // Show what we have now and pick up newly assigned apps quietly.
+        // Show what we have now and pick up newly assigned apps quietly. If a tile has focus, the new list waits in the
+        // cache for the next open rather than moving the tiles under the user.
         loader
           .load(key, this.#fetch, { force: true })
           .then((data) => {
-            if (this.#cacheKey !== key) {
-              return;
-            }
-            if (this.open && this.#tileHasFocus()) {
-              this.#pendingData = data;
-            } else {
+            if (isCurrent() && !(this.open && this.#tileHasFocus())) {
               this.#setData(data);
             }
           })
@@ -240,12 +253,17 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
     }
     try {
       const data = await loader.load(key, this.#fetch, options);
-      if (this.#cacheKey === key) {
+      if (isCurrent()) {
         this.#setData(data);
+        // Try again re-renders away while it loads; put focus back in the panel rather than leaving it on the page.
+        if (this.open && !this.shadowRoot?.activeElement) {
+          await this.updateComplete;
+          this.searchInput?.focus();
+        }
       }
     } catch (error) {
       console.warn('leavitt-app-switcher: could not load apps', error);
-      if (this.#cacheKey === key) {
+      if (isCurrent()) {
         this.status = 'error';
         if (this.open) {
           await this.updateComplete;
@@ -280,7 +298,7 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
     const rect = this.button.getBoundingClientRect();
     const { top, bottom, left, width, maxHeight } = placeAppSwitcherPanel(
       rect,
-      { width: document.documentElement.clientWidth, height: window.innerHeight },
+      { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
       { width: this.#panelWidth(), maxHeight: this.#panelMaxHeight() }
     );
     Object.assign(this.panel.style, {
@@ -381,10 +399,11 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
     }
   };
 
-  #onButtonClick = () => {
-    const wasOpen = this.#openAtPointerDown;
+  #onButtonClick = (event: MouseEvent) => {
+    // A pointer press on the button already light-dismissed the open panel; don't reopen it. Only a pointer click
+    // (detail > 0) follows that press: Enter or Space never does, so a stale flag from a press dragged off can't eat it.
+    const wasOpen = event.detail > 0 && this.#openAtPointerDown;
     this.#openAtPointerDown = null;
-    // A pointer press on the button already light-dismissed the open panel; don't reopen it.
     if (wasOpen) {
       this.close();
       return;
@@ -716,6 +735,7 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
         data-source=${app.source}
         @focus=${() => (this.activeIndex = index)}
         @click=${() => this.#onTileClick(app)}
+        @auxclick=${(event: MouseEvent) => event.button === 1 && this.dispatchEvent(new AppSwitcherLaunchEvent(app))}
       >
         <md-focus-ring></md-focus-ring>
         <md-ripple></md-ripple>
@@ -801,7 +821,6 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
         aria-label="Apps"
         aria-haspopup="dialog"
         aria-expanded=${this.open ? 'true' : 'false'}
-        aria-controls="panel"
         @pointerdown=${() => (this.#openAtPointerDown = this.open)}
         @click=${this.#onButtonClick}
         @pointerenter=${this.#prefetch}
