@@ -93,6 +93,8 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 
 - **Card drawers.** Replace a hand-built inline drawer card with `<titanium-drawer card mode="inline" direction="rtl">` and delete the site's closing timer and slide keyframes.
 
+- **Apps button (optional; added after 12.0.0-beta.3).** `leavitt-app-switcher` (`leavitt/app-switcher/app-switcher`) is a 40px apps button for the toolbar's `page-actions`, before `profile-picture-menu`: `<leavitt-app-switcher .userManager=${UserManager}></leavitt-app-switcher>`. It shows the signed-in user's Leavitt and Okta apps from api4 `GetMyApplications()`, loaded on first use. The package now depends on `@leavittsoftware/lg-core-typescript` `>=6.119.0` (for `MyApplicationsDto`, was `*`); a site whose own dependency or lock pins an older version should update it (`npm i @leavittsoftware/lg-core-typescript@latest`) so there is one copy. See **`leavitt-app-switcher`**.
+
 **Renamed / API changes:**
 
 | Before                                                | After                                                                                                              |
@@ -165,6 +167,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `titanium-drawer`: a second inline `close()` while it slides out does nothing (it cut the slide-out short and fired `open-change` twice). With reduced motion it opens and closes without sliding.
 - `ThemePreference` (and `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base`): no `data-theme` on `<html>` now means light, as in `theme.css`; it meant dark, so the error page drew its white mark on a white page.
 - `manual-address-dialog`: the state select's menu uses the theme's 8px corners (it kept 16px).
+- `titanium-filled-search-input`: the clear button is named "Clear search" (it had no accessible name), and the new `focus()` focuses the field (the host itself isn't focusable).
 
 ### Unreleased
 
@@ -797,6 +800,47 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 
 ---
 
+### `leavitt-app-switcher`
+
+**Purpose:** The toolbar's apps button, like Google's app launcher: a 40px square that opens a panel of the signed-in user's apps (their Leavitt applications and Okta dashboard apps as one set) with a search field.
+
+**Import:** `import '@leavittsoftware/web/leavitt/app-switcher/app-switcher.js'`
+
+**Source:** `leavitt/app-switcher/app-switcher.ts` (element), `app-switcher-apps.ts` (merge, order, search, grid keys, placement), `app-switcher-cache.ts` (loader), `app-switcher-launch-event.ts`
+
+| Kind      | Name             | Type / values                                       | Notes                                                                                                           |
+| --------- | ---------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Property  | `.userManager`   | `AuthZeroLgUserManager \| null`                     | Bearer token and person. The element is hidden (`signed-out`) until someone is signed in                        |
+| Attribute | `api-base-url`   | `string`                                            | Default `https://devapi4.leavitt.com/` on development hosts (`isDevelopment`), else `https://api4.leavitt.com/` |
+| Property  | `.loadApps`      | `() => Promise<Partial<MyApplicationsDto>> \| null` | Replaces the api4 call (demos, tests, a proxy); shows the element without a user. Pass a stable function        |
+| Attribute | `more-apps-href` | `string`                                            | Footer link, default `https://accounts.leavitt.com/your-apps`; empty hides it                                   |
+| Attribute | `open`           | `boolean`                                           | Reflected while the panel is open; change it with the methods                                                   |
+
+**Methods:** `show()`, `close()`, `toggle()`, `refresh()` (drops the cache and reloads)
+
+**Events:** `app-switcher-launch` — `AppSwitcherLaunchEvent` (`leavitt/app-switcher/app-switcher-launch-event`), `detail: AppSwitcherApp` (`key`, `name`, `description`, `href`, `logoUrl`, `source: 'leavitt' | 'okta'`, `sameOrigin`); bubbles, composed; fired when a tile is activated, before the browser follows the link (for analytics)
+
+**CSS parts:** `button`, `panel`, `search`, `grid`, `tile`
+
+**CSS custom properties:** `--leavitt-app-switcher-panel-width` (360px), `--leavitt-app-switcher-panel-max-height` (560px)
+
+**Data:** `GET {api-base-url}GetMyApplications()` with its own `ApiService` (`X-LGAppName: General`, whatever app name the site's services send). Returns `{ Applications, OktaApps, OktaAppsUnavailable }` (types in `@leavittsoftware/lg-core-typescript/api4.leavitt.com`, 6.119.0+).
+
+**Usage notes / gotchas:**
+
+- **Lazy.** Nothing loads on page load. The first hover, focus or click of the button starts the request; the panel shows skeleton tiles until it lands. The list is cached per person (and per `api-base-url`) for the rest of the page session, shared by every instance; it expires 5 minutes before the earliest logo token (`@lg.fileTokenExpiresOn`), and a list older than 15 minutes is shown at once and refreshed in the background. Failures aren't cached; the panel shows **Try again**. A custom `loadApps` gets its own cache
+- **Order:** the user's first 5 Okta dashboard apps in their dashboard order, then everything else A–Z. Duplicates are removed first, by name ignoring case, accents, spaces and punctuation: an Okta app named like a Leavitt app (an Okta bookmark of a Leavitt site) becomes one tile with the Leavitt app's direct link and logo (the Okta logo when it has none), in the Okta app's place. Leavitt apps without a `Url` are left out
+- **Links:** every tile is a real `<a>`. Other apps open in a new tab (Okta tiles use Okta's launch URL, which signs the user in); the tile for the current site (same origin) opens in the same tab. For Okta users (any Okta apps, or `OktaAppsUnavailable`), Leavitt links get `?lge=true` so the next site's login goes straight to Okta
+- **Logos:** a Leavitt logo is `getCdnInlineUrl(Logo, 64)` (signed with its file token); Okta's own placeholder logo and any logo that fails to load become the app's initials on an accent color (`--leavitt-accent-color-{teal,violet,ochre,terracotta}`, fixed per name)
+- **States:** skeleton tiles while loading; "We couldn't load your apps" with **Try again**; "You don't have any apps yet"; "No apps match …"; with `OktaAppsUnavailable`, a "Some apps from Okta couldn't load" note with **Try again** above the Leavitt tiles. A polite live region announces loading, counts and matches
+- **Keyboard:** the button is `aria-haspopup="dialog"` with `aria-expanded`; the panel is a native `popover="auto"` `role="dialog"` named "Apps" (Esc and outside clicks close it). Search gets focus on open (the panel itself on `pointer: coarse`, so the phone keyboard doesn't cover the tiles). ↓ moves from search to the first tile, Enter in search opens the first result, arrows move through the grid (↑ from the top row returns to search), Home / End jump to the ends; the grid is one Tab stop (roving `tabindex`). Esc clears a search first, then closes; closing returns focus to the button. Tabbing out of the panel closes it
+- **Look:** the button matches the toolbar's 40px outlined page actions and turns mint while open. The panel is the menu surface (`--leavitt-menu-container-color`, Material's shadow, 12px corners), 360px wide under the button's right edge, and the window less 8px a side below 600px. It opens above the button instead when there is less than 240px below and more room above (like the selects), capped to the room on that side Tiles are compact 2027 app tiles: outlined (`--leavitt-card-outline`), 12px corners, a 48px icon over a two-line 13px name, 3 columns at 360px (`repeat(auto-fill, minmax(96px, 1fr))`)
+- The package's `appShellStyles` rule for `page-actions md-outlined-icon-button` doesn't reach the button inside the element's shadow root; the element styles it itself
+
+**Pairs with:** `profile-picture-menu` (put the switcher just before it in `page-actions`), `appShellStyles`
+
+---
+
 ### `appShellStyles` and `MainMenuController`
 
 **Purpose:** The app shell's toolbar, main menu and content layout (`appShellStyles`), and the logic that sizes and animates the main menu (`MainMenuController`), so sites don't copy them from skeleton.
@@ -1142,7 +1186,11 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 | Property | `value`, `placeholder`                   | `string`      |       |
 | Property | `disabled`, `autocomplete`, `spellcheck` |               |       |
 
+**Methods:** `focus()` — focuses the inner text field
+
 **Events:** `input` (composed); redispatches `blur`, `focus`, `change`, `invalid`
+
+**Usage notes / gotchas:** The clear button (shown while there is a value) is named "Clear search".
 
 ---
 
@@ -1767,6 +1815,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 | `DateRangeChangedEvent`        | `titanium/date-range-selector/date-range-change-event` | `date-range-changed`                | Class exists; `titanium-date-range-selector` fires `change` instead       |
 | `ThemePreferenceEvent`         | `leavitt/theme/theme-preference-event`                 | theme preference changes            | Subscribe for dark/light switches                                         |
 | `DataTableItemsReorderedEvent` | `titanium/data-table/data-table-core`                  | `titanium-data-table-items-reorder` | Exported from data-table-core; core dispatches `items-reordered` on apply |
+| `AppSwitcherLaunchEvent`       | `leavitt/app-switcher/app-switcher-launch-event`       | `app-switcher-launch`               | `detail: AppSwitcherApp`; bubbles, composed                               |
 
 ## Services
 

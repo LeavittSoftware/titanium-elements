@@ -18,6 +18,11 @@ export default class TitaniumFilledSearchInput extends LitElement {
 
   @query('md-filled-text-field') private accessor textField!: MdFilledTextField;
 
+  /** Focuses the search field (the host itself isn't focusable). */
+  override focus() {
+    this.textField?.focus();
+  }
+
   static styles = css`
     :host {
       display: block;
@@ -70,6 +75,8 @@ export default class TitaniumFilledSearchInput extends LitElement {
         <md-icon slot="leading-icon">search</md-icon>
         <md-icon-button
           slot="trailing-icon"
+          aria-label="Clear search"
+          title="Clear search"
           ?hidden=${!this.value}
           @click=${() => {
             this.value = '';
