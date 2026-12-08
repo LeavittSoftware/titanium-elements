@@ -67,6 +67,8 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 - Tests and page objects for the email history filter dialog that look for "Filter logs by" or a **Close** text button: the title is now "Filter" (with a subtitle) and the button is **Cancel**
 - `titanium-confirmation-dialog::part(content-container)` rules that compensate for the old `6px 24px 0` padding or the paragraph's margin: the body is now `20px 28px` and `text` is a 15px / 22px paragraph with no margin
 - Site dialogs that use `dialogStyles`: add `dialogTitleHack(e.target)` to the `open` handler and `autofocus` on the control to start on (see **Dialog styles**)
+- A light / dark toggle in the toolbar's `page-actions` or the drawer header (an `md-outlined-icon-button` marked `themePref` in skeleton sites): `profile-picture-menu` now has one built in, so drop the site's (keep the site's code that applies the saved theme on load). A site whose own theme logic differs from skeleton's (another storage key, a third "system" choice) slots its own control into the menu's `theme-toggle` slot
+- Tests and page objects that click the profile menu's **Leavitt apps** button: it's gone (the apps live in `leavitt-app-switcher`)
 - A theme toggle in the toolbar's `page-actions` without the `themePref` attribute: add it, or the toggle now stays in the toolbar on phones (any `md-outlined-icon-button` there used to hide). Other outlined icon buttons there no longer hide on phones
 - Tests and page objects that query `md-icon-button` inside `titanium-page-control`, and site rules aimed at its arrows: they are now `md-outlined-icon-button[aria-label='Previous page' | 'Next page']`
 - Site rules that size or line things up around `titanium-page-control`'s height (e.g. a 40px row or neighbors sized to the 40px arrows): the select and the previous / next buttons are now 32px tall (no API change; 12.0.0-beta.1 had them at 40px)
@@ -137,6 +139,7 @@ Components that read the renamed tokens: `titanium-data-table-core` (`[indicator
 - `leavitt-person-select`, `leavitt-person-company-select`, `leavitt-person-group-select`: people's pictures are square, in the menu (40px, 8px corners) and in the field (32px with 6px corners, inset 6px in the 44px field and 12px from the name; also 32px, inset 10px, when `large`, which had a 48px picture that spilled out of the field), like chips and lists. The selected picture was 24px.
 - `leavitt-file-explorer`: grid tiles (files and folders) have 12px corners (was 16px) with 11px image tops inside the 1px border, and the name fields in the file and folder dialogs have 8px top corners (was 16px).
 - `profile-picture-menu`: the open menu is the menu surface (`--leavitt-menu-container-color`: white in light, `surface-container-high` in dark) with Material's shadow and 12px corners (was a 28px gray `surface-container` panel); the identity block and the Leavitt apps / Settings buttons use the field fill (`--leavitt-field-container-color`) with 8px corners (the identity block was 24px), and the name is bold.
+- `profile-picture-menu`: the **Leavitt apps** button is gone; the apps button (`leavitt-app-switcher`) replaces it in the toolbar. In its place is a segmented **Light / Dark** toggle beside **Settings**. It switches the theme the way skeleton sites do (`localStorage` `theme-preference`, `data-theme` on `<html>`, `themePreferenceEvent`), so a site's own toolbar toggle is no longer needed. Override it with the new `theme-toggle` slot.
 - `leavitt-person-company-select`: company searches now call `companyApiControllerName` (default `Companies`, so nothing changes unless it's set); the property was ignored and every company search went to `Companies`. Sites that set it, e.g. to a DTO function like `Companies/GetTestingCompanies()`, now get that endpoint.
 - **Surfaces, not outlines.** Containers are set apart by a surface instead of a 1px card-outline border: the single select, multi select, date range and profile menus (the white card keeps Material's shadow), `leavitt-file-explorer`'s panel (now `--leavitt-card-color`), `titanium-smart-attachment-input`'s drop zone (the field fill), and the compact main menu's sub-page box (a faint mint). New theme tokens `--leavitt-card-color` (`-light` / `-dark`) for a card or panel on the content card, and `--leavitt-card-field-container-color` for fields on such a card. The profile menu moves to `--leavitt-menu-container-color` (`surface-container-high` in dark, was the content color), so it stands apart without its outline. See **Theme → Surfaces, not outlines**.
 - **Menus.** The theme styles every `md-menu`, including `md-filled-select`'s options and overflow menus: a white card (`surface-container-lowest`) in light and a raised `surface-container-high` in dark, 8px corners (Material's 4px), 40px one-line rows (56px with a second line, Material's 56px / 72px), 15px labels, and a mint (`secondary-container`) selected row with navy text. New token `--leavitt-menu-container-color` (`-light` / `-dark`); the single select, multi select and date range menus read it too. `titanium-data-table-core`'s settings menu drops its own 36px / 14px items for these.
@@ -675,14 +678,14 @@ tableMetaData: TitaniumDataTableCoreMetaData<MyItem> = {
 
 Titanium class inheritance (in addition to Material Web extend/compose — see **Material Web foundation**):
 
-| Base                       | Path                                             | Used by                                                                                |
-| -------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                      |
-| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                      |
-| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                 |
-| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                |
-| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                               |
-| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base` |
+| Base                       | Path                                             | Used by                                                                                                        |
+| -------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                                              |
+| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                                              |
+| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                                         |
+| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                                        |
+| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                                                       |
+| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base`, `profile-picture-menu` |
 
 ---
 
@@ -1754,19 +1757,25 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Import:** `import '@leavittsoftware/web/leavitt/profile-picture/profile-picture-menu.js'`
 
-| Kind     | Name                                                                     | Type / values           | Notes |
-| -------- | ------------------------------------------------------------------------ | ----------------------- | ----- |
-| Property | `.userManager`                                                           | `AuthZeroLgUserManager` |       |
-| Property | `size`, `profilePictureFileName`, `personId`, `email`, `company`, `name` |                         |       |
-| Property | `positioning`                                                            | `popover` \| `fixed`    |       |
+| Kind      | Name                                                                     | Type / values           | Notes                                                           |
+| --------- | ------------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------------- |
+| Property  | `.userManager`                                                           | `AuthZeroLgUserManager` |                                                                 |
+| Property  | `size`, `profilePictureFileName`, `personId`, `email`, `company`, `name` |                         |                                                                 |
+| Property  | `positioning`                                                            | `popover` \| `fixed`    |                                                                 |
+| Attribute | `theme-preference`                                                       | `light` \| `dark`       | Reflected (from the `ThemePreference` mixin); the current theme |
 
-**Slots:** `content` — rendered between the identity card and the action row; slotted children share the menu's 8px vertical gap
+**Methods:** `setThemePreference(theme: 'light' | 'dark')` — what the built-in toggle calls
+
+**Exports:** `themePreferenceStorageKey` (`'theme-preference'`)
+
+**Slots:** `content` — rendered between the identity card and the action row; slotted children share the menu's 8px vertical gap. `theme-toggle` — replaces the built-in light / dark toggle in the action row; slot an empty element to hide it
 
 **Usage notes / gotchas:**
 
 - The toolbar avatar is a square with `--leavitt-control-shape` corners (state layer and focus ring too), and so is the 64px avatar in the open menu
 - Auto-syncs from `userManager.onIdentityUpdated`; opens auth if no `personId`
-- Layout: close button, identity card (avatar, name, company, email), a wrapping row of `md-filled-button` actions on the field fill (`--leavitt-field-container-color`) — **Leavitt apps** and **Settings** (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
+- Layout: close button, identity card (avatar, name, company, email), an action row on the field fill (`--leavitt-field-container-color`) — the **Light / Dark** toggle and the **Settings** `md-filled-button` (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
+- **Theme toggle:** a 48px segmented `radiogroup` ("Theme") of two radio buttons, Light (`light_mode`) and Dark (`dark_mode`); the chosen one is mint (`secondary-container`) with navy text. Picking one calls `setThemePreference()`, which saves it in `localStorage` under `theme-preference`, sets `data-theme` on `<html>` and dispatches `themePreferenceEvent`, the same steps as skeleton's toggle, so the site's load-time code (reading `theme-preference`) keeps working. The menu stays open. The arrow keys switch between the two. It follows changes made elsewhere through `themePreferenceEvent` and `data-theme`. At 320px or narrower the labels hide and the icons stay (the buttons keep their names). The menu opens only for a signed-in user, so a public page that signed-out visitors use needs its own toggle too (LeavittBook has none: signed-out visitors get the system theme)
 - **Refresh permissions** calls `userManager.refreshPermissions()` — use it after a user's roles change so the app picks them up without signing out. It depends on the app router not intercepting reloads (see `AuthZeroLgUserManager`)
 - Menu is 360px wide: the menu surface (`--leavitt-menu-container-color`, white in light, `surface-container-high` in dark) with Material's shadow and 12px corners; the identity card and action buttons use `--leavitt-field-container-color` with 8px corners
 - Small viewports: content shrinks to whatever width `md-menu` gives its surface (popover positioning resizes the surface to stay on screen), so it never scrolls horizontally. Responsive rules use a `profile-menu` container query (no viewport units or media queries): at 320px or narrower the padding tightens and the identity card compacts. The action row is a `repeat(auto-fit, minmax(140px, 1fr))` grid, so the buttons stack when two don't fit. Long names and emails truncate with an ellipsis

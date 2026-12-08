@@ -369,13 +369,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
         <titanium-filled-search-input ?hidden=${!this.showSearch}></titanium-filled-search-input>
 
         <page-actions>
-          <md-outlined-icon-button
-            title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme "
-            themePref
-            @click=${() => (this.themePreference = this.themePreference === 'light' ? 'dark' : 'light')}
-          >
-            <md-icon>${this.themePreference === 'light' ? 'dark_mode' : 'light_mode'}</md-icon>
-          </md-outlined-icon-button>
           <leavitt-app-switcher .userManager=${UserManager}></leavitt-app-switcher>
           <profile-picture-menu size="40" .userManager=${UserManager}></profile-picture-menu>
         </page-actions>
@@ -385,13 +378,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
         <header slot="header">
           <a home-link href="/" title="Back to home">LeavittBook</a>
           <page-actions>
-            <md-outlined-icon-button
-              title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme "
-              themePref
-              @click=${() => (this.themePreference = this.themePreference === 'light' ? 'dark' : 'light')}
-            >
-              <md-icon>${this.themePreference === 'light' ? 'dark_mode' : 'light_mode'}</md-icon>
-            </md-outlined-icon-button>
             <profile-picture-menu size="40" .userManager=${UserManager}></profile-picture-menu>
           </page-actions>
         </header>
