@@ -4,6 +4,7 @@ import '@leavittsoftware/web/titanium/toolbar/toolbar';
 import '@leavittsoftware/web/titanium/snackbar/snackbar-stack';
 import '@leavittsoftware/web/titanium/drawer/drawer';
 import '@leavittsoftware/web/leavitt/profile-picture/profile-picture-menu';
+import '@leavittsoftware/web/leavitt/app-switcher/app-switcher';
 import '@leavittsoftware/web/leavitt/user-feedback/report-a-problem-dialog';
 import '@leavittsoftware/web/leavitt/user-feedback/provide-feedback-dialog';
 import '@leavittsoftware/web/leavitt/error-page/error-page';
@@ -104,6 +105,11 @@ export class MyApp extends PendingStateCatcher(LitElement) {
       import: () => import('./demos/leavitt-email-history-viewer-demo.js'),
     },
     { pattern: new URLPattern({ pathname: '/leavitt-error-page' }), page: 'leavitt-error-page', import: () => import('./demos/leavitt-error-page-demo.js') },
+    {
+      pattern: new URLPattern({ pathname: '/leavitt-app-switcher' }),
+      page: 'leavitt-app-switcher',
+      import: () => import('./demos/leavitt-app-switcher-demo.js'),
+    },
     { pattern: new URLPattern({ pathname: '/profile-picture' }), page: 'profile-picture', import: () => import('./demos/profile-picture-demo.js') },
     {
       pattern: new URLPattern({ pathname: '/profile-picture-menu' }),
@@ -363,13 +369,7 @@ export class MyApp extends PendingStateCatcher(LitElement) {
         <titanium-filled-search-input ?hidden=${!this.showSearch}></titanium-filled-search-input>
 
         <page-actions>
-          <md-outlined-icon-button
-            title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme "
-            themePref
-            @click=${() => (this.themePreference = this.themePreference === 'light' ? 'dark' : 'light')}
-          >
-            <md-icon>${this.themePreference === 'light' ? 'dark_mode' : 'light_mode'}</md-icon>
-          </md-outlined-icon-button>
+          <leavitt-app-switcher .userManager=${UserManager}></leavitt-app-switcher>
           <profile-picture-menu size="40" .userManager=${UserManager}></profile-picture-menu>
         </page-actions>
       </titanium-toolbar>
@@ -378,13 +378,6 @@ export class MyApp extends PendingStateCatcher(LitElement) {
         <header slot="header">
           <a home-link href="/" title="Back to home">LeavittBook</a>
           <page-actions>
-            <md-outlined-icon-button
-              title="Switch to ${this.themePreference === 'light' ? 'dark' : 'light'} theme "
-              themePref
-              @click=${() => (this.themePreference = this.themePreference === 'light' ? 'dark' : 'light')}
-            >
-              <md-icon>${this.themePreference === 'light' ? 'dark_mode' : 'light_mode'}</md-icon>
-            </md-outlined-icon-button>
             <profile-picture-menu size="40" .userManager=${UserManager}></profile-picture-menu>
           </page-actions>
         </header>
@@ -492,6 +485,10 @@ export class MyApp extends PendingStateCatcher(LitElement) {
 
         <section>
           <h4 menu-category>Leavitt</h4>
+          <md-list-item ?selected=${this.page === 'leavitt-app-switcher'} href="/leavitt-app-switcher" type="link">
+            <md-icon slot="start">apps</md-icon> <span>App switcher</span>
+          </md-list-item>
+
           <md-list-item ?selected=${this.page === 'leavitt-company-select'} href="/leavitt-company-select" type="link">
             <md-icon slot="start">business</md-icon> <span>Company select</span>
             <md-icon slot="end">passkey</md-icon>
@@ -571,6 +568,7 @@ export class MyApp extends PendingStateCatcher(LitElement) {
         ${this.page === 'leavitt-email-history-viewer' ? html`<leavitt-email-history-viewer-demo large></leavitt-email-history-viewer-demo>` : nothing}
         ${this.page === 'leavitt-file-explorer' ? html`<leavitt-file-explorer-demo large></leavitt-file-explorer-demo>` : nothing}
         ${this.page === 'leavitt-error-page' ? html`<leavitt-error-page-demo large></leavitt-error-page-demo>` : nothing}
+        ${this.page === 'leavitt-app-switcher' ? html`<leavitt-app-switcher-demo large></leavitt-app-switcher-demo>` : nothing}
         ${this.page === 'leavitt-person-company-select' ? html`<leavitt-person-company-select-demo large></leavitt-person-company-select-demo>` : nothing}
         ${this.page === 'leavitt-person-group-select' ? html`<leavitt-person-group-select-demo large></leavitt-person-group-select-demo>` : nothing}
         ${this.page === 'titanium-drawer' ? html`<titanium-drawer-demo></titanium-drawer-demo>` : nothing}
