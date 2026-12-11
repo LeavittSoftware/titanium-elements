@@ -177,8 +177,8 @@ export class LeavittAppSwitcherDemo extends LitElement {
             <div>
               <h1>Your apps</h1>
               <p>
-                Your own Leavitt and Okta apps from api4's <code>GetMyApplications()</code> (devapi4 here). Nothing loads until you open the panel. The same
-                switcher sits in this site's toolbar.
+                Your own Leavitt and Okta apps from api4's <code>GetMyApplications()</code> (devapi4 here). Nothing loads until you hover, focus or click the
+                button. The same switcher sits in this site's toolbar.
               </p>
               ${
                 UserManager.identity

@@ -32,7 +32,7 @@ export function earliestLogoTokenExpiry(data: AppSwitcherData): number | null {
 /**
  * Loads `GetMyApplications()` once per person and keeps it for the rest of the page session.
  *
- * - One request at a time per key: a second open (or another switcher for the same person) while one is running waits for it.
+ * - One request at a time per key: opening the panel while a prefetch is running waits for that request.
  * - A failed request isn't cached, so the next open tries again.
  * - An entry expires 5 minutes before its earliest logo token does (never sooner than a minute after it was fetched), so
  *   logos don't break in a tab left open; with no tokens it lasts until the page reloads.

@@ -56,7 +56,7 @@ const customLoaders = new WeakMap<() => Promise<AppSwitcherData>, AppSwitcherLoa
 /**
  * The toolbar's apps button: a 40px square that opens a panel of the signed-in user's apps, Leavitt applications and Okta
  * dashboard apps together, with a search field. The list loads from api4's `GetMyApplications()` the first time the
- * panel opens, never on page load, hover or focus, and is kept for the rest of the page session.
+ * panel opens (or the button is hovered or focused), never on page load, and is kept for the rest of the page session.
  *
  * @element leavitt-app-switcher
  *
@@ -236,6 +236,14 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
     this.brokenLogos = new Set();
     this.status = 'loaded';
   }
+
+  /** Starts loading on the first hover or focus, so the list is often ready by the click. Errors wait for the open. */
+  #prefetch = () => {
+    if (this.signedOut || this.#loader.peek(this.#cacheKey) || this.#loader.isLoading(this.#cacheKey)) {
+      return;
+    }
+    this.#loader.load(this.#cacheKey, this.#fetch).catch(() => {});
+  };
 
   async #loadApps(options: { force?: boolean } = {}) {
     const loader = this.#loader;
@@ -839,6 +847,8 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
         aria-expanded=${this.open ? 'true' : 'false'}
         @pointerdown=${() => (this.#openAtPointerDown = this.open)}
         @click=${this.#onButtonClick}
+        @pointerenter=${this.#prefetch}
+        @focus=${this.#prefetch}
       >
         <md-icon>apps</md-icon>
       </md-outlined-icon-button>
