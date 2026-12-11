@@ -21,12 +21,20 @@ export const ThemePreference = <T extends Constructor<LitElement>>(superClass: T
   class ThemePreference extends superClass {
     @property({ attribute: 'theme-preference', reflect: true }) themePreference: ThemePreferenceOption = 'light';
 
+    #onThemePreferenceChange = (themePreference: ThemePreferenceOption) => {
+      this.themePreference = themePreference;
+    };
+
     connectedCallback() {
       super.connectedCallback();
-      themePreferenceEvent.subscribe('theme-preference', 'change', (themePreference: ThemePreferenceOption) => {
-        this.themePreference = themePreference;
-      });
+      themePreferenceEvent.subscribe('theme-preference', 'change', this.#onThemePreferenceChange);
       this.themePreference = document.firstElementChild?.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    }
+
+    disconnectedCallback() {
+      super.disconnectedCallback();
+      // The bus would otherwise keep every removed element alive.
+      themePreferenceEvent.unsubscribe('theme-preference', 'change', this.#onThemePreferenceChange as (arg: unknown) => void);
     }
   }
   // Cast return type to your mixin's interface intersected with the superClass type
