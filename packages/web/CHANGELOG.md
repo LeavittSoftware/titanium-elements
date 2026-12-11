@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [11.10.0](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.5...%40leavittsoftware%2Fweb%4011.10.0) (2026-12-11)
+
+### Bug Fixes
+
+* **app-switcher:** plain icon button for the apps launcher on 11.x ([80c29ed](https://github.com/LeavittSoftware/titanium-elements/commit/80c29ed7997ff0c1bbfff0363d0793a7c4552e41))
+* **app-switcher:** start loading the apps list on hover and focus, as in 12.0.0 ([ef61b55](https://github.com/LeavittSoftware/titanium-elements/commit/ef61b5576e698ea995a29054026782263b96a24d))
+
+### Features
+
+* **app-switcher:** backport leavitt-app-switcher to 11.x ([7f741ac](https://github.com/LeavittSoftware/titanium-elements/commit/7f741acdf4de687186ae603598bc49c4430d7e98))
+* **profile-picture-menu:** opt-in theme-toggle in place of Leavitt apps ([6bddbf7](https://github.com/LeavittSoftware/titanium-elements/commit/6bddbf7eebc85de0cf712452b8076b9a5dc9a5b1))
+
+
 ## [11.9.5](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.4...%40leavittsoftware%2Fweb%4011.9.5) (2026-12-04)
 
 ### Bug Fixes
