@@ -35,6 +35,21 @@ export class ProfilePictureMenuDemo extends LitElement {
               ></profile-picture-menu>
             </div>
 
+            <div>
+              <h1>Theme toggle</h1>
+              <p>
+                <code>theme-toggle</code> puts a light / dark switch in place of the <strong>Leavitt apps</strong> button, for a site that shows
+                <code>leavitt-app-switcher</code> beside the menu instead of its own toolbar theme button.
+              </p>
+              <profile-picture-menu
+                theme-toggle
+                .userManager=${UserManager}
+                name="Testboii Testeri"
+                email="testboi-tester@leavitt.com"
+                company="Kasey Quality Assurance Inc."
+              ></profile-picture-menu>
+            </div>
+
             <api-docs src="./custom-elements.json" selected="profile-picture-menu"></api-docs>
           </leavitt-app-width-limiter>
         </main>
