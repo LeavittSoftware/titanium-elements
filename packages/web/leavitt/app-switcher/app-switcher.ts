@@ -1,4 +1,4 @@
-import '@material/web/iconbutton/outlined-icon-button';
+import '@material/web/iconbutton/icon-button';
 import '@material/web/icon/icon';
 import '@material/web/button/text-button';
 import '@material/web/button/filled-tonal-button';
@@ -54,7 +54,7 @@ const accentFallbacks: Record<AppSwitcherAccent, Record<'light' | 'dark', readon
 const customLoaders = new WeakMap<() => Promise<AppSwitcherData>, AppSwitcherLoader>();
 
 /**
- * The toolbar's apps button: a 40px square that opens a panel of the signed-in user's apps, Leavitt applications and Okta
+ * The toolbar's apps button: a 40px icon button that opens a panel of the signed-in user's apps, Leavitt applications and Okta
  * dashboard apps together, with a search field. The list loads from api4's `GetMyApplications()` the first time the
  * panel opens (or the button is hovered or focused), never on page load, and is kept for the rest of the page session.
  *
@@ -475,27 +475,22 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
       display: none !important;
     }
 
-    /* The same 40px outlined square as the toolbar's other page actions, mint while the panel is open. */
+    /* A plain icon button, like the web 11 toolbar's theme button beside it (no outline; Material's focus ring on keyboard
+       focus), on a filled circle while the panel is open. */
     #button {
-      --md-outlined-icon-button-container-width: 40px;
-      --md-outlined-icon-button-container-height: 40px;
-      --md-outlined-icon-button-container-shape: var(--leavitt-control-shape, 8px);
-      --md-outlined-icon-button-outline-color: var(--md-sys-color-outline-variant);
-      --md-outlined-icon-button-icon-color: var(--md-sys-color-on-surface);
-      --md-outlined-icon-button-hover-icon-color: var(--md-sys-color-on-surface);
-      --md-outlined-icon-button-focus-icon-color: var(--md-sys-color-on-surface);
-      --md-outlined-icon-button-pressed-icon-color: var(--md-sys-color-on-surface);
-      --md-focus-ring-shape: var(--leavitt-control-shape, 8px);
-      border-radius: var(--leavitt-control-shape, 8px);
+      --md-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
+      --md-icon-button-hover-icon-color: var(--md-sys-color-on-surface);
+      --md-icon-button-focus-icon-color: var(--md-sys-color-on-surface);
+      --md-icon-button-pressed-icon-color: var(--md-sys-color-on-surface);
+      border-radius: 50%;
     }
 
     :host([open]) #button {
       background-color: var(--md-sys-color-secondary-container);
-      --md-outlined-icon-button-outline-color: transparent;
-      --md-outlined-icon-button-icon-color: var(--md-sys-color-on-secondary-container);
-      --md-outlined-icon-button-hover-icon-color: var(--md-sys-color-on-secondary-container);
-      --md-outlined-icon-button-focus-icon-color: var(--md-sys-color-on-secondary-container);
-      --md-outlined-icon-button-pressed-icon-color: var(--md-sys-color-on-secondary-container);
+      --md-icon-button-icon-color: var(--md-sys-color-on-secondary-container);
+      --md-icon-button-hover-icon-color: var(--md-sys-color-on-secondary-container);
+      --md-icon-button-focus-icon-color: var(--md-sys-color-on-secondary-container);
+      --md-icon-button-pressed-icon-color: var(--md-sys-color-on-secondary-container);
     }
 
     /* The menu surface, like the profile menu: white in light, raised in dark, Material's shadow, 12px corners. */
@@ -838,7 +833,7 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
 
   render() {
     return html`
-      <md-outlined-icon-button
+      <md-icon-button
         id="button"
         part="button"
         title="Apps"
@@ -851,7 +846,7 @@ export class LeavittAppSwitcher extends ThemePreference(LitElement) {
         @focus=${this.#prefetch}
       >
         <md-icon>apps</md-icon>
-      </md-outlined-icon-button>
+      </md-icon-button>
       <div
         id="panel"
         part="panel"
