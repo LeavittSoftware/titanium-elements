@@ -23,6 +23,9 @@ When bumping `@leavittsoftware/web` in a downstream project, read every entry **
 
 ### Unreleased
 
+- **New `leavitt-app-switcher` (apps button), backported from 12.0.0.** Optional; no required code changes. To show it, add `<leavitt-app-switcher .userManager=${UserManager}></leavitt-app-switcher>` to the toolbar's `page-actions`, just before `profile-picture-menu`, and import `@leavittsoftware/web/leavitt/app-switcher/app-switcher.js`. It loads the user's Leavitt and Okta apps from api4 `GetMyApplications()` only when the panel opens (never on page load, hover or focus). Its types use `MyApplicationsDto` from `@leavittsoftware/lg-core-typescript` 6.119.0+ (type-only, nothing at run time; the dependency stays `*` on 11.x so a version bump changes nothing else). With `skipLibCheck: true` (skeleton's setting) an older lg-core still compiles; update it (`npm i @leavittsoftware/lg-core-typescript@latest`) for the real types. See **`leavitt-app-switcher`**.
+- **`profile-picture-menu` `theme-toggle` (opt-in).** No required code changes: without the attribute the menu is unchanged (**Leavitt apps** and **Settings**). With `theme-toggle`, a segmented **Light / Dark** toggle replaces **Leavitt apps** and switches the theme the way skeleton sites do (`localStorage` `theme-preference`, `data-theme` on `<html>`, `themePreferenceEvent`). Set it on sites that add `leavitt-app-switcher`, and remove the site's own toolbar theme `md-icon-button` (search downstream for `themePref`), whose icon doesn't follow a change made from the menu. 12.0.0 shows the toggle always and drops the attribute. The menu now extends `ThemePreference`, so its host reflects `theme-preference`.
+- `ThemePreference` mixin unsubscribes from `themePreferenceEvent` on disconnect (removed elements were kept alive by the bus). New `AuthZeroLgUserManager.isEmployee` getter. `titanium-filled-search-input` gets a `focus()` method and a labelled clear button. No code changes.
 - **`titanium-snackbar-stack` fix (11.9.3 was broken).** In the 11.9.3 build every `ShowSnackbarEvent` threw `Cannot read properties of undefined (reading 'unshift')`, error snackbars showed an empty box with only Dismiss buttons, and `dismissAll()` threw `reading 'forEach'`. The cause: the TypeScript 7 compiler renamed the instance field `SnackbarStack` (same name as the class) to `SnackbarStack_1` in the initializer only. The field is now the private `#snackbars`. No required code changes; apps on 11.9.3 should upgrade. The old public `SnackbarStack` array field is gone (nothing downstream read it).
 - Opt-in `AuthZeroLgUserManager.employeesOnly` and the `?lge=true` link parameter: set the property on employee-only sites, or add the parameter to links only employees follow (Okta tiles), to send users straight to Okta. No required code changes.
 - `AuthZeroLgUserManager.dropRoles(roles)` / `restoreRoles()` and `identity.droppedRoles`: sign in again with some roles left out of the tokens, for testing a page with fewer roles. Needs the matching post-login Action on the Auth0 tenant. No required code changes.
@@ -428,14 +431,14 @@ tableMetaData: TitaniumDataTableCoreMetaData<MyItem> = {
 
 Titanium class inheritance (in addition to Material Web extend/compose — see **Material Web foundation**):
 
-| Base                       | Path                                             | Used by                                                                                                    |
-| -------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                                          |
-| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                                          |
-| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                                     |
-| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                                    |
-| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                                                   |
-| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-app-logo`, `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base` |
+| Base                       | Path                                             | Used by                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MdFilledTextField`        | `@material/web/textfield/filled-text-field`      | `titanium-filled-duration-input`, `titanium-filled-youtube-input`                                                                                          |
+| `MdFilledField`            | `@material/web/field/filled-field`               | `titanium-filled-input-validator`                                                                                                                          |
+| `TitaniumSingleSelectBase` | `titanium/single-select-base/single-select-base` | All `leavitt-*-select`, `titanium-icon-picker`, `google-address-input`                                                                                     |
+| `TitaniumMultiSelectBase`  | `titanium/multi-select-base/multi-select-base`   | Usable directly; extend for remote-search multi selects                                                                                                    |
+| `google-address-input`     | `titanium/address-input/google-address-input`    | `titanium-address-input`                                                                                                                                   |
+| `ThemePreference` mixin    | `leavitt/theme/theme-preference`                 | `leavitt-app-logo`, `leavitt-error-page`, `leavitt-service-worker-notifier`, `titanium-single-select-base`, `profile-picture-menu`, `leavitt-app-switcher` |
 
 ---
 
@@ -565,6 +568,45 @@ Titanium class inheritance (in addition to Material Web extend/compose — see *
 **Slots:** default
 
 **Usage notes / gotchas:** Parent must be `display: grid` or `display: flex` for `justify-self: center` to work (Firefox)
+
+### `leavitt-app-switcher`
+
+**Purpose:** The toolbar's apps button, like Google's app launcher: a 40px square that opens a panel of the signed-in user's apps (their Leavitt applications and Okta dashboard apps as one set) with a search field.
+
+**Import:** `import '@leavittsoftware/web/leavitt/app-switcher/app-switcher.js'`
+
+**Source:** `leavitt/app-switcher/app-switcher.ts` (element), `app-switcher-apps.ts` (merge, order, search, grid keys, placement), `app-switcher-cache.ts` (loader), `app-switcher-launch-event.ts`
+
+| Kind      | Name             | Type / values                                       | Notes                                                                                                           |
+| --------- | ---------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Property  | `.userManager`   | `AuthZeroLgUserManager \| null`                     | Bearer token and person. The element is hidden (`signed-out`) until someone is signed in                        |
+| Attribute | `api-base-url`   | `string`                                            | Default `https://devapi4.leavitt.com/` on development hosts (`isDevelopment`), else `https://api4.leavitt.com/` |
+| Property  | `.loadApps`      | `() => Promise<Partial<MyApplicationsDto>> \| null` | Replaces the api4 call (demos, tests, a proxy); shows the element without a user. Pass a stable function        |
+| Attribute | `more-apps-href` | `string`                                            | Footer link, default `https://accounts.leavitt.com/your-apps`; empty hides it                                   |
+| Attribute | `open`           | `boolean`                                           | Reflected while the panel is open; change it with the methods                                                   |
+
+**Methods:** `show()`, `close()`, `toggle()`, `refresh()` (fetches the list again, skipping the cache; the new list replaces the cached one when it arrives)
+
+**Events:** `app-switcher-launch` — `AppSwitcherLaunchEvent` (`leavitt/app-switcher/app-switcher-launch-event`), `detail: AppSwitcherApp` (`key`, `name`, `description`, `href`, `logoUrl`, `source: 'leavitt' | 'okta'`, `sameOrigin`); bubbles, composed; fired when a tile is activated, before the browser follows the link (for analytics)
+
+**CSS parts:** `button`, `panel`, `header`, `search`, `grid`, `tile`
+
+**CSS custom properties:** `--leavitt-app-switcher-panel-width` (480px), `--leavitt-app-switcher-panel-max-height` (560px); plain `px` values only (they're read as numbers, so `30rem` or `min(…)` don't work)
+
+**Data:** `GET {api-base-url}GetMyApplications()` with its own `ApiService` (`X-LGAppName: General`, whatever app name the site's services send). Returns `{ Applications, OktaApps, OktaAppsUnavailable }` (types in `@leavittsoftware/lg-core-typescript/api4.leavitt.com`, 6.119.0+; type-only imports, so an older lg-core still runs and, with `skipLibCheck`, compiles).
+
+**Usage notes / gotchas:**
+
+- **Lazy.** Nothing loads on page load, hover or focus. Opening the panel starts the request; the panel shows skeleton tiles until it lands. The list is cached per person (and per `api-base-url`) for the rest of the page session, shared by every instance; it expires 5 minutes before the earliest logo token (`@lg.fileTokenExpiresOn`), and a list older than 15 minutes is shown at once and refreshed in the background. Failures aren't cached; the panel shows **Try again**. A custom `loadApps` gets its own cache
+- **Order:** the user's first 5 Okta dashboard apps in their dashboard order, then everything else A–Z. Duplicates are removed first, by name ignoring case, accents, spaces and punctuation: an Okta app named like a Leavitt app (an Okta bookmark of a Leavitt site) becomes one tile with the Leavitt app's direct link and logo (the Okta logo when it has none), in the Okta app's place. Leavitt apps without a `Url` are left out
+- **Links:** every tile is a real `<a>`. Other apps open in a new tab (Okta tiles use Okta's launch URL, which signs the user in); the tile for the current site (same origin) opens in the same tab. For an employee, every Leavitt link (except the current site's) gets `?lge=true` so the next site's login goes straight to Okta. Employee means `userManager.isEmployee` (signed in through the employee Okta connection); with a custom `loadApps`, or as a fallback, a user with Okta apps or `OktaAppsUnavailable` counts too
+- **Logos:** a Leavitt logo is `getCdnInlineUrl(Logo, 64)` (signed with its file token); Okta's own placeholder logo and any logo that fails to load become the app's initials on an accent color (`--leavitt-accent-color-{teal,violet,ochre,terracotta}`, fixed per name; on 11.x, where the theme doesn't define them, the element uses the same colors built in). In dark, every logo (Okta and Leavitt) sits on a white tile, since most are drawn for a light page
+- **States:** skeleton tiles while loading; "We couldn't load your apps" with **Try again**; "You don't have any apps yet"; "No apps match …"; with `OktaAppsUnavailable`, a "Some apps from Okta couldn't load" note with **Try again** above the Leavitt tiles. A polite live region announces loading, counts and matches
+- **Keyboard:** the button is `aria-haspopup="dialog"` with `aria-expanded`; the panel is a native `popover="auto"` `role="dialog"` named by its title, "Your apps" (Esc and outside clicks close it). Search gets focus on open (the panel itself on `pointer: coarse`, so the phone keyboard doesn't cover the tiles). ↓ moves from search to the first tile, Enter in search opens the first result, arrows move through the grid (↑ from the top row returns to search), Home / End jump to the ends; the grid is one Tab stop (roving `tabindex`). Esc clears a search first, then closes; closing returns focus to the button. Tabbing out of the panel closes it
+- **Look:** a 40px outlined button with 8px corners (`--leavitt-control-shape`) that turns `secondary-container` while open; restyle it with `::part(button)`. The panel is the menu surface (`--leavitt-menu-container-color`, falling back to `--md-sys-color-surface-container`; Material's shadow, 12px corners), headed by a 20px Leavitt mark and a bold 16px "Your apps" (the CDN's `lg-mark.svg`, `lg-mark-dark.svg` in dark, the same files `leavitt-error-page` shows; the host reflects `theme-preference` from the `ThemePreference` mixin), 480px wide under the button's right edge, and the window less 8px a side below 600px. It opens above the button instead when there is less than 240px below and more room above (like the selects), capped to the room on that side. Tiles are outlined (`--leavitt-card-outline`), 12px corners, a 48px icon over a two-line 13px name, 4 columns at 480px (`repeat(auto-fill, minmax(96px, 1fr))`)
+- **On 11.x:** the `--leavitt-*` tokens and the Manrope font come with the 12.0.0 theme. Here every one falls back: Roboto text, Metropolis for the title, Material's surface and outline colors, and built-in accent colors for initials. Tiles and the mark follow `data-theme` on `<html>` (the `ThemePreference` mixin)
+
+**Pairs with:** `profile-picture-menu` (put the switcher just before it in `page-actions`; set `theme-toggle` on the menu when the site drops its toolbar theme button)
 
 ---
 
@@ -860,6 +902,8 @@ Row clicks with `itemLinkUrl` navigate directly via `window.navigation.navigate(
 | -------- | ---------------------------------------- | ------------- | ----- |
 | Property | `value`, `placeholder`                   | `string`      |       |
 | Property | `disabled`, `autocomplete`, `spellcheck` |               |       |
+
+**Methods:** `focus()` — focuses the inner text field
 
 **Events:** `input` (composed); redispatches `blur`, `focus`, `change`, `invalid`
 
@@ -1405,18 +1449,23 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 
 **Import:** `import '@leavittsoftware/web/leavitt/profile-picture/profile-picture-menu.js'`
 
-| Kind     | Name                                                                     | Type / values           | Notes |
-| -------- | ------------------------------------------------------------------------ | ----------------------- | ----- |
-| Property | `.userManager`                                                           | `AuthZeroLgUserManager` |       |
-| Property | `size`, `profilePictureFileName`, `personId`, `email`, `company`, `name` |                         |       |
-| Property | `positioning`                                                            | `popover` \| `fixed`    |       |
+| Kind      | Name                                                                     | Type / values           | Notes                                                                  |
+| --------- | ------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------- |
+| Property  | `.userManager`                                                           | `AuthZeroLgUserManager` |                                                                        |
+| Property  | `size`, `profilePictureFileName`, `personId`, `email`, `company`, `name` |                         |                                                                        |
+| Property  | `positioning`                                                            | `popover` \| `fixed`    |                                                                        |
+| Attribute | `theme-toggle`                                                           | `boolean`               | Opt-in. A **Light / Dark** toggle replaces the **Leavitt apps** button |
+| Attribute | `theme-preference`                                                       | `light` \| `dark`       | Reflected by the `ThemePreference` mixin; read-only in practice        |
+
+**Methods:** `setThemePreference(theme)` — saves `theme` in `localStorage` (`theme-preference`, exported as `themePreferenceStorageKey`), sets `data-theme` on `<html>` and dispatches `themePreferenceEvent`
 
 **Slots:** `content` — rendered between the identity card and the action row; slotted children share the menu's 8px vertical gap
 
 **Usage notes / gotchas:**
 
 - Auto-syncs from `userManager.onIdentityUpdated`; opens auth if no `personId`
-- Layout: close button, identity card (avatar, name, company, email), a wrapping row of `md-filled-button` actions on a surface-container-high background — **Leavitt apps** and **Settings** (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
+- Layout: close button, identity card (avatar, name, company, email), a wrapping row of `md-filled-button` actions on a surface-container-high background — **Leavitt apps** (or, with `theme-toggle`, the **Light / Dark** toggle) and **Settings** (side by side when there is room, stacked otherwise) — a full-width **Sign out** `md-filled-tonal-button`, then a small centered **Refresh permissions** `md-text-button` footer link
+- `theme-toggle`: a `role="radiogroup"` of two buttons (arrow keys move the choice). It writes the same `theme-preference` key and `data-theme` attribute a skeleton site's own toolbar toggle does, so the site's saved choice carries over; the site's `my-app` is told through `themePreferenceEvent` only, so remove its toolbar toggle (it wouldn't update its icon). Use it on sites that show `leavitt-app-switcher`, which replaces **Leavitt apps**. At 320px or narrower the two halves show icons only
 - **Refresh permissions** calls `userManager.refreshPermissions()` — use it after a user's roles change so the app picks them up without signing out. It depends on the app router not intercepting reloads (see `AuthZeroLgUserManager`)
 - Menu is 360px wide with a 28px container shape; colors come from `--md-sys-color-surface-container` / `-surface-container-high`
 - Small viewports: content shrinks to whatever width `md-menu` gives its surface (popover positioning resizes the surface to stay on screen), so it never scrolls horizontally. Responsive rules use a `profile-menu` container query (no viewport units or media queries): at 320px or narrower the padding tightens and the identity card compacts. The action row is a `repeat(auto-fit, minmax(140px, 1fr))` grid, so the buttons stack when two don't fit. Long names and emails truncate with an ellipsis
@@ -1464,6 +1513,7 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 | `PendingStateEvent`            | `titanium/types/pending-state-event`                   | `pending-state`                     | `{ promise: Promise<unknown> }`; bubbles, composed                        |
 | `DateRangeChangedEvent`        | `titanium/date-range-selector/date-range-change-event` | `date-range-changed`                | Class exists; `titanium-date-range-selector` fires `change` instead       |
 | `ThemePreferenceEvent`         | `leavitt/theme/theme-preference-event`                 | theme preference changes            | Subscribe for dark/light switches                                         |
+| `AppSwitcherLaunchEvent`       | `leavitt/app-switcher/app-switcher-launch-event`       | `app-switcher-launch`               | `detail: AppSwitcherApp`; bubbles, composed                               |
 | `DataTableItemsReorderedEvent` | `titanium/data-table/data-table-core`                  | `titanium-data-table-items-reorder` | Exported from data-table-core; core dispatches `items-reordered` on apply |
 
 ## Services
@@ -1490,6 +1540,8 @@ All extend `TitaniumSingleSelectBase` and fire `selected`. All require `.apiServ
 **Import:** `leavitt/user-manager/auth-zero-lg-user-manager`
 
 Auth0 integration for `profile-picture-menu`, feedback dialogs. Provides `identity`, `authenticate()`, `onIdentityUpdated`, `logout()`, `refreshPermissions()`, and the `useDirectLoginHint` / `employeesOnly` login-redirect settings.
+
+`isEmployee` (read-only) is true when the signed-in user came through the employee Okta connection (`Prod-Auth0-Connector`, from the token's `sub`, `strategy|connection|id`). Use it to decide whether a link to another Leavitt site should carry `?lge=true` (`leavitt-app-switcher` does).
 
 `refreshPermissions()` removes the cached access token (`lg-auth0-at`) and ID token (`lg-auth0-id-token`), keeps the refresh token (`lg-auth0-rt`), and reloads the page. On the next `authenticate()` the refresh token issues new tokens, so `identity.roles` reflects the user's current roles without an Auth0 login redirect. Clearing only the refresh token does not work: `authenticate()` keeps using a still-valid cached access token.
 
