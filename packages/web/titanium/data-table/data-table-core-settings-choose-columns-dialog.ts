@@ -64,9 +64,10 @@ export class TitaniumDataTableCoreSettingsChooseColumnsDialog<T extends object> 
     }
 
     //check if items are re-ordered by index, if so count as one change
+    //the two lists differ in length when only the settings changed (e.g. a new local-storage-key with nothing stored yet), so either index can be missing
     if (
-      userSettings.some((setting, index) => setting.key !== tableMetaData?.itemMetaData[index].key) ||
-      tableMetaData?.itemMetaData.some((metaData, index) => metaData.key !== userSettings[index].key)
+      userSettings.some((setting, index) => setting.key !== tableMetaData?.itemMetaData[index]?.key) ||
+      tableMetaData?.itemMetaData.some((metaData, index) => metaData.key !== userSettings[index]?.key)
     ) {
       settingsCount++;
     }
