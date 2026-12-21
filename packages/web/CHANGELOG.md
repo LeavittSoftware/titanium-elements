@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.10.1](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.10.0...%40leavittsoftware%2Fweb%4011.10.1) (2026-12-21)
+
+### Bug Fixes
+
+* **data-table:** stop the choose-columns dialog throwing on mismatched column settings ([784f39a](https://github.com/LeavittSoftware/titanium-elements/commit/784f39a524740534ff06c151acafd448d1bece4b))
+
+
 # [11.10.0](https://github.com/LeavittSoftware/titanium-elements/compare/%40leavittsoftware%2Fweb%4011.9.5...%40leavittsoftware%2Fweb%4011.10.0) (2026-12-11)
 
 ### Bug Fixes
